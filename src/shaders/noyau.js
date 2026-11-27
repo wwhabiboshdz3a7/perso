@@ -81,19 +81,19 @@ void main() {
   float flux = volutes(vDirection * 1.25 + uGraine, uTemps * 0.04);
   float grain = simplex(vDirection * 6.5 + vec3(uGraine, -uTemps * 0.1, 0.0));
 
-  float chaleur = 0.6 + 0.66 * flux + 0.06 * grain + vRelief * 0.55;
+  float chaleur = 0.5 + 0.78 * flux + 0.07 * grain + vRelief * 0.6;
   chaleur -= 0.46 * pow(bord, 1.5); // le bord est plus froid que le centre
 
   // Les zones froides figent en croûte sombre, comme une lave qui refroidit.
   float croute = smoothstep(0.36, 0.1, chaleur);
 
   vec3 couleur = rampe(chaleur);
-  float puissance = mix(0.5, 3.6, smoothstep(0.22, 1.0, chaleur));
+  float puissance = mix(0.4, 2.5, smoothstep(0.25, 1.0, chaleur));
   couleur *= puissance * (1.0 - 0.62 * croute);
 
   // Liseré : une pellicule vive sur le contour.
   float lisere = pow(bord, 2.4);
-  couleur += uOrange * lisere * 1.7 + uAmbre * pow(bord, 5.0) * 1.3;
+  couleur += uOrange * lisere * 1.3 + uAmbre * pow(bord, 5.0) * 0.9;
 
   gl_FragColor = vec4(couleur * uEnergie, 1.0);
 }

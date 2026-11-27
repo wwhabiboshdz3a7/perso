@@ -19,15 +19,15 @@ export default function PostTraitement() {
     const a = scene.allumage;
     // L'allumage provoque un bref éblouissement.
     const eblouissement = a < 1 ? Math.pow(Math.sin(Math.PI * a), 2) * 0.9 : 0;
-    bloom.current.intensity = 0.95 * scene.pose.bloom + eblouissement;
+    bloom.current.intensity = 0.7 * scene.pose.bloom + eblouissement;
   });
 
   return (
     <EffectComposer multisampling={0} enableNormalPass={false}>
-      <Bloom ref={bloom} mipmapBlur levels={post.bloom} radius={0.78} luminanceThreshold={0.62} luminanceSmoothing={0.3} intensity={0.95} />
+      <Bloom ref={bloom} mipmapBlur levels={post.bloom} radius={0.78} luminanceThreshold={0.72} luminanceSmoothing={0.25} intensity={0.7} />
       {post.aberration ? <ChromaticAberration offset={DECALAGE} radialModulation modulationOffset={0.32} /> : null}
       <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
-      {post.grain ? <Noise premultiply blendFunction={BlendFunction.ADD} opacity={0.2} /> : null}
+      {post.grain ? <Noise premultiply blendFunction={BlendFunction.ADD} opacity={0.11} /> : null}
       {post.vignette ? <Vignette offset={0.3} darkness={0.66} /> : null}
     </EffectComposer>
   );

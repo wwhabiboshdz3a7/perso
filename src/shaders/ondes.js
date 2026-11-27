@@ -37,11 +37,11 @@ void main() {
   for (int i = 0; i < NB; i++) {
     float front = uOndes[i];
     float force = uOndeForces[i];
-    float largeur = 0.035 + 0.02 * front;
+    float largeur = 0.022 + 0.012 * front;
     float ecart = r - front;
-    // Front net à l'avant, traîne plus longue à l'arrière.
-    float profil = ecart > 0.0 ? exp(-ecart * ecart / (largeur * largeur)) : exp(-ecart * ecart / (largeur * largeur * 14.0)) * 0.55;
     float chaleur = clamp(1.0 - front / 9.0, 0.0, 1.0);
+    // Front net à l'avant, traîne plus longue à l'arrière.
+    float profil = ecart > 0.0 ? exp(-ecart * ecart / (largeur * largeur)) : exp(-ecart * ecart / (largeur * largeur)) * 0.6 + exp(-ecart * ecart / (largeur * largeur * 24.0)) * 0.1 * chaleur;
     vec3 teinte = mix(uOrange, mix(uAmbre, uCoeur, chaleur), chaleur);
     couleur += teinte * profil * force * ondulation(angle + float(i), uTemps);
   }

@@ -52,7 +52,9 @@ void main() {
     tirets = smoothstep(0.0, 0.06, motif) * (1.0 - smoothstep(0.5, 0.56, motif));
   }
 
-  vec3 couleur = uCouleur * (corps * 2.3 * flux * tirets + lueur * tirets);
+  // Un anneau fin doit briller fort pour exister ; un anneau épais garde sa couleur ambre.
+  float eclat = mix(2.3, 1.05, smoothstep(0.008, 0.03, uEpaisseur));
+  vec3 couleur = uCouleur * (corps * eclat * flux * tirets + lueur * tirets);
 
   if (uGraduations > 0.001) {
     // Graduations : quatre traits fins à cheval sur l'anneau (haut, droite, bas, gauche).
@@ -74,7 +76,7 @@ void main() {
 
   // Intérieur : une lueur rouge sombre, comme derrière une éclipse.
   float dedans = 1.0 - smoothstep(uRayon * 0.55, uRayon, r);
-  couleur += uRouge * dedans * 0.2 * uInterne + uCouleur * exp(-max(uRayon - r, 0.0) * 9.0) * step(r, uRayon) * 0.16 * uInterne;
+  couleur += uRouge * dedans * 0.07 * uInterne + uCouleur * exp(-max(uRayon - r, 0.0) * 16.0) * step(r, uRayon) * 0.07 * uInterne;
 
   // Fondu au bord du plan.
   couleur *= 1.0 - smoothstep(0.86, 1.0, r);

@@ -16,7 +16,8 @@ const TAU = Math.PI * 2;
 // Treillis : arêtes et nœuds d'une grille de 7 × 4 × 4 cellules.
 const CELLULES = [7, 4, 4];
 const MAILLE = 0.84;
-const CRANS = 14; // positions possibles le long d'une arête
+// Positions possibles le long d'une arête : moins de grains, moins de crans (les points restent nets).
+const crans = (nombre) => (nombre > 50000 ? 14 : nombre > 25000 ? 10 : 7);
 
 function construireTreillis() {
   const [nx, ny, nz] = CELLULES;
@@ -38,6 +39,7 @@ function construire(nombre) {
   const alea = hasard(20261122);
   const gauss = () => Math.sqrt(-2 * Math.log(Math.max(alea(), 1e-6))) * Math.cos(TAU * alea());
   const { aretes, centre } = construireTreillis();
+  const CRANS = crans(nombre);
 
   const orbites = new Float32Array(nombre * 4);
   const graines = new Float32Array(nombre * 4);
@@ -75,6 +77,8 @@ function construire(nombre) {
   geometrie.setAttribute('position', new THREE.BufferAttribute(places, 3));
   geometrie.setAttribute('aOrbite', new THREE.BufferAttribute(orbites, 4));
   geometrie.setAttribute('aGraine', new THREE.BufferAttribute(graines, 4));
+  // Nombre moyen de grains superposés sur un même cran du treillis.
+  geometrie.userData.empilement = nombre / (aretes.length * (CRANS + 1));
   return geometrie;
 }
 
@@ -109,6 +113,7 @@ export default function Particules() {
           uOndeForces: partage.uOndeForces,
           uFluide: partage.uFluide,
           uCouplage: { value: 0 },
+          uGainTreillis: { value: 1 },
           ...rampe(),
         },
         transparent: true,
@@ -129,9 +134,9 @@ export default function Particules() {
     u.uTailleMax.value = hauteur * 0.05;
     u.uAspect.value = size.width / size.height;
     u.uRotation.value = scene.rotation;
-    u.uTaille.value = 0.03 * pose.partTaille;
+    u.uTaille.value = 0.024 * pose.partTaille;
     // Moins de grains : chacun brille un peu plus, la lumière totale reste comparable.
-    u.uOpacite.value = pose.partOpacite * Math.min(1.9, Math.pow(72000 / reglages.particules, 0.42));
+    u.uOpacite.value = pose.partOpacite * Math.min(1.5, Math.pow(72000 / reglages.particules, 0.3));
     u.uDispersion.value = pose.dispersion;
     u.uTreillis.value = pose.treillis;
     u.uAngleTreillis.value = scene.temps * 0.045 + scene.rotation * 0.25;
@@ -143,6 +148,7 @@ export default function Particules() {
     u.uPointeurTresLent.value.set(scene.pointeurTresLent.x, scene.pointeurTresLent.y);
     u.uElan.value.set(scene.elan.x, scene.elan.y);
     u.uCouplage.value = 0.55 * Math.min(1, pose.fluide + 0.3);
+    u.uGainTreillis.value = Math.min(2.2, 3.4 / geometrie.userData.empilement);
   });
 
   // Le nuage est incliné comme l'anneau : on le voit de trois quarts.

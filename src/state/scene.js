@@ -67,6 +67,7 @@ export const scene = {
   ips: 0,
   images: 0, // images 3D rendues
   pret: false, // la scène a rendu une image stable
+  enChauffe: false, // le fluide se prépare pour une image déterministe
 };
 
 if (typeof window !== 'undefined') window.__vitrine = scene;
@@ -219,6 +220,8 @@ function actualiserChapitres() {
 
   let dominant = chapitres[0];
   let poidsMax = -1;
+  let binaire = 0;
+  let separation = 0;
   for (let i = 0; i < nombre; i += 1) {
     const chapitre = chapitres[i];
     const poids = Math.max(0, 1 - Math.abs(position - i));
@@ -232,7 +235,12 @@ function actualiserChapitres() {
     if (poids <= 0) continue;
     calculerPose(chapitre.pose, local, contexte, chapitre.calcul);
     for (const cle of CLES_POSE) scene.cible[cle] += chapitre.calcul[cle] * poids;
+    binaire += chapitre.calcul.binaire * poids;
+    separation += chapitre.calcul.separation * chapitre.calcul.binaire * poids;
   }
+  // La distance entre les deux étoiles n'a de sens que là où elles existent :
+  // on ne la fond pas avec les chapitres où l'étoile double est absente.
+  if (binaire > 1e-3) scene.cible.separation = separation / binaire;
 
   if (dominant.id !== scene.chapitre) {
     scene.chapitre = dominant.id;

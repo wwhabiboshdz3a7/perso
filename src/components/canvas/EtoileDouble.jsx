@@ -53,6 +53,7 @@ export default function EtoileDouble() {
         uOpacite: { value: 1 },
         uTemps: partage.uTemps,
       },
+      side: THREE.DoubleSide,
       transparent: true,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
@@ -121,7 +122,7 @@ export default function EtoileDouble() {
       projete.project(camera);
       ecran[i].x = (projete.x * 0.5 + 0.5) * size.width;
       ecran[i].y = (-projete.y * 0.5 + 0.5) * size.height;
-      ecran[i].visible = presence > 0.5 && contact < 0.6;
+      ecran[i].visible = presence > 0.6 && separation > 1.3;
     }
 
     // Tracé de l'orbite (tirets) et trait de constellation.

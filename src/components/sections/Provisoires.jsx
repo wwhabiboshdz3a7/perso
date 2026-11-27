@@ -199,6 +199,8 @@ function Etiquettes() {
           if (!element) return;
           element.style.opacity = etoile.visible ? '1' : '0';
           element.style.transform = `translate3d(${etoile.x.toFixed(1)}px, ${etoile.y.toFixed(1)}px, 0)`;
+          // Près du bord droit, l'étiquette passe à gauche de l'étoile.
+          element.dataset.cote = etoile.x > scene.largeur * 0.62 ? 'gauche' : 'droite';
         });
       }, 45),
     [],
@@ -206,8 +208,8 @@ function Etiquettes() {
   return (
     <div className="pointer-events-none fixed inset-0 z-10" aria-hidden="true">
       {marque.equipe.slice(0, 2).map((personne, indice) => (
-        <div key={personne.prenom} ref={(element) => (elements.current[indice] = element)} className="absolute left-0 top-0 opacity-0 transition-opacity duration-500">
-          <div className="ml-7 -mt-3 sm:ml-10">
+        <div key={personne.prenom} ref={(element) => (elements.current[indice] = element)} className="etiquette-etoile absolute left-0 top-0 opacity-0 transition-opacity duration-500">
+          <div className="etiquette-etoile__texte">
             <p className="titre text-xl sm:text-2xl">{personne.prenom}</p>
             <p className="meta mt-1 text-ambre">{personne.ville}</p>
           </div>

@@ -9,7 +9,7 @@ import { LOBES, noyauFragment, noyauVertex } from '../../shaders/noyau.js';
 import { partage, rampe } from './partage.js';
 
 /** Crée le matériau du noyau (une instance par astre). */
-export function creerMateriauNoyau({ octaves, graine = 0, serrage = 3.4 }) {
+export function creerMateriauNoyau({ octaves, graine = 0, serrage = 2.9 }) {
   return new THREE.ShaderMaterial({
     vertexShader: noyauVertex,
     fragmentShader: noyauFragment,
@@ -39,7 +39,7 @@ export function animerLobes(materiau, temps, amplitude = 1, decalage = 0) {
     const y = Math.sin(b * 1.3 + i);
     const z = Math.cos(a) * Math.cos(b);
     const norme = Math.hypot(x, y, z) || 1;
-    const force = (0.36 + 0.16 * Math.sin(temps * 0.09 + i * 1.7 + decalage)) * amplitude;
+    const force = (0.3 + 0.14 * Math.sin(temps * 0.09 + i * 1.7 + decalage)) * amplitude;
     lobes[i].set(x / norme, y / norme, z / norme, force);
   }
 }

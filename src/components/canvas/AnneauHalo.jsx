@@ -71,6 +71,7 @@ export default function AnneauHalo() {
     const u = materiau.uniforms;
     u.uOpacite.value = opacite;
     u.uInterne.value = pose.haloInterne;
+    u.uLueur.value = pose.haloLueur;
     u.uRepere.value = pose.haloRepere;
     u.uGraduations.value = pose.haloGraduations;
   });

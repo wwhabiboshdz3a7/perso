@@ -46,6 +46,7 @@ export const POSE_NEUTRE = {
   haloOpacite: 1,
   haloInclX: -1.16, // inclinaison (radians) : 0 = de face, -π/2 = à plat
   haloInclZ: 0.3,
+  haloLueur: 1, // ampleur de la lueur autour de l'anneau
   haloInterne: 0, // lueur sombre à l'intérieur de l'anneau
   haloRepere: 0, // position de la perle-repère sur l'anneau (0 → 1 = un tour)
   haloGraduations: 0, // visibilité des quatre graduations
@@ -71,43 +72,44 @@ export const REGLAGES = {
   // Viscosité cinématique du fluide (unités d'écran² par seconde).
   // 0.0005 : presque de l'eau · 0.004 : huile · 0.02 : miel · 0.08 : lave épaisse.
   viscosite: 0.022,
-  dissipationTeinture: 0.42, // vitesse à laquelle la matière refroidit et s'éteint
-  dissipationVitesse: 0.9, // frottement du fluide
+  dissipationTeinture: 0.36, // vitesse à laquelle la matière refroidit et s'éteint
+  dissipationVitesse: 0.5, // frottement du fluide
   periodeOndes: 7.5, // secondes entre deux ondes de choc
   dureeAllumage: 2.6, // secondes
 };
 
-const HERO = {
-  camZ: 12,
-  ecranY: 0.14,
-  haloRayon: 1.82,
-  portrait: { camZ: 19, ecranY: 0.36 },
-};
+// Sur un écran très large et bas, la supernova monte pour laisser le titre respirer.
+const hero = (l, { aspect }) => ({
+  camZ: 13.5,
+  ecranY: melanger(0.46, 0.6, seuilDoux(1.65, 2.1, aspect)),
+  portrait: { camZ: 24, ecranY: 0.64 },
+});
 
 export const POSES = {
   // 1. Héros : la supernova au centre, à pleine puissance.
-  hero: HERO,
+  hero,
 
   // 2. Manifeste : la caméra plonge à travers la coquille de particules et
   //    dépasse le noyau, qui sort du cadre par la gauche.
   manifeste: (l, { portrait }) => {
-    const e = seuilDoux(0.02, 0.92, l);
+    const cote = seuilDoux(0.0, 0.38, l); // d'abord, la caméra se décale et regarde au-delà du noyau
+    const plongee = seuilDoux(0.08, 0.95, l); // puis elle avance à travers la coquille
     return {
-      camX: melanger(0.2, 2.5, e),
-      camY: melanger(0.0, 0.5, e),
-      camZ: melanger(portrait ? 15 : 10.5, 0.6, e),
-      visX: melanger(0, 5.4, e),
-      visY: melanger(0, 0.9, e),
-      visZ: melanger(0, -8, e),
-      ecranY: melanger(0.1, 0, e),
-      energie: melanger(1, 0.8, e),
-      couronne: melanger(1, 0.7, e),
-      partTaille: melanger(1, 1.25, e),
+      camX: melanger(0.2, 2.6, cote),
+      camY: melanger(0.0, 0.5, cote),
+      camZ: melanger(portrait ? 17 : 10.5, 0.4, plongee),
+      visX: melanger(0, 5.6, cote),
+      visY: melanger(0, 0.9, cote),
+      visZ: melanger(0, -9, cote),
+      ecranY: melanger(portrait ? 0.5 : 0.3, 0, cote),
+      energie: melanger(1, 0.75, plongee),
+      couronne: melanger(1, 0.3, plongee),
+      partTaille: melanger(1, 1.2, plongee),
       agitation: 1.3,
-      haloOpacite: melanger(1, 0.35, e),
-      ondes: 0.7,
+      haloOpacite: melanger(1, 0.2, plongee),
+      ondes: melanger(0.8, 0.4, plongee),
       fluide: 0.7,
-      bloom: melanger(1, 0.8, e),
+      bloom: melanger(1, 0.7, plongee),
     };
   },
 
@@ -149,7 +151,7 @@ export const POSES = {
     haloOpacite: 0,
     haloRayon: 1.1,
     ondes: 0.12,
-    fluide: 0.12,
+    fluide: 0,
     bloom: 0.7,
     portrait: { camZ: 22, ecranX: 0, ecranY: 0.3 },
   }),
@@ -212,21 +214,22 @@ export const POSES = {
     noyau: 0,
     energie: 0.5,
     couronne: 0,
-    partOpacite: 0.38,
+    partOpacite: 0.3,
     dispersion: 1.5,
     agitation: 0.3,
     rotation: 0.3,
     attraction: 0.6,
     haloRayon: 2.72,
-    haloEpaisseur: 0.2,
-    haloOpacite: 1,
+    haloEpaisseur: 0.085,
+    haloOpacite: 0.9,
+    haloLueur: 0.45,
     haloInclX: 0,
     haloInclZ: 0,
     haloInterne: 1,
     ondes: 0,
     fluide: 0.3,
-    bloom: 0.75,
-    portrait: { camZ: 19, haloRayon: 1.7, haloEpaisseur: 0.12, ecranY: 0.12 },
+    bloom: 0.5,
+    portrait: { camZ: 19, haloRayon: 1.7, haloEpaisseur: 0.06, ecranY: 0.12 },
   },
 };
 

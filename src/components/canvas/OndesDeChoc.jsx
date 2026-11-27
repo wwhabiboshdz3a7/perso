@@ -57,14 +57,14 @@ export default function OndesDeChoc() {
   useEffect(() => () => materiauxBulles.forEach((materiau) => materiau.dispose()), [materiauxBulles]);
 
   useFrame(() => {
-    anneaux.uniforms.uIntensite.value = 1.15;
+    anneaux.uniforms.uIntensite.value = 0.8;
     indices.forEach((indice, i) => {
       const maille = bulles.current[i];
       if (!maille) return;
       const force = partage.uOndeForces.value[indice];
       maille.visible = force > 0.01;
       maille.scale.setScalar(Math.max(partage.uOndes.value[indice], 0.01));
-      materiauxBulles[i].uniforms.uForce.value = force * (indice === NB_ONDES - 1 ? 1.1 : 0.42);
+      materiauxBulles[i].uniforms.uForce.value = force * (indice === NB_ONDES - 1 ? 0.9 : 0.22);
     });
   });
 

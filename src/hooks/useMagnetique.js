@@ -13,10 +13,10 @@ import { scene } from '../state/scene.js';
  *   const goutte = useRef(null);            // facultatif : la goutte de l'effet gluant
  *   useMagnetique(bouton, { goutte });
  *
- * Options : `champ` (pixels autour de l'élément), `force` (0 → 1), `goutte` (ref).
+ * Options : `champ` (pixels autour de l'élément), `course` (déplacement maximal, en pixels), `goutte` (ref).
  * Sans effet sur écran tactile ou en mouvement réduit.
  */
-export function useMagnetique(ref, { champ = 70, force = 0.3, goutte = null } = {}) {
+export function useMagnetique(ref, { champ = 56, course = 11, goutte = null } = {}) {
   useEffect(() => {
     const element = ref.current;
     if (!element || TACTILE || MOUVEMENT_REDUIT) return undefined;
@@ -44,9 +44,14 @@ export function useMagnetique(ref, { champ = 70, force = 0.3, goutte = null } = 
       const dedans = distance < champ;
 
       if (!dedans && repos) return;
-      x = amortir(x, dedans ? dx * force : 0, dedans ? 10 : 6, dt);
-      y = amortir(y, dedans ? dy * force : 0, dedans ? 10 : 6, dt);
-      presence = amortir(presence, dedans ? 1 : 0, dedans ? 12 : 7, dt);
+      // Le déplacement suit la position du pointeur dans le champ, sans dépasser `course`.
+      const cibleX = dedans ? (dx / (cadre.width / 2 + champ)) * course : 0;
+      const cibleY = dedans ? (dy / (cadre.height / 2 + champ)) * course : 0;
+      x = amortir(x, cibleX, dedans ? 10 : 6, dt);
+      y = amortir(y, cibleY, dedans ? 10 : 6, dt);
+      // La goutte grossit à mesure que le pointeur approche : elle naît du curseur et rejoint le bouton.
+      const approche = dedans ? Math.min(1, Math.max(0, 1 - (distance - 14) / (champ - 14))) : 0;
+      presence = amortir(presence, approche, dedans ? 12 : 7, dt);
       repos = !dedans && Math.abs(x) < 0.05 && Math.abs(y) < 0.05 && presence < 0.01;
       element.style.transform = repos ? '' : `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
 
@@ -66,5 +71,5 @@ export function useMagnetique(ref, { champ = 70, force = 0.3, goutte = null } = 
       if (curseur.absorbePar === element) curseur.absorbePar = null;
       element.style.transform = '';
     };
-  }, [ref, champ, force, goutte]);
+  }, [ref, champ, course, goutte]);
 }

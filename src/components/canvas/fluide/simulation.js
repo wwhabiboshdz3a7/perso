@@ -276,7 +276,7 @@ export class SimulationFluide {
     advection.uniforms.uPersistance.value = Math.exp(-dissipationTeinture * dt);
     this.rendre(advection, teinture.ecriture);
     echanger(teinture);
-    this.injecter(teinture, (e) => (e.chaleur ? [e.chaleur, 0, 0] : null), 1.6);
+    this.injecter(teinture, (e) => (e.chaleur ? [e.chaleur, 0, 0] : null), 1.3);
 
     this.eclats.length = 0;
     gl.setRenderTarget(cibleInitiale);

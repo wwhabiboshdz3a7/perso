@@ -32,6 +32,7 @@ uniform float uOndes[NB];
 uniform float uOndeForces[NB];
 uniform sampler2D uFluide; // champ de vitesse du fluide visqueux
 uniform float uCouplage;
+uniform float uGainTreillis; // compense les grains superposés sur un même point du treillis
 
 varying vec3 vCouleur;
 varying float vAlpha;
@@ -110,9 +111,9 @@ void main() {
 
   // Taille : perspective, plafonnée ; un grain plus petit qu'un pixel pâlit au lieu de scintiller.
   float profondeur = max(-mv.z, 0.01);
-  float taille = uTaille * (0.55 + 1.7 * pow(aGraine.w, 3.0)) * mix(1.0, 0.7, ordre);
+  float taille = uTaille * mix(0.5 + 1.9 * pow(aGraine.w, 4.0), 1.15, ordre);
   float pixels = taille * uEchelle / profondeur;
-  float alpha = uOpacite * ouverture * (0.3 + 0.7 * aGraine.x);
+  float alpha = uOpacite * ouverture * mix(0.18 + 0.82 * aGraine.x * aGraine.x, uGainTreillis, ordre);
   alpha *= smoothstep(0.12, 1.5, profondeur); // les grains qui frôlent la caméra s'effacent
   alpha *= 0.78 + 0.22 * sin(uTemps * (0.8 + aGraine.y * 2.6) + aGraine.z * 40.0);
   if (pixels < 1.2) {
@@ -124,8 +125,8 @@ void main() {
 
   // Couleur : chaude près du noyau, plus froide au loin ; claire et précise dans le treillis.
   float chaleur = clamp(1.08 - (rayon0 - 1.3) / 5.2, 0.0, 1.0) * (0.5 + 0.5 * aGraine.y) + eclat * 0.45;
-  vec3 couleur = rampe(chaleur) * (0.85 + 1.3 * chaleur) * (1.0 + eclat * 2.2);
-  vCouleur = mix(couleur, uCoeur * (0.55 + 0.9 * aGraine.y), ordre * 0.8);
+  vec3 couleur = rampe(chaleur) * (0.5 + 0.75 * chaleur) * (1.0 + eclat * 1.6);
+  vCouleur = mix(couleur, mix(uAmbre, uCoeur, 0.35 + 0.65 * aGraine.y) * 0.9, ordre * 0.85);
 }
 `;
 

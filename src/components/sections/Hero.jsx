@@ -14,7 +14,6 @@ import Bouton from '../ui/Bouton.jsx';
 import Chapitre from '../ui/Chapitre.jsx';
 import { Apparition, MotsReveles } from '../ui/Revelation.jsx';
 
-const TITRE = 'L’ingénierie digitale au service des marques d’exception';
 const nombre = new Intl.NumberFormat('fr-FR');
 
 /** Mesures réelles, lues en direct : particules affichées et images par seconde. */
@@ -48,35 +47,35 @@ export default function Hero() {
   const allumee = useAllumee();
   return (
     <Chapitre id="hero" className="page flex min-h-[100svh] flex-col justify-end pb-6 pt-[calc(var(--entete)+2rem)] sm:pb-8">
-      <div className="grid items-end gap-x-10 gap-y-8 lg:grid-cols-12">
-        <div className="lg:col-span-8">
-          <Apparition visible={allumee} delai={0.5} as="p" className="meta mb-5 flex items-center gap-3 text-gris sm:mb-7">
-            <span className="inline-block h-2 w-2 rounded-full border border-anneau shadow-[0_0_10px_var(--anneau)]" aria-hidden="true" />
-            Agence web · {marque.contact.villes.join(' — ')}
-          </Apparition>
-          <h1 className="titre-geant text-[clamp(2.5rem,7.5vw,8.5rem)]">
-            <MotsReveles texte={TITRE} visible={allumee} delai={0.55} chante={['d’exception']} />
-          </h1>
-        </div>
+      <Apparition visible={allumee} delai={0.5} as="p" className="meta mb-5 flex items-center gap-3 text-gris sm:mb-6">
+        <span className="inline-block h-2 w-2 rounded-full border border-anneau shadow-[0_0_10px_var(--anneau)]" aria-hidden="true" />
+        {marque.hero.etiquette} · {marque.contact.villes.join(' — ')}
+      </Apparition>
 
-        <div className="lg:col-span-4 lg:pb-2">
-          <Apparition visible={allumee} delai={1.15} as="p" className="max-w-[31rem] text-[1.02rem] leading-relaxed text-encre/75 text-pretty">
-            Un site sur mesure, c’est la première impression que vous laissez, bien avant le premier rendez-vous. Nous
-            concevons et codons le vôtre pièce par pièce : design, 3D temps réel, vitesse, référencement. Ne nous croyez pas
-            sur parole, testez.
-          </Apparition>
-          <Apparition visible={allumee} delai={1.3} className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-3">
-            <Bouton href="#showroom" icone={ArrowDown}>
-              Explorer le Showroom
-            </Bouton>
-            <Bouton variante="verre" temoin icone={ArrowUpRight} onClick={() => ouvrirDemo(DEMO_VEDETTE.id)}>
-              Tester une démo en live
-            </Bouton>
-          </Apparition>
-        </div>
+      {/* Trois lignes sur grand écran ; retour à la ligne naturel sur mobile. */}
+      <h1 className="titre-geant hero__titre">
+        {marque.hero.lignes.map((ligne, indice) => (
+          <span key={ligne} className="lg:block">
+            <MotsReveles texte={ligne} visible={allumee} delai={0.55 + indice * 0.12} chante={marque.hero.chante} />{' '}
+          </span>
+        ))}
+      </h1>
+
+      <div className="mt-7 grid items-end gap-x-10 gap-y-7 sm:mt-9 lg:grid-cols-12">
+        <Apparition visible={allumee} delai={1.15} as="p" className="max-w-[34rem] text-[1.02rem] leading-relaxed text-encre/75 text-pretty lg:col-span-6">
+          {marque.hero.texte}
+        </Apparition>
+        <Apparition visible={allumee} delai={1.3} className="flex flex-wrap items-center gap-x-4 gap-y-3 lg:col-span-6 lg:justify-end">
+          <Bouton href="#showroom" icone={ArrowDown}>
+            Explorer le Showroom
+          </Bouton>
+          <Bouton variante="verre" temoin icone={ArrowUpRight} onClick={() => ouvrirDemo(DEMO_VEDETTE.id)}>
+            Tester une démo en live
+          </Bouton>
+        </Apparition>
       </div>
 
-      <Apparition visible={allumee} delai={1.5} className="meta mt-8 flex items-center justify-between gap-6 border-t border-white/10 pt-4 text-gris sm:mt-12">
+      <Apparition visible={allumee} delai={1.5} className="hero__pied meta mt-7 flex items-center justify-between gap-6 border-t border-white/10 pt-4 text-gris sm:mt-9">
         <span className="flex items-center gap-3">
           <span className="defiler" aria-hidden="true" />
           Défiler

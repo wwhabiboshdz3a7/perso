@@ -6,6 +6,8 @@
 //   ?marque=halo                   aperçu d'un préréglage de marque (voir src/config/brand.js)
 //   ?webgl=non                     force le repli sans WebGL
 //   ?mouvement=reduit              force le mode « mouvement réduit »
+//   ?seul=noyau,particules         n'affiche que certains calques de la scène
+//                                  (fluide, noyau, couronne, particules, ondes, halo, binaire)
 
 const recherche = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : new URLSearchParams();
 
@@ -19,6 +21,7 @@ export const PARAMS = {
   instantCapture: Number.isFinite(instant) ? instant : 21.4,
   webgl: recherche.get('webgl') !== 'non',
   mouvementReduit: recherche.get('mouvement') === 'reduit',
+  seul: (recherche.get('seul') || '').split(',').filter(Boolean),
 };
 
 const media = (requete) => typeof window !== 'undefined' && window.matchMedia?.(requete).matches;

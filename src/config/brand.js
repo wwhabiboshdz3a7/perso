@@ -68,6 +68,15 @@ export const MARQUES = {
     url: 'https://nexoraweb.fr/',
     signature: "L'ingénierie digitale au service des marques d'exception.",
     signatureCourte: 'Des sites que l’on ne confond avec aucun autre.',
+    // Texte du héros. `lignes` : le titre, coupé en lignes pour les grands écrans ;
+    // `chante` : les mots composés en serif italique.
+    hero: {
+      etiquette: 'Agence web',
+      lignes: ['L’ingénierie digitale', 'au service des', 'marques d’exception'],
+      chante: ['d’exception'],
+      texte:
+        'Un site sur mesure, c’est la première impression que vous laissez, bien avant le premier rendez-vous. Nous concevons et codons le vôtre pièce par pièce : design, 3D temps réel, vitesse, référencement. Ne nous croyez pas sur parole, testez.',
+    },
     seo: {
       titre: 'NEXORA — Sites sur mesure, 3D temps réel et motion design',
       description:
@@ -106,6 +115,13 @@ export const MARQUES = {
     url: '',
     signature: 'Halo — votre commerce, dans toutes les réponses.',
     signatureCourte: 'On vous fait briller.',
+    hero: {
+      etiquette: 'On vous fait briller',
+      lignes: ['Votre commerce,', 'dans toutes', 'les réponses.'],
+      chante: ['réponses.'],
+      texte:
+        'Quand quelqu’un cherche un coiffeur dans le 7e, c’est vous qui sortez. Nous concevons des sites qui se voient de loin : sur Google, sur téléphone et dans les réponses des assistants. Ne nous croyez pas sur parole, testez.',
+    },
     seo: {
       titre: 'Halo — votre commerce, dans toutes les réponses',
       description:

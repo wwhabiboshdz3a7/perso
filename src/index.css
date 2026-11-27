@@ -245,8 +245,9 @@ html.curseur-perso * {
     scroll-behavior: auto !important;
   }
 }
-/* En mouvement réduit, la scène est une image fixe : un voile garde le texte lisible. */
-html.mouvement-reduit [data-chapitre]:not([data-chapitre='hero']) {
+/* En mouvement réduit ou sans WebGL, le fond est une image fixe : un voile garde le texte lisible. */
+html.mouvement-reduit [data-chapitre]:not([data-chapitre='hero']),
+html.sans-webgl [data-chapitre]:not([data-chapitre='hero']) {
   background: color-mix(in srgb, var(--fond) 78%, transparent);
 }
 
@@ -281,8 +282,8 @@ html.mouvement-reduit [data-chapitre]:not([data-chapitre='hero']) {
 .fond-secours__astre {
   position: absolute;
   left: 50%;
-  top: 42%;
-  width: min(34vh, 42vw);
+  top: 27%;
+  width: min(27vh, 40vw);
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
 }
@@ -573,8 +574,11 @@ html.mouvement-reduit [data-chapitre]:not([data-chapitre='hero']) {
   width: 96px;
   height: 96px;
   margin: -48px 0 0 -48px;
-  border-color: color-mix(in srgb, var(--coeur) 70%, transparent);
+  border-color: var(--coeur);
   border-style: dashed;
+  /* Une lentille sombre : l'anneau reste lisible même devant le noyau incandescent. */
+  background: color-mix(in srgb, var(--fond) 46%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--fond) 55%, transparent), 0 0 24px -4px color-mix(in srgb, var(--ambre) 70%, transparent);
   animation: viseur 14s linear infinite;
 }
 .curseur[data-mode='astre'] .curseur__point::after {
@@ -977,4 +981,46 @@ html.menu-ouvert {
 }
 .evitement:focus-visible {
   transform: none;
+}
+
+/* Titre du héros : massif, mais toujours contenu dans la largeur et la hauteur de l'écran. */
+.hero__titre {
+  font-size: clamp(2.35rem, min(6.3vw, 10.2vh), 9rem);
+}
+@media (max-width: 63.99rem) {
+  .hero__titre {
+    font-size: clamp(2.1rem, 9.6vw, 5rem);
+  }
+}
+
+/* Voile sombre derrière le titre du héros : il reste lisible quand il croise la supernova. */
+.hero__titre {
+  position: relative;
+  isolation: isolate;
+}
+.hero__titre::before {
+  content: '';
+  position: absolute;
+  inset: -0.35em -0.6em -0.2em;
+  z-index: -1;
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, color-mix(in srgb, var(--fond) 70%, transparent) 0%, color-mix(in srgb, var(--fond) 45%, transparent) 55%, transparent 100%);
+  pointer-events: none;
+}
+
+/* Étiquettes des deux étoiles (chapitre Équipe) : ancrées à leur position à l'écran. */
+.etiquette-etoile__texte {
+  width: max-content;
+  transform: translate(2.6rem, -3.2rem);
+}
+.etiquette-etoile[data-cote='gauche'] .etiquette-etoile__texte {
+  text-align: right;
+  transform: translate(calc(-100% - 2.6rem), -3.2rem);
+}
+@media (max-width: 40rem) {
+  .etiquette-etoile__texte {
+    transform: translate(1.9rem, -2.6rem);
+  }
+  .etiquette-etoile[data-cote='gauche'] .etiquette-etoile__texte {
+    transform: translate(calc(-100% - 1.9rem), -2.6rem);
+  }
 }

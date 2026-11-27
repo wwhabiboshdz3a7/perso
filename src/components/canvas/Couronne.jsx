@@ -8,7 +8,7 @@ import { scene } from '../../state/scene.js';
 import { couronneFragment, couronneVertex } from '../../shaders/couronne.js';
 import { partage, rampe } from './partage.js';
 
-const ETENDUE = 4.4; // demi-côté du carré, en rayons de noyau
+const ETENDUE = 3.3; // demi-côté du carré, en rayons de noyau
 
 export function creerMateriauCouronne({ octaves, graine = 0 }) {
   return new THREE.ShaderMaterial({

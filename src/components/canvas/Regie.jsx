@@ -41,7 +41,8 @@ function calculerOndes(temps, intensite) {
 export default function Regie() {
   const camera = useThree((etat) => etat.camera);
   const taille = useThree((etat) => etat.size);
-  const mesure = useRef({ duree: 0, images: 0, attente: 3, bonnes: 0, plancher: -1 });
+  const mesure = useRef({ duree: 0, images: 0, attente: 3, bonnes: 0, plancher: -1, lentes: 0 });
+  const stables = useRef(0);
 
   useEffect(() => {
     camera.fov = REGLAGES.champ;
@@ -79,15 +80,27 @@ export default function Regie() {
     nova.rayon = pixelsParUnite * Math.max(pose.noyau, pose.haloOpacite > 0.5 ? pose.haloRayon * 0.6 : 0.2);
     nova.visible = profondeur > 0.5 && Math.abs(projete.x) < 1.3 && Math.abs(projete.y) < 1.3;
 
-    // Cadence d'images et adaptation du palier.
+    // Témoin « image stable » (attendu par les captures et le mode mouvement réduit).
     scene.images += 1;
+    if (scene.enChauffe || scene.allumage < 1) stables.current = 0;
+    else if (!scene.pret && (stables.current += 1) > 3) scene.pret = true;
+
+    // Cadence d'images et adaptation du palier.
     const etat = mesure.current;
-    if (dt > 0.25 || scene.pause) return; // onglet réveillé, scène en pause : mesure ignorée
+    if (scene.pause) return;
+    // Une image très longue isolée (onglet réveillé) est ignorée ; une suite d'images
+    // très longues est une vraie lenteur et compte dans la mesure.
+    if (dt > 0.25) {
+      etat.lentes += 1;
+      if (etat.lentes < 4) return;
+    } else {
+      etat.lentes = 0;
+    }
     if (etat.attente > 0) {
       etat.attente -= dt;
       return;
     }
-    etat.duree += dt;
+    etat.duree += Math.min(dt, 1);
     etat.images += 1;
     if (etat.duree < 2) return;
     const ips = etat.images / etat.duree;

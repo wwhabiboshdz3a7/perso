@@ -174,22 +174,25 @@ void main() {
   float haut = chaleur(vUv + vec2(0.0, uTexel.y));
 
   // Matière : en dessous du seuil, rien ; au-dessus, un volume plein.
-  float matiere = smoothstep(0.045, 0.3, centre);
+  float matiere = smoothstep(0.07, 0.2, centre);
 
   // Relief : la densité sert de hauteur, sa pente donne une normale.
-  vec3 normale = normalize(vec3((gauche - droite) * 5.0, (bas - haut) * 5.0, 1.0));
+  vec3 normale = normalize(vec3((gauche - droite) * 7.0, (bas - haut) * 7.0, 1.0));
   vec3 lumiere = normalize(vec3(-0.4, 0.6, 0.7));
   float diffus = clamp(dot(normale, lumiere), 0.0, 1.0);
-  float reflet = pow(clamp(dot(reflect(-lumiere, normale), vec3(0.0, 0.0, 1.0)), 0.0, 1.0), 26.0);
+  float reflet = pow(clamp(dot(reflect(-lumiere, normale), vec3(0.0, 0.0, 1.0)), 0.0, 1.0), 22.0);
 
-  float temperature = clamp(centre * 0.82, 0.0, 1.0);
-  vec3 couleur = rampe(temperature * (0.5 + 0.5 * diffus)) * (0.16 + 1.9 * temperature * temperature);
-  couleur *= matiere;
+  // La matière sort blanche du noyau et rougit en refroidissant.
+  float temperature = clamp(centre * 0.66, 0.0, 1.0);
+  vec3 couleur = rampe(temperature * (0.62 + 0.38 * diffus)) * (0.3 + 1.5 * temperature * temperature);
+  // En refroidissant, la matière devient translucide avant de disparaître.
+  float presence = matiere * (0.22 + 0.78 * smoothstep(0.08, 0.42, temperature));
+  couleur *= presence;
 
   // Liseré : le bord de la goutte est plus vif, comme une tension de surface.
   float bord = matiere * (1.0 - matiere) * 4.0;
-  couleur += uOrange * bord * 0.22;
-  couleur += uCoeur * reflet * matiere * (0.25 + 0.6 * temperature);
+  couleur += uOrange * bord * 0.3 * (0.3 + 0.7 * temperature);
+  couleur += uCoeur * reflet * presence * (0.2 + 0.7 * temperature);
 
   gl_FragColor = vec4(couleur * uIntensite, 1.0);
 }
