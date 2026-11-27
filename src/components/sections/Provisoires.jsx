@@ -39,7 +39,7 @@ export function Manifeste() {
   return (
     <Chapitre id="manifeste" className="page">
       <div className="mx-auto grid max-w-[110rem] lg:grid-cols-12">
-        <div className="lg:col-span-9 lg:col-start-4">
+        <div className="lg:col-span-9">
           <div className="pt-[22vh]">
             <Etiquette id="manifeste">Manifeste</Etiquette>
           </div>

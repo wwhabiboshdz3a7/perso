@@ -76,13 +76,13 @@ function composer(cle) {
 /** Le palier est-il imposé par l'URL ? (dans ce cas, pas d'adaptation) */
 export const palierForce = () => !!PARAMS.qualite;
 
-/** Plafond d'adaptation : on ne monte jamais au-dessus du palier estimé au départ + 1. */
+/**
+ * Plafond d'adaptation : si la cadence d'images le permet, on peut monter d'un
+ * palier au-dessus de l'estimation de départ, jamais davantage.
+ */
 let plafond = null;
 export function plafondPalier() {
-  if (plafond === null) {
-    const depart = ORDRE.indexOf(estimer());
-    plafond = Math.min(ORDRE.length - 1, depart + (MOBILE ? 1 : 0));
-  }
+  if (plafond === null) plafond = Math.min(ORDRE.length - 1, ORDRE.indexOf(estimer()) + 1);
   return plafond;
 }
 

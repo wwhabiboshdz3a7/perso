@@ -36,20 +36,22 @@ export const TACTILE = media('(hover: none), (pointer: coarse)');
 export const MOBILE = TACTILE && typeof window !== 'undefined' && Math.min(window.innerWidth, window.innerHeight) < 820;
 
 let webglTeste = null;
-/** WebGL 2 est-il disponible ? (résultat mémorisé) */
+/** WebGL 2 et le rendu en demi-flottants sont-ils disponibles ? (résultat mémorisé) */
 export function webglDisponible() {
   if (webglTeste !== null) return webglTeste;
   if (!PARAMS.webgl || typeof document === 'undefined') return (webglTeste = false);
   try {
     const toile = document.createElement('canvas');
     const contexte = toile.getContext('webgl2', { failIfMajorPerformanceCaveat: false });
-    webglTeste = !!contexte;
     if (contexte) {
       const info = contexte.getExtension('WEBGL_debug_renderer_info');
       webglDisponible.moteur = info ? String(contexte.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
       // Les textures en demi-flottants sont nécessaires au fluide et au rendu HDR.
       webglDisponible.flottants = !!contexte.getExtension('EXT_color_buffer_float') || !!contexte.getExtension('EXT_color_buffer_half_float');
+      webglTeste = webglDisponible.flottants;
       contexte.getExtension('WEBGL_lose_context')?.loseContext();
+    } else {
+      webglTeste = false;
     }
   } catch {
     webglTeste = false;

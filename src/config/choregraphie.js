@@ -90,15 +90,16 @@ export const POSES = {
   hero,
 
   // 2. Manifeste : la caméra plonge à travers la coquille de particules et
-  //    dépasse le noyau, qui sort du cadre par la gauche.
+  //    dépasse le noyau, qui sort du cadre par la droite (le texte tient à gauche).
+  //    Le showroom le retrouvera du même côté : il ne traverse jamais le texte.
   manifeste: (l, { portrait }) => {
     const cote = seuilDoux(0.0, 0.38, l); // d'abord, la caméra se décale et regarde au-delà du noyau
     const plongee = seuilDoux(0.08, 0.95, l); // puis elle avance à travers la coquille
     return {
-      camX: melanger(0.2, 2.6, cote),
+      camX: melanger(-0.2, -2.6, cote),
       camY: melanger(0.0, 0.5, cote),
       camZ: melanger(portrait ? 17 : 10.5, 0.4, plongee),
-      visX: melanger(0, 5.6, cote),
+      visX: melanger(0, -5.6, cote),
       visY: melanger(0, 0.9, cote),
       visZ: melanger(0, -9, cote),
       ecranY: melanger(portrait ? 0.5 : 0.3, 0, cote),

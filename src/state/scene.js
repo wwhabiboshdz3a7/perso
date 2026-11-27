@@ -24,6 +24,7 @@ export const scene = {
   hauteur: 1,
   portrait: false,
   defilement: 0, // pixels
+  hauteurPage: 1, // hauteur totale du document
   progression: 0, // 0 → 1 sur toute la page
   vitesse: 0, // écrans par seconde, lissée (signée : positive vers le bas)
 
@@ -107,6 +108,7 @@ export function mesurerChapitres() {
     chapitre.hauteur = Math.max(1, cadre.height);
   }
   scene.chapitres.sort((a, b) => a.haut - b.haut);
+  scene.hauteurPage = document.documentElement.scrollHeight;
 }
 
 /**
@@ -139,6 +141,7 @@ let lenis = null;
 /** Branche le défilement fluide (ou `null` pour le défilement natif). */
 export function brancherDefilement(instance) {
   lenis = instance;
+  if (lenis && verrous.size) lenis.stop();
 }
 
 /** Fait défiler jusqu'à une ancre (`'#showroom'`), un élément ou une position en pixels. */
@@ -153,11 +156,26 @@ export function allerVers(cible, options = {}) {
   window.scrollTo({ top: haut + decalage, behavior: MOUVEMENT_REDUIT ? 'auto' : 'smooth' });
 }
 
+const verrous = new Set();
+
+/**
+ * Fige ou libère le défilement de la page, sans toucher au rendu 3D (menu
+ * ouvert, préchargement…). `motif` identifie le demandeur : la page ne se
+ * libère que lorsque tous les demandeurs l'ont relâchée.
+ */
+export function figerDefilement(motif, valeur) {
+  if (valeur) verrous.add(motif);
+  else verrous.delete(motif);
+  const fige = verrous.size > 0;
+  document.documentElement.classList.toggle('defilement-fige', fige);
+  if (lenis) fige ? lenis.stop() : lenis.start();
+}
+
 /** Suspend ou reprend le défilement et le rendu 3D (bac à sable ouvert, par exemple). */
 export function definirPause(valeur) {
   if (scene.pause === valeur) return;
   scene.pause = valeur;
-  if (lenis) valeur ? lenis.stop() : lenis.start();
+  figerDefilement('pause', valeur);
   emettre('pause');
 }
 
@@ -252,7 +270,7 @@ function actualiser(dt) {
   if (mesureDemandee) mesurerChapitres();
 
   // Défilement et vitesse
-  const maximum = Math.max(1, document.documentElement.scrollHeight - scene.hauteur);
+  const maximum = Math.max(1, scene.hauteurPage - scene.hauteur);
   scene.defilement = lenis ? lenis.animatedScroll : window.scrollY;
   scene.progression = borner(scene.defilement / maximum);
   const brute = (scene.defilement - defilementPrecedent) / Math.max(dt, 1e-3) / scene.hauteur;
@@ -331,6 +349,7 @@ export function initialiserScene() {
     },
     { passive: true },
   );
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(demanderMesure).observe(document.body);
   document.fonts?.ready.then(demanderMesure);
   window.addEventListener('load', demanderMesure);
   surImage(actualiser, 10);

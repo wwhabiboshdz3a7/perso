@@ -1,7 +1,7 @@
 // Particules : des dizaines de milliers de grains en orbite, animés sur le GPU.
 // Trois populations : une coquille autour du noyau, un disque, un halo diffus.
 // Chaque grain connaît aussi sa place dans le treillis (chapitre « Pourquoi »).
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { REGLAGES } from '../../config/choregraphie.js';
@@ -83,7 +83,6 @@ function construire(nombre) {
 }
 
 export default function Particules() {
-  const points = useRef();
   const reglages = usePalier();
   const geometrie = useMemo(() => construire(reglages.particules), [reglages.particules]);
   const materiau = useMemo(
@@ -152,5 +151,5 @@ export default function Particules() {
   });
 
   // Le nuage est incliné comme l'anneau : on le voit de trois quarts.
-  return <points ref={points} geometry={geometrie} material={materiau} frustumCulled={false} rotation={[0.41, 0, 0.3, 'ZXY']} renderOrder={3} />;
+  return <points geometry={geometrie} material={materiau} frustumCulled={false} rotation={[0.41, 0, 0.3, 'ZXY']} renderOrder={3} />;
 }

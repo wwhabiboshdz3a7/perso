@@ -5,6 +5,7 @@ import Hero from './components/sections/Hero.jsx';
 import PiedDePage from './components/sections/PiedDePage.jsx';
 import { Contact, Equipe, Formules, Manifeste, Methode, Pourquoi, Showroom } from './components/sections/Provisoires.jsx';
 import Curseur from './components/ui/Curseur.jsx';
+import DemoSandboxModal from './components/ui/DemoSandboxModal.jsx';
 import EnTete from './components/ui/EnTete.jsx';
 import FiltreGluant from './components/ui/FiltreGluant.jsx';
 import Prechargeur from './components/ui/Prechargeur.jsx';
@@ -64,6 +65,7 @@ export default function App() {
       </main>
       <PiedDePage />
       <div className="grain" aria-hidden="true" />
+      <DemoSandboxModal />
       <Curseur />
       <Prechargeur />
     </>

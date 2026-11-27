@@ -9,7 +9,7 @@ import { useAllumee, useChapitreActif } from '../../hooks/useChapitre.js';
 import { surImage } from '../../lib/boucle.js';
 import { PARAMS } from '../../lib/env.js';
 import { ouvrirDemo } from '../../state/bacASable.js';
-import { scene } from '../../state/scene.js';
+import { figerDefilement, scene } from '../../state/scene.js';
 import Bouton from './Bouton.jsx';
 import Logo from './Logo.jsx';
 
@@ -38,10 +38,10 @@ export default function EnTete() {
     if (!ouvert) return undefined;
     const surTouche = (evenement) => evenement.key === 'Escape' && setOuvert(false);
     window.addEventListener('keydown', surTouche);
-    document.documentElement.classList.add('menu-ouvert');
+    figerDefilement('menu', true);
     return () => {
       window.removeEventListener('keydown', surTouche);
-      document.documentElement.classList.remove('menu-ouvert');
+      figerDefilement('menu', false);
     };
   }, [ouvert]);
 
@@ -114,7 +114,7 @@ export default function EnTete() {
               ))}
             </ul>
             <Bouton
-              temoin
+              className="self-start"
               onClick={() => {
                 setOuvert(false);
                 ouvrirDemo(DEMO_VEDETTE.id);

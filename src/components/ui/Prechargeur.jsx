@@ -7,7 +7,7 @@ import { Check } from 'lucide-react';
 import { surImage } from '../../lib/boucle.js';
 import { MOUVEMENT_REDUIT, PARAMS } from '../../lib/env.js';
 import { abonnerChargement, lireChargement } from '../../state/chargement.js';
-import { allumer } from '../../state/scene.js';
+import { allumer, figerDefilement } from '../../state/scene.js';
 import Logo from './Logo.jsx';
 
 const PERIMETRE = 2 * Math.PI * 46;
@@ -26,7 +26,7 @@ export default function Prechargeur() {
       allumer();
       return undefined;
     }
-    document.documentElement.classList.add('prechargement');
+    figerDefilement('prechargement', true);
     let affiche = 0;
     let ecoule = 0;
     let fini = false;
@@ -44,7 +44,7 @@ export default function Prechargeur() {
         fini = true;
         window.setTimeout(
           () => {
-            document.documentElement.classList.remove('prechargement');
+            figerDefilement('prechargement', false);
             allumer();
             setTermine(true);
           },
@@ -54,7 +54,7 @@ export default function Prechargeur() {
     }, 5);
     return () => {
       retirer();
-      document.documentElement.classList.remove('prechargement');
+      figerDefilement('prechargement', false);
     };
   }, []);
 
