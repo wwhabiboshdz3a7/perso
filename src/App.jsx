@@ -1,0 +1,71 @@
+import { useEffect } from 'react';
+import { marque } from './config/brand.js';
+import FondScene from './components/canvas/FondScene.jsx';
+import Hero from './components/sections/Hero.jsx';
+import PiedDePage from './components/sections/PiedDePage.jsx';
+import { Contact, Equipe, Formules, Manifeste, Methode, Pourquoi, Showroom } from './components/sections/Provisoires.jsx';
+import Curseur from './components/ui/Curseur.jsx';
+import EnTete from './components/ui/EnTete.jsx';
+import FiltreGluant from './components/ui/FiltreGluant.jsx';
+import Prechargeur from './components/ui/Prechargeur.jsx';
+import RailChapitres from './components/ui/RailChapitres.jsx';
+import { DEMOS_PHARES } from './data/demos.js';
+import { useDefilementFluide } from './hooks/useDefilementFluide.js';
+import { MOUVEMENT_REDUIT } from './lib/env.js';
+import { prechargerImages, valider } from './state/chargement.js';
+import { allerVers } from './state/scene.js';
+
+export default function App() {
+  useDefilementFluide();
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('mouvement-reduit', MOUVEMENT_REDUIT);
+    valider('interface');
+    document.fonts?.ready.then(() => valider('polices')) ?? valider('polices');
+    prechargerImages(DEMOS_PHARES.map((demo) => demo.apercu.replace('.webp', '-grand.webp'))).then(() => valider('apercus'));
+  }, []);
+
+  // Ancres internes : défilement fluide vers la section, adresse mise à jour.
+  useEffect(() => {
+    const surClic = (evenement) => {
+      const lien = evenement.target.closest?.('a[href^="#"]');
+      if (!lien || evenement.defaultPrevented || evenement.metaKey || evenement.ctrlKey) return;
+      const ancre = lien.getAttribute('href');
+      if (ancre.length < 2 || ancre.startsWith('#demo=')) return;
+      const cible = document.getElementById(ancre.slice(1));
+      if (!cible) return;
+      evenement.preventDefault();
+      allerVers(cible);
+      window.history.pushState(null, '', ancre);
+    };
+    document.addEventListener('click', surClic);
+    return () => document.removeEventListener('click', surClic);
+  }, []);
+
+  return (
+    <>
+      <FiltreGluant />
+      <FondScene />
+      <div className="grilles" aria-hidden="true" />
+      <a href="#showroom" className="evitement">
+        Aller au showroom
+      </a>
+      <EnTete />
+      <RailChapitres />
+      <main className="relative z-10">
+        <Hero />
+        <Manifeste />
+        <Showroom />
+        {marque.sections.pourquoi ? <Pourquoi /> : null}
+        {marque.sections.formules ? <Formules /> : null}
+        <Methode />
+        <Equipe />
+        <Contact />
+      </main>
+      <PiedDePage />
+      <div className="grain" aria-hidden="true" />
+      <Curseur />
+      <Prechargeur />
+    </>
+  );
+}

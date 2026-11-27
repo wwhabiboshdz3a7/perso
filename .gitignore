@@ -1,0 +1,5 @@
+node_modules/
+.netlify/
+.vite/
+*.local
+.DS_Store
