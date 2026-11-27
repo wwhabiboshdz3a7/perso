@@ -29,11 +29,23 @@
 
     <!-- Fond posé avant le chargement des styles : aucun éclair blanc à l'ouverture. -->
     <style>html{background:#030305;--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark}body{margin:0}</style>
-    <script type="module" crossorigin src="./assets/index-Cez6pgW_.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DvcAvgyJ.css">
+    <script type="module" crossorigin src="./assets/index-DeZedszh.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-C5V9N9Ok.css">
   </head>
   <body>
     <div id="racine"></div>
+    <!-- Copie statique du formulaire de contact : Netlify Forms la lit au déploiement
+         pour savoir quels champs attendre. Elle n'est jamais affichée. -->
+    <form name="contact" method="post" data-netlify="true" data-netlify-honeypot="bot-field" hidden>
+      <input name="bot-field" />
+      <input name="nom" />
+      <input name="entreprise" />
+      <input name="email" type="email" />
+      <input name="telephone" type="tel" />
+      <input name="demo" />
+      <input name="budget" />
+      <textarea name="message"></textarea>
+    </form>
     <noscript>
       <p style="font: 16px/1.6 system-ui, sans-serif; color: #f5f2ec; padding: 2rem; max-width: 40rem">
         Ce site a besoin de JavaScript pour afficher sa scène 3D et son showroom de démos.

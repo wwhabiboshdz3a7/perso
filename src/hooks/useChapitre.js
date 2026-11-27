@@ -23,6 +23,16 @@ export function useProgressionChapitre(id) {
   return valeur;
 }
 
+/**
+ * Progression du bloc épinglé (sticky) d'un chapitre : 0 quand le haut de la
+ * section touche le haut de l'écran, 1 quand son bas touche le bas de l'écran.
+ */
+export function useEpingleChapitre(id) {
+  const valeur = useMotionValue(0);
+  useEffect(() => surImage(() => valeur.set(scene.epingle[id] ?? 0), 20), [id, valeur]);
+  return valeur;
+}
+
 /** Poids d'un chapitre (1 quand il est au centre de l'écran, 0 quand un autre domine). */
 export function usePoidsChapitre(id) {
   const valeur = useMotionValue(0);

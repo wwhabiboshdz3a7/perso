@@ -40,6 +40,7 @@ function enteteDeMarque(cle) {
     // Les robots de partage demandent une adresse absolue pour l'image.
     '%MARQUE_IMAGE%': marque.url ? `${marque.url}og.jpg` : 'og.jpg',
     '%MARQUE_URL%': marque.url || './',
+    '%FORMULAIRE_NOM%': marque.formulaire.nom,
     '%MARQUE_JSONLD%': JSON.stringify(organisation).replace(/</g, '\\u003c'),
   };
   const echapper = (texte) => texte.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');

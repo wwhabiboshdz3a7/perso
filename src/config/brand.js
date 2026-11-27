@@ -30,12 +30,18 @@ const CONTACT = {
 // Envoi du formulaire de contact.
 //  - `pointEnvoi` : URL qui reçoit le formulaire en POST (Formspree, fonction maison…).
 //    Vide : le site ouvre un e-mail prérempli vers `CONTACT.email`.
-//  - `netlify` : ajoute les attributs Netlify Forms (utile si le site est servi par Netlify).
+//    Sur Netlify, mettre '/' : Netlify Forms reçoit alors les messages.
+//  - `nom` : nom du formulaire (celui que Netlify Forms affiche).
+//  - `netlify` : ajoute les attributs Netlify Forms au formulaire.
 const FORMULAIRE = {
   pointEnvoi: '',
   nom: 'contact',
   netlify: true,
 };
+
+// Tranches proposées dans le champ « Budget » du formulaire (propres à chaque marque).
+const BUDGETS_NEXORA = ['Moins de 5 000 €', '5 000 à 10 000 €', '10 000 à 20 000 €', 'Plus de 20 000 €', 'Je ne sais pas encore'];
+const BUDGETS_HALO = ['Lueur — 349 €', 'Éclat — 690 €', 'Aura — 1 290 €', 'Je ne sais pas encore'];
 
 // Liens sociaux : vides tant qu'ils n'existent pas (un lien vide n'est pas affiché).
 const SOCIAUX = {
@@ -61,6 +67,7 @@ export const MARQUES = {
   nexora: {
     cle: 'nexora',
     nom: 'NEXORA',
+    nomCourant: 'Nexora', // le nom dans une phrase
     // Le logo s'écrit lettre par lettre ; la lettre d'indice `anneau` est
     // remplacée par l'anneau lumineux (le « o » qui brille).
     logo: { texte: 'NEXORA', anneau: 3, casse: 'capitales' },
@@ -94,10 +101,18 @@ export const MARQUES = {
       rouge: '#7A1400', // rouge profond (bord froid de la supernova)
     },
     sections: { pourquoi: true, formules: false },
+    // Section « Pourquoi 10 000 € ? ». Le prix est le budget moyen d'un site de
+    // l'agence : à modifier ici s'il évolue (titre et texte).
+    pourquoi: {
+      titre: 'Pourquoi 10\u00a0000\u00a0€\u00a0?',
+      chante: ['10\u00a0000\u00a0€\u00a0?'],
+      texte:
+        'C’est le budget moyen d’un site Nexora. Voici, sans détour, ce qui le sépare d’un site monté sur un gabarit : ce que vous voyez, et surtout ce que vos clients en font.',
+    },
     formules: null,
     equipe: EQUIPE,
     contact: CONTACT,
-    formulaire: FORMULAIRE,
+    formulaire: { ...FORMULAIRE, budgets: BUDGETS_NEXORA },
     sociaux: SOCIAUX,
     mentions: MENTIONS,
   },
@@ -110,6 +125,7 @@ export const MARQUES = {
   halo: {
     cle: 'halo',
     nom: 'Halo',
+    nomCourant: 'Halo',
     logo: { texte: 'halo', anneau: 3, casse: 'minuscules' },
     domaine: '', // non choisi (à vérifier : marque INPI, nom de domaine, réseaux)
     url: '',
@@ -139,6 +155,7 @@ export const MARQUES = {
       rouge: '#7E2414',
     },
     sections: { pourquoi: false, formules: true },
+    pourquoi: null,
     // Formules et prix repris du document interne (page 6). Prix HT, non validés.
     formules: {
       titre: 'Des formules qui brillent plus ou moins fort.',
@@ -204,7 +221,7 @@ export const MARQUES = {
     },
     equipe: EQUIPE,
     contact: CONTACT,
-    formulaire: FORMULAIRE,
+    formulaire: { ...FORMULAIRE, budgets: BUDGETS_HALO },
     sociaux: SOCIAUX,
     mentions: MENTIONS,
   },

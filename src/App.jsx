@@ -3,7 +3,13 @@ import { marque } from './config/brand.js';
 import FondScene from './components/canvas/FondScene.jsx';
 import Hero from './components/sections/Hero.jsx';
 import PiedDePage from './components/sections/PiedDePage.jsx';
-import { Contact, Equipe, Formules, Manifeste, Methode, Pourquoi, Showroom } from './components/sections/Provisoires.jsx';
+import Contact from './components/sections/Contact.jsx';
+import Equipe from './components/sections/Equipe.jsx';
+import Formules from './components/sections/Formules.jsx';
+import Manifeste from './components/sections/Manifeste.jsx';
+import Methode from './components/sections/Methode.jsx';
+import Pourquoi from './components/sections/Pourquoi.jsx';
+import Showroom from './components/sections/Showroom.jsx';
 import Curseur from './components/ui/Curseur.jsx';
 import DemoSandboxModal from './components/ui/DemoSandboxModal.jsx';
 import EnTete from './components/ui/EnTete.jsx';
@@ -46,24 +52,27 @@ export default function App() {
   return (
     <>
       <FiltreGluant />
-      <FondScene />
-      <div className="grilles" aria-hidden="true" />
-      <a href="#showroom" className="evitement">
-        Aller au showroom
-      </a>
-      <EnTete />
-      <RailChapitres />
-      <main className="relative z-10">
-        <Hero />
-        <Manifeste />
-        <Showroom />
-        {marque.sections.pourquoi ? <Pourquoi /> : null}
-        {marque.sections.formules ? <Formules /> : null}
-        <Methode />
-        <Equipe />
-        <Contact />
-      </main>
-      <PiedDePage />
+      {/* Tout le site vit dans #page : le bac à sable le rend inerte quand il s'ouvre. */}
+      <div id="page">
+        <FondScene />
+        <div className="grilles" aria-hidden="true" />
+        <a href="#showroom" className="evitement">
+          Aller au showroom
+        </a>
+        <EnTete />
+        <RailChapitres />
+        <main className="relative z-10">
+          <Hero />
+          <Manifeste />
+          <Showroom />
+          {marque.sections.pourquoi ? <Pourquoi /> : null}
+          {marque.sections.formules ? <Formules /> : null}
+          <Methode />
+          <Equipe />
+          <Contact />
+        </main>
+        <PiedDePage />
+      </div>
       <div className="grain" aria-hidden="true" />
       <DemoSandboxModal />
       <Curseur />

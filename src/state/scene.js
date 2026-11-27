@@ -40,6 +40,7 @@ export const scene = {
   chapitre: 'hero', // identifiant du chapitre dominant
   poids: {}, // id de chapitre → 0..1
   local: {}, // id de chapitre → progression locale 0..1
+  epingle: {}, // id de chapitre → progression de son bloc épinglé (sticky) 0..1
 
   // Pose : `cible` est le fondu exact, `pose` la version amortie lue par la 3D.
   cible: { ...POSE_NEUTRE },
@@ -122,6 +123,7 @@ export function enregistrerChapitre(element, { id, pose }) {
   scene.chapitres.push(chapitre);
   scene.poids[id] = 0;
   scene.local[id] = 0;
+  scene.epingle[id] = 0;
   observateur?.observe(element);
   demanderMesure();
   return () => {
@@ -130,6 +132,7 @@ export function enregistrerChapitre(element, { id, pose }) {
     if (indice >= 0) scene.chapitres.splice(indice, 1);
     delete scene.poids[id];
     delete scene.local[id];
+    delete scene.epingle[id];
     demanderMesure();
   };
 }
@@ -201,7 +204,7 @@ export function allumer() {
 
 // --- Boucle : mise à jour à chaque image ---------------------------------------------------
 
-const contexte = { portrait: false, aspect: 1 };
+const contexte = { portrait: false, aspect: 1, e: 0 };
 let defilementPrecedent = 0;
 let premierePose = true;
 let fusionPrecedente = 0;
@@ -210,7 +213,9 @@ const pointeurPrecedent = { x: 0, y: 0 };
 function actualiserFenetre() {
   scene.largeur = window.innerWidth;
   scene.hauteur = window.innerHeight;
-  scene.portrait = scene.largeur / scene.hauteur < 0.82;
+  // « Portrait » au sens de la mise en page : écran plus haut que large, ou trop
+  // étroit pour les colonnes (en dessous de 1024 px, le texte occupe toute la largeur).
+  scene.portrait = scene.largeur / scene.hauteur < 0.82 || scene.largeur < 1024;
   contexte.portrait = scene.portrait;
   contexte.aspect = scene.largeur / scene.hauteur;
 }
@@ -244,13 +249,19 @@ function actualiserChapitres() {
     const chapitre = chapitres[i];
     const poids = Math.max(0, 1 - Math.abs(position - i));
     const local = borner((centre - chapitre.haut) / chapitre.hauteur);
+    // Progression « épinglée » : 0 quand le haut de la section touche le haut de
+    // l'écran, 1 quand son bas touche le bas de l'écran (durée d'un bloc sticky).
+    const course = chapitre.hauteur - scene.hauteur;
+    const epingle = course > 1 ? borner((scene.defilement - chapitre.haut) / course) : 0;
     scene.poids[chapitre.id] = poids;
     scene.local[chapitre.id] = local;
+    scene.epingle[chapitre.id] = epingle;
     if (poids > poidsMax) {
       poidsMax = poids;
       dominant = chapitre;
     }
     if (poids <= 0) continue;
+    contexte.e = epingle;
     calculerPose(chapitre.pose, local, contexte, chapitre.calcul);
     for (const cle of CLES_POSE) scene.cible[cle] += chapitre.calcul[cle] * poids;
     binaire += chapitre.calcul.binaire * poids;

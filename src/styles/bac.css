@@ -1,0 +1,756 @@
+/* ---------------------------------------------------------------------------
+   Bac à sable : le simulateur plein écran (voir components/ui/DemoSandboxModal.jsx).
+   Trois rangées : en-tête, scène (appareil + panneau de mesures), régie.
+   --------------------------------------------------------------------------- */
+@layer components {
+  .bac {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    background:
+      radial-gradient(ellipse 70% 55% at 50% 108%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
+      color-mix(in srgb, var(--fond) 95%, transparent);
+    -webkit-backdrop-filter: blur(26px) saturate(1.1);
+    backdrop-filter: blur(26px) saturate(1.1);
+    color: var(--encre);
+    outline: none;
+  }
+  /* Grille d'atelier, très fine, derrière l'appareil. */
+  .bac::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, var(--trait) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--trait) 1px, transparent 1px);
+    background-size: 4rem 4rem;
+    -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 50%, #000 30%, transparent 100%);
+    mask-image: radial-gradient(ellipse 80% 70% at 50% 50%, #000 30%, transparent 100%);
+    pointer-events: none;
+  }
+  .bac > * {
+    position: relative;
+  }
+
+  .bac__entete {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.65rem clamp(0.75rem, 2vw, 1.5rem);
+    padding-top: max(0.65rem, env(safe-area-inset-top));
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  /* Bouton discret en verre : utilisé dans le bac et dans la confirmation du formulaire. */
+  .bac__bouton {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 2.75rem;
+    padding: 0 0.95rem;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.03);
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: var(--encre);
+    white-space: nowrap;
+    transition:
+      border-color 0.3s ease,
+      background-color 0.3s ease;
+  }
+  .bac__bouton:hover {
+    border-color: color-mix(in srgb, var(--ambre) 70%, transparent);
+    background: rgba(255, 255, 255, 0.07);
+  }
+  .bac__touche {
+    padding: 0.18rem 0.42rem;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.04em;
+    line-height: 1.2;
+    color: var(--gris);
+  }
+
+  .bac__milieu {
+    display: flex;
+    min-height: 0;
+  }
+  .bac__scene {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .bac__legende {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.7rem clamp(0.75rem, 2vw, 1.5rem) 0;
+    color: var(--gris);
+    white-space: nowrap;
+  }
+  .bac__legende > :first-child {
+    min-width: 0;
+  }
+  .bac__etat {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--encre);
+  }
+  .bac__temoin {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: var(--ambre);
+    box-shadow: 0 0 8px var(--ambre);
+    animation: temoin-bac 1s ease-in-out infinite alternate;
+  }
+  .bac__etat[data-etat='pret'] .bac__temoin {
+    background: #6ee7a8;
+    box-shadow: 0 0 8px #6ee7a8;
+    animation: none;
+  }
+  .bac__etat[data-etat='injoignable'] .bac__temoin,
+  .bac__etat[data-etat='introuvable'] .bac__temoin {
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+    animation: none;
+  }
+  @keyframes temoin-bac {
+    to {
+      opacity: 0.25;
+    }
+  }
+  .bac__zone {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    margin: 0.65rem clamp(0.5rem, 2vw, 1.5rem) 0.5rem;
+  }
+
+  /* --- L'appareil --------------------------------------------------------- */
+  .appareil {
+    --duree: 0.7s;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform-origin: center;
+    background: #08080b;
+    transition:
+      width var(--duree) var(--ease-sortie),
+      height var(--duree) var(--ease-sortie),
+      transform var(--duree) var(--ease-sortie),
+      border-radius var(--duree) var(--ease-sortie),
+      box-shadow var(--duree) ease,
+      filter 0.5s ease;
+    will-change: transform, width, height;
+  }
+  .appareil[data-defaut='true'] {
+    filter: brightness(0.5) saturate(0.6);
+  }
+  .appareil__ecran {
+    position: absolute;
+    overflow: hidden;
+    background: var(--surface);
+    transition:
+      top var(--duree) var(--ease-sortie),
+      left var(--duree) var(--ease-sortie),
+      width var(--duree) var(--ease-sortie),
+      height var(--duree) var(--ease-sortie),
+      border-radius var(--duree) var(--ease-sortie);
+  }
+  .appareil__ecran iframe {
+    position: absolute;
+    left: 0;
+    top: 0;
+    max-width: none;
+    border: 0;
+    background: #fff;
+    transition: opacity 0.28s ease;
+  }
+  .appareil__ecran[data-mue='true'] iframe {
+    opacity: 0;
+    transition-duration: 0.12s;
+  }
+
+  /* Ordinateur : une fenêtre de navigateur. */
+  .appareil[data-gabarit='ordinateur'] {
+    overflow: hidden;
+    border-radius: 14px;
+    background: #101016;
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.16),
+      0 60px 140px -50px #000,
+      0 0 120px -50px color-mix(in srgb, var(--accent) 70%, transparent);
+  }
+  .appareil__barre {
+    position: absolute;
+    inset: 1px 1px auto 1px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    height: 43px;
+    padding: 0 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    background: #13131a;
+  }
+  .appareil__pastilles {
+    display: inline-flex;
+    flex: none;
+    gap: 7px;
+  }
+  .appareil__pastilles i {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.17);
+  }
+  .appareil__adresse {
+    flex: 1;
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 5px 16px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 16px;
+    color: rgba(245, 242, 236, 0.62);
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Tablette : un cadre noir régulier, une caméra sur le petit côté. */
+  .appareil[data-gabarit='tablette'] {
+    border-radius: 42px;
+    box-shadow:
+      0 0 0 2px #2a2a30,
+      0 0 0 3px rgba(255, 255, 255, 0.1),
+      0 60px 140px -50px #000,
+      0 0 120px -50px color-mix(in srgb, var(--accent) 70%, transparent);
+  }
+  .appareil[data-gabarit='tablette'] .appareil__ecran {
+    border-radius: 20px;
+  }
+  .appareil__camera {
+    position: absolute;
+    left: 50%;
+    top: 8px;
+    width: 7px;
+    height: 7px;
+    margin-left: -3.5px;
+    border-radius: 50%;
+    background: #1d1d24;
+    box-shadow: inset 0 0 0 1.5px #2e2e38;
+  }
+  .appareil[data-gabarit='tablette'][data-paysage='true'] .appareil__camera {
+    left: 8px;
+    top: 50%;
+    margin: -3.5px 0 0;
+  }
+
+  /* Mobile : chant en titane, encoche, barre d'accueil. */
+  .appareil[data-gabarit='mobile'] {
+    border-radius: 66px;
+    background: #050506;
+    box-shadow:
+      0 0 0 2px #46464c,
+      0 0 0 4px #1b1b1f,
+      0 0 0 5px rgba(255, 255, 255, 0.16),
+      0 60px 140px -50px #000,
+      0 0 120px -50px color-mix(in srgb, var(--accent) 70%, transparent);
+  }
+  .appareil[data-gabarit='mobile'] .appareil__ecran {
+    border-radius: 0 0 52px 52px;
+  }
+  .appareil[data-gabarit='mobile'][data-paysage='true'] .appareil__ecran {
+    border-radius: 0 52px 52px 0;
+  }
+  .appareil__statut {
+    position: absolute;
+    left: 14px;
+    top: 14px;
+    right: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 50px;
+    padding: 0 30px 0 34px;
+    border-radius: 52px 52px 0 0;
+    background: #000;
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+  }
+  .appareil__encoche {
+    position: absolute;
+    left: 50%;
+    top: 10px;
+    width: 112px;
+    height: 31px;
+    margin-left: -56px;
+    border-radius: 999px;
+    background: #0c0c0f;
+    box-shadow: inset 0 0 0 1px #17171c;
+  }
+  .appareil__pile {
+    width: 25px;
+    height: 12px;
+    border-radius: 3.5px;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    background: linear-gradient(#fff, #fff) no-repeat 1.5px center / 17px 7px;
+  }
+  .appareil[data-paysage='true'] .appareil__statut {
+    right: auto;
+    bottom: 14px;
+    width: 50px;
+    height: auto;
+    padding: 0;
+    border-radius: 52px 0 0 52px;
+  }
+  .appareil[data-paysage='true'] .appareil__heure,
+  .appareil[data-paysage='true'] .appareil__pile {
+    display: none;
+  }
+  .appareil[data-paysage='true'] .appareil__encoche {
+    left: 10px;
+    top: 50%;
+    width: 31px;
+    height: 112px;
+    margin: -56px 0 0;
+  }
+  .appareil__repere {
+    position: absolute;
+    left: 50%;
+    bottom: 8px;
+    width: 134px;
+    height: 5px;
+    margin-left: -67px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.85);
+    mix-blend-mode: difference;
+    pointer-events: none;
+  }
+  /* Sur le téléphone du visiteur : un simple liseré, la démo prend toute la place. */
+  .appareil[data-gabarit='mobile'][data-fluide='true'] {
+    border-radius: 28px;
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.2),
+      0 40px 100px -40px #000;
+  }
+  .appareil[data-gabarit='mobile'][data-fluide='true'] .appareil__ecran {
+    border-radius: 22px;
+  }
+
+  /* --- Squelette de chargement --------------------------------------------- */
+  .squelette {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .squelette img {
+    position: absolute;
+    inset: -6%;
+    width: 112%;
+    height: 112%;
+    max-width: none;
+    object-fit: cover;
+    filter: blur(28px) saturate(0.9);
+    opacity: 0.6;
+  }
+  .squelette__voile {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.1) 46%, transparent 62%), color-mix(in srgb, var(--fond) 55%, transparent);
+    background-size:
+      220% 100%,
+      auto;
+    animation: squelette 1.5s linear infinite;
+  }
+  @keyframes squelette {
+    from {
+      background-position:
+        130% 0,
+        0 0;
+    }
+    to {
+      background-position:
+        -90% 0,
+        0 0;
+    }
+  }
+  .squelette__lignes {
+    position: absolute;
+    left: 7%;
+    bottom: 12%;
+    display: grid;
+    gap: 16px;
+    width: 58%;
+  }
+  .squelette__lignes i {
+    height: 22px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.11);
+  }
+  .squelette__lignes i:first-child {
+    width: 34%;
+    height: 12px;
+  }
+  .squelette__lignes i:nth-child(2) {
+    height: 54px;
+  }
+  .squelette__lignes i:last-child {
+    width: 62%;
+  }
+  .squelette__anneau {
+    position: absolute;
+    left: 50%;
+    top: 44%;
+    width: 64px;
+    height: 64px;
+    margin: -32px 0 0 -32px;
+    border-radius: 50%;
+    border: 3px solid color-mix(in srgb, var(--anneau) 22%, transparent);
+    border-top-color: var(--anneau);
+    filter: drop-shadow(0 0 8px var(--anneau));
+    animation: tour 0.9s linear infinite;
+  }
+  @keyframes tour {
+    to {
+      rotate: 360deg;
+    }
+  }
+
+  /* --- Message de repli ---------------------------------------------------- */
+  .bac__repli {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: min(30rem, 100%);
+    padding: clamp(1.25rem, 3vw, 2rem);
+    translate: -50% -50%;
+    border-radius: 1.4rem;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(24px);
+    box-shadow: 0 40px 120px -40px #000;
+  }
+
+  /* --- Panneau de mesures --------------------------------------------------- */
+  .bac__panneau {
+    display: none;
+    flex: none;
+    width: 21rem;
+    overflow-y: auto;
+    padding: 1.4rem 1.5rem 1rem;
+    border-left: 1px solid rgba(255, 255, 255, 0.08);
+    background: color-mix(in srgb, var(--surface) 55%, transparent);
+    scrollbar-width: thin;
+  }
+  @media (min-width: 75rem) {
+    .bac__panneau {
+      display: block;
+    }
+  }
+  .bac__raccourcis {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1rem;
+    margin-top: 1.5rem;
+    color: var(--gris);
+  }
+  .bac__raccourcis span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  .mesures__bloc + .mesures__bloc {
+    margin-top: 1.35rem;
+    padding-top: 1.35rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .mesures__nombre {
+    margin-top: 0.6rem;
+    font-size: 2.6rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .mesures__note {
+    margin-top: 0.6rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: color-mix(in srgb, var(--encre) 70%, transparent);
+  }
+  .mesures__objectif {
+    display: inline-block;
+    margin-right: 0.5rem;
+    padding: 0.15rem 0.45rem;
+    border-radius: 0.3rem;
+    border: 1px dashed color-mix(in srgb, var(--ambre) 70%, transparent);
+    font-size: 0.5625rem;
+    color: var(--ambre);
+    vertical-align: 0.1em;
+  }
+  .mesures__jauges {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin-top: 0.9rem;
+  }
+  .jauge {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 0.45rem;
+    text-align: center;
+  }
+  .jauge svg {
+    width: 3.1rem;
+    height: 3.1rem;
+  }
+  .jauge__piste {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.08);
+    stroke-width: 3;
+  }
+  .jauge__arc {
+    fill: none;
+    stroke: var(--ambre);
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+  .jauge[data-mesure='false'] .jauge__arc {
+    stroke: color-mix(in srgb, var(--ambre) 55%, transparent);
+    stroke-width: 2;
+    stroke-linecap: butt;
+  }
+  .jauge__valeur {
+    position: absolute;
+    top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.1rem;
+    height: 3.1rem;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--encre);
+  }
+  .jauge[data-mesure='false'] .jauge__valeur {
+    color: var(--gris);
+  }
+  .jauge__libelle {
+    font-size: 0.625rem;
+    line-height: 1.25;
+    color: color-mix(in srgb, var(--encre) 70%, transparent);
+  }
+  .mesures__pile {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.8rem;
+  }
+  .mesures__pile li {
+    padding: 0.3rem 0.6rem;
+    border-radius: 0.4rem;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: color-mix(in srgb, var(--encre) 85%, transparent);
+  }
+  .mesures__jumelle {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    width: 100%;
+    margin-top: 0.8rem;
+    padding: 0.5rem 0.8rem 0.5rem 0.5rem;
+    border-radius: 0.8rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    text-align: left;
+    transition:
+      border-color 0.3s ease,
+      background-color 0.3s ease;
+  }
+  .mesures__jumelle:hover {
+    border-color: color-mix(in srgb, var(--ambre) 60%, transparent);
+    background: rgba(255, 255, 255, 0.04);
+  }
+  .mesures__jumelle img {
+    flex: none;
+    width: 4.5rem;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: 0.45rem;
+  }
+
+  /* --- Régie : la barre de contrôle flottante -------------------------------- */
+  .bac__pied {
+    display: flex;
+    justify-content: center;
+    padding: 0.35rem clamp(0.5rem, 2vw, 1.5rem) max(0.8rem, env(safe-area-inset-bottom));
+  }
+  .regie {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    max-width: 100%;
+    padding: 0.4rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    background: color-mix(in srgb, var(--surface) 82%, transparent);
+    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(24px);
+    box-shadow:
+      0 24px 60px -20px #000,
+      0 0 60px -24px color-mix(in srgb, var(--accent) 60%, transparent),
+      inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+  .regie__gabarits {
+    display: flex;
+    padding: 0.2rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.05);
+  }
+  .regie__gabarit,
+  .regie__outil {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-width: 2.75rem;
+    height: 2.75rem;
+    padding: 0 0.8rem;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: color-mix(in srgb, var(--encre) 72%, transparent);
+    white-space: nowrap;
+    transition:
+      color 0.3s ease,
+      background-color 0.3s ease,
+      opacity 0.3s ease;
+  }
+  .regie__gabarit:hover,
+  .regie__outil:hover:not(:disabled) {
+    color: var(--encre);
+    background: rgba(255, 255, 255, 0.07);
+  }
+  .regie__gabarit[aria-pressed='true'] {
+    background: linear-gradient(100deg, var(--accent), var(--ambre) 70%, var(--coeur));
+    color: #140700;
+    font-weight: 600;
+  }
+  .regie__outil[aria-pressed='true'],
+  .regie__outil[aria-expanded='true'] {
+    color: var(--ambre);
+    background: color-mix(in srgb, var(--ambre) 13%, transparent);
+  }
+  .regie__outil:disabled {
+    opacity: 0.3;
+  }
+  .regie__largeur {
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    opacity: 0.7;
+  }
+  .regie__nom,
+  .regie__largeur {
+    display: none;
+  }
+  @media (min-width: 64rem) {
+    .regie__nom {
+      display: inline;
+    }
+  }
+  @media (min-width: 85rem) {
+    .regie__largeur {
+      display: inline;
+    }
+  }
+  .regie__trait {
+    flex: none;
+    width: 1px;
+    height: 1.5rem;
+    margin-inline: 0.3rem;
+    background: rgba(255, 255, 255, 0.12);
+  }
+  /* Le panneau de mesures est déjà affiché à droite sur grand écran. */
+  @media (min-width: 75rem) {
+    .regie__mesures {
+      display: none;
+    }
+  }
+  .regie__commande {
+    flex: none;
+    margin-left: 0.15rem;
+  }
+  /* Petit écran : deux rangées, la commande occupe toute la largeur. */
+  @media (max-width: 47.99rem) {
+    .regie {
+      flex-wrap: wrap;
+      justify-content: space-between;
+      width: 100%;
+      border-radius: 1.5rem;
+    }
+    .regie__trait,
+    .regie__qr {
+      display: none;
+    }
+    .regie__gabarit,
+    .regie__outil {
+      padding: 0 0.55rem;
+    }
+    .regie__commande {
+      width: 100%;
+      margin: 0.15rem 0 0;
+    }
+  }
+
+  /* Volet au-dessus de la régie : QR code, ou mesures sur petit écran. */
+  .bac__volet {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 0.5rem);
+    z-index: 2;
+    width: min(27rem, calc(100% - 1.5rem));
+    max-height: min(70svh, 34rem);
+    overflow-y: auto;
+    padding: 1.25rem;
+    translate: -50% 0;
+    border-radius: 1.4rem;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: color-mix(in srgb, var(--surface) 94%, transparent);
+    -webkit-backdrop-filter: blur(26px);
+    backdrop-filter: blur(26px);
+    box-shadow: 0 40px 100px -30px #000;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .appareil,
+  .appareil__ecran {
+    transition: none;
+  }
+  .squelette__voile,
+  .squelette__anneau,
+  .bac__temoin {
+    animation: none;
+  }
+}

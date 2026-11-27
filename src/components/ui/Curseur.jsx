@@ -38,19 +38,25 @@ export default function Curseur() {
     const html = document.documentElement;
     html.classList.add('curseur-perso');
 
-    const etat = { x: -100, y: -100, pose: false, survol: { mode: 'defaut', libelle: '' }, mode: '', absorbe: false, visible: false };
+    const etat = { x: -100, y: -100, pose: false, survol: { mode: 'defaut', libelle: '' }, mode: '', absorbe: false, visible: false, dehors: false, dansCadre: false };
 
     const surSurvol = (evenement) => {
       etat.survol = lireCible(evenement.target);
+      // Dans une iframe (démo du bac à sable), le pointeur appartient à la démo :
+      // le curseur personnalisé s'efface et laisse le curseur natif.
+      etat.dansCadre = evenement.target?.tagName === 'IFRAME';
+    };
+    const surMouvement = () => {
+      etat.dehors = false;
     };
     const surAppui = () => racine.current?.setAttribute('data-appui', 'true');
     const surRelache = () => racine.current?.setAttribute('data-appui', 'false');
     const surSortie = () => {
-      etat.visible = false;
-      racine.current?.setAttribute('data-visible', 'false');
+      etat.dehors = true;
     };
 
     document.addEventListener('pointerover', surSurvol, { passive: true });
+    document.addEventListener('pointermove', surMouvement, { passive: true });
     document.addEventListener('pointerdown', surAppui, { passive: true });
     document.addEventListener('pointerup', surRelache, { passive: true });
     html.addEventListener('pointerleave', surSortie);
@@ -58,9 +64,10 @@ export default function Curseur() {
     const retirer = surImage((dt) => {
       const p = scene.pointeur;
       if (!p.present || !racine.current) return;
-      if (!etat.visible && p.px >= 0) {
-        etat.visible = true;
-        racine.current.setAttribute('data-visible', 'true');
+      const visible = p.px >= 0 && !etat.dehors && !etat.dansCadre;
+      if (visible !== etat.visible) {
+        etat.visible = visible;
+        racine.current.setAttribute('data-visible', String(visible));
       }
       if (!etat.pose) {
         etat.x = p.px;
@@ -98,6 +105,7 @@ export default function Curseur() {
       retirer();
       html.classList.remove('curseur-perso');
       document.removeEventListener('pointerover', surSurvol);
+      document.removeEventListener('pointermove', surMouvement);
       document.removeEventListener('pointerdown', surAppui);
       document.removeEventListener('pointerup', surRelache);
       html.removeEventListener('pointerleave', surSortie);

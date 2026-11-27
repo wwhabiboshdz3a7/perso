@@ -4,7 +4,10 @@
 // Une « pose » est un jeu de nombres (caméra, noyau, particules, anneau…).
 // Au défilement, les poses de deux chapitres voisins sont fondues en continu :
 // il n'y a jamais de coupure. Une pose peut dépendre de `l`, la progression
-// locale dans son chapitre (0 en haut de la section, 1 en bas).
+// locale dans son chapitre (0 en haut de la section, 1 en bas), et du contexte :
+//   portrait : mise en page en une colonne (écran haut, ou moins de 1024 px de large)
+//   aspect   : largeur / hauteur de la fenêtre
+//   e        : progression du bloc épinglé de la section (0 → 1, voir scene.epingle)
 //
 // Unités : le noyau de la supernova a un rayon de 1 et se trouve à l'origine.
 // `ecranX` / `ecranY` déplacent la scène à l'écran sans la déformer
@@ -78,6 +81,21 @@ export const REGLAGES = {
   dureeAllumage: 2.6, // secondes
 };
 
+// --- Temps des blocs épinglés (partagés avec les sections HTML) -------------------
+
+/**
+ * Méthode : le bloc épinglé commence par une courte introduction, puis ses
+ * quatre étapes se partagent le reste. Retourne l'avancée dans les étapes (0 → 1).
+ */
+export const INTRO_METHODE = 0.1;
+export const avanceeMethode = (e) => Math.min(1, Math.max(0, (e - INTRO_METHODE) / (1 - INTRO_METHODE)));
+
+/** Équipe : les deux étoiles tournent, fusionnent, puis la supernova renaît. */
+export const TEMPS_EQUIPE = {
+  fusion: [0.38, 0.7],
+  renaissance: [0.68, 0.82],
+};
+
 // Sur un écran très large et bas, la supernova monte pour laisser le titre respirer.
 const hero = (l, { aspect }) => ({
   camZ: 13.5,
@@ -114,51 +132,69 @@ export const POSES = {
     };
   },
 
-  // 3. Showroom : la supernova se retire sur le côté, lueur de fond calme.
-  showroom: (l) => ({
-    camZ: 16,
-    ecranX: 0.7,
-    ecranY: melanger(0.42, 0.18, l),
-    noyau: 0.8,
-    energie: 0.42,
-    couronne: 0.45,
-    partOpacite: 0.5,
-    agitation: 0.6,
-    rotation: 0.5,
-    attraction: 0.5,
-    haloOpacite: 0.35,
-    ondes: 0.2,
-    fluide: 0.2,
-    bloom: 0.6,
-    portrait: { camZ: 24, ecranX: 0.5, ecranY: 0.62 },
-  }),
+  // 3. Showroom : la supernova accompagne le titre, puis se retire au bord droit
+  //    du cadre et devient une lueur de fond calme, pour laisser lire les cartes.
+  showroom: (l) => {
+    const retrait = seuilDoux(0.02, 0.2, l);
+    return {
+      camZ: 16,
+      ecranX: melanger(0.7, 0.98, retrait),
+      ecranY: melanger(0.42, 0.12, retrait),
+      noyau: 0.8,
+      energie: melanger(0.42, 0.3, retrait),
+      couronne: melanger(0.45, 0.3, retrait),
+      partOpacite: melanger(0.5, 0.38, retrait),
+      agitation: 0.6,
+      rotation: 0.5,
+      attraction: 0.5,
+      haloOpacite: 0.35,
+      ondes: 0.2,
+      fluide: 0.2,
+      bloom: 0.6,
+      portrait: { camZ: 24, ecranX: melanger(0.62, 1.02, retrait), ecranY: melanger(0.76, 0.3, retrait) },
+    };
+  },
 
   // 4. Pourquoi : le chaos s'ordonne, les particules s'alignent en treillis.
-  pourquoi: (l) => ({
-    camX: melanger(-1.6, 1.6, l),
-    camY: 1.1,
-    camZ: 13.5,
-    ecranX: 0.4,
-    ecranY: 0.02,
-    noyau: 0.34,
-    energie: 0.55,
-    couronne: 0.35,
-    treillis: seuilDoux(-0.12, 0.3, l),
-    partOpacite: 0.9,
-    partTaille: 0.9,
-    agitation: 0.15,
-    rotation: 0.35,
-    attraction: 0.35,
-    haloOpacite: 0,
-    haloRayon: 1.1,
-    ondes: 0.12,
-    fluide: 0,
-    bloom: 0.7,
-    portrait: { camZ: 22, ecranX: 0, ecranY: 0.3 },
-  }),
+  //    En une colonne, le treillis ouvre la section au-dessus du titre, puis
+  //    s'atténue derrière le texte.
+  pourquoi: (l) => {
+    const lecture = seuilDoux(0.08, 0.24, l);
+    return {
+      camX: melanger(-1.6, 1.6, l),
+      camY: 1.1,
+      camZ: 13.5,
+      ecranX: 0.48,
+      ecranY: 0.02,
+      noyau: 0.34,
+      energie: 0.55,
+      couronne: 0.35,
+      treillis: seuilDoux(-0.12, 0.3, l),
+      partOpacite: 0.9,
+      partTaille: 0.9,
+      agitation: 0.15,
+      rotation: 0.35,
+      attraction: 0.35,
+      haloOpacite: 0,
+      haloRayon: 1.1,
+      ondes: 0.12,
+      fluide: 0,
+      bloom: 0.7,
+      portrait: {
+        camZ: 22,
+        ecranX: 0,
+        ecranY: melanger(0.52, 0.3, lecture),
+        noyau: melanger(0.34, 0.22, lecture),
+        energie: melanger(0.55, 0.3, lecture),
+        partOpacite: melanger(0.9, 0.34, lecture),
+        bloom: melanger(0.7, 0.45, lecture),
+      },
+    };
+  },
 
-  // 5. Méthode : l'anneau halo se resserre et sert de repère aux étapes.
-  methode: (l) => ({
+  // 5. Méthode : l'anneau halo se resserre et sert de repère aux étapes. La perle
+  //    part du haut et franchit une graduation à chaque étape (voir ETAPES_METHODE).
+  methode: (l, { e }) => ({
     camZ: 11,
     ecranX: -0.5,
     ecranY: 0.04,
@@ -174,22 +210,23 @@ export const POSES = {
     haloOpacite: 1.2,
     haloInclX: -0.5,
     haloInclZ: -0.16,
-    haloRepere: l,
+    haloRepere: avanceeMethode(e),
     haloGraduations: 1,
     ondes: 0.3,
     fluide: 0.4,
     bloom: 0.8,
-    portrait: { camZ: 20, ecranX: 0, ecranY: 0.5 },
+    portrait: { camZ: 20, ecranX: 0, ecranY: 0.52 },
   }),
 
-  // 6. Équipe : deux étoiles tournent l'une autour de l'autre, puis fusionnent.
-  equipe: (l) => {
-    const fusion = seuilDoux(0.5, 0.86, l);
-    const renaissance = seuilDoux(0.84, 0.97, l);
+  // 6. Équipe : deux étoiles tournent l'une autour de l'autre, fusionnent, et la
+  //    supernova renaît de leur rencontre. Les temps sont ceux de TEMPS_EQUIPE.
+  equipe: (l, { e }) => {
+    const fusion = seuilDoux(TEMPS_EQUIPE.fusion[0], TEMPS_EQUIPE.fusion[1], e);
+    const renaissance = seuilDoux(TEMPS_EQUIPE.renaissance[0], TEMPS_EQUIPE.renaissance[1], e);
     return {
       camY: 3.4,
       camZ: 12.5,
-      ecranY: 0.1,
+      ecranY: melanger(0.1, 0.4, renaissance), // la supernova renaît plus haut : le texte tient dessous
       noyau: renaissance * 0.92,
       energie: melanger(0.6, 1.25, renaissance),
       couronne: renaissance,
@@ -205,13 +242,16 @@ export const POSES = {
       separation: melanger(3.3, 0, fusion),
       fluide: 0.8,
       bloom: melanger(0.85, 1.15, renaissance),
-      portrait: { camZ: 21, ecranY: 0.3, separation: melanger(2.3, 0, fusion) },
+      portrait: { camZ: 23, ecranY: melanger(0.06, 0.38, renaissance), separation: melanger(1.9, 0, fusion) },
     };
   },
 
-  // 7. Contact : tout se calme. Le noyau s'efface, l'anneau encadre l'appel à l'action.
-  contact: {
+  // 7. Contact : tout se calme. Le noyau s'efface, l'anneau encadre l'appel à
+  //    l'action : à gauche sur grand écran (le formulaire tient à droite), au
+  //    centre en une colonne.
+  contact: (l, { aspect }) => ({
     camZ: 12,
+    ecranX: -0.474,
     noyau: 0,
     energie: 0.5,
     couronne: 0,
@@ -220,8 +260,8 @@ export const POSES = {
     agitation: 0.3,
     rotation: 0.3,
     attraction: 0.6,
-    haloRayon: 2.72,
-    haloEpaisseur: 0.085,
+    haloRayon: melanger(1.75, 2.28, seuilDoux(1.05, 1.5, aspect)),
+    haloEpaisseur: 0.07,
     haloOpacite: 0.9,
     haloLueur: 0.45,
     haloInclX: 0,
@@ -230,8 +270,8 @@ export const POSES = {
     ondes: 0,
     fluide: 0.3,
     bloom: 0.5,
-    portrait: { camZ: 19, haloRayon: 1.7, haloEpaisseur: 0.06, ecranY: 0.12 },
-  },
+    portrait: { camZ: 19, ecranX: 0, ecranY: 0.1, haloRayon: melanger(1.95, 2.9, seuilDoux(0.5, 1.2, aspect)), haloEpaisseur: 0.055 },
+  }),
 };
 
 export const CLES_POSE = Object.keys(POSE_NEUTRE);

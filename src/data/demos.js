@@ -38,6 +38,18 @@ export const FORMULES = {
   },
 };
 
+// Scores Lighthouse. Le bac à sable n'affiche un score que s'il est renseigné
+// dans la démo (champ `lighthouse`, avec sa date). Sinon la jauge montre cet
+// objectif, libellé « objectif » : 90 est le seuil à partir duquel Lighthouse
+// classe une note comme « bonne ».
+export const OBJECTIF_LIGHTHOUSE = 90;
+export const RUBRIQUES_LIGHTHOUSE = [
+  { cle: 'performance', nom: 'Performance' },
+  { cle: 'accessibilite', nom: 'Accessibilité' },
+  { cle: 'bonnesPratiques', nom: 'Bonnes pratiques' },
+  { cle: 'seo', nom: 'SEO' },
+];
+
 // Piles techniques réelles des deux familles de démos.
 const PILE_PREMIUM = ['HTML', 'CSS', 'JavaScript', 'Three.js', 'Film WebP au défilement'];
 const PILE_ECO = ['HTML', 'CSS', 'JavaScript'];

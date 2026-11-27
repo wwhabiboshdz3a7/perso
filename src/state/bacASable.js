@@ -7,7 +7,9 @@ import { demoParId } from '../data/demos.js';
 
 const PREFIXE = '#demo=';
 const ecouteurs = new Set();
-let souhaitee = null; // identifiant de la démo à préremplir dans le formulaire
+// Démo à préremplir dans le formulaire. Un nouvel objet à chaque demande : le
+// formulaire réagit même si l'on redemande la même démo.
+let souhait = { id: null, jeton: 0 };
 
 const publier = () => ecouteurs.forEach((ecouteur) => ecouteur());
 
@@ -54,16 +56,24 @@ export function lienDirect(id) {
 
 /** « Commander une architecture similaire » : mémorise la démo pour le formulaire de contact. */
 export function souhaiterDemo(id) {
-  souhaitee = id;
+  souhait = { id: id && demoParId(id) ? id : null, jeton: souhait.jeton + 1 };
   publier();
+}
+
+/**
+ * Dernière demande de préremplissage : `{ id, jeton }`. `jeton` change à chaque
+ * appel de souhaiterDemo(), même pour une démo identique.
+ */
+export function useSouhait() {
+  return useSyncExternalStore(
+    abonner,
+    () => souhait,
+    () => souhait,
+  );
 }
 
 /** Démo à préremplir dans le formulaire de contact, ou `null`. */
 export function useDemoSouhaitee() {
-  const id = useSyncExternalStore(
-    abonner,
-    () => souhaitee,
-    () => null,
-  );
+  const { id } = useSouhait();
   return id ? demoParId(id) : null;
 }
