@@ -8,10 +8,10 @@ site où le prospect teste les démos sans friction. Site à une page, en React,
 - **Contact** : nexora.pro.web@gmail.com
 - **Démos présentées** : le catalogue `sites/demos` du dépôt (8 Premium, 23 Éco)
 
-> **État d'avancement.** Étape 1 sur 3 : le socle technique, le moteur 3D, la chorégraphie au
-> défilement, le préchargeur, le curseur, l'en-tête et le héros sont en place. Les sections qui
-> suivent le héros et le bac à sable sont des **versions provisoires** (fichiers
-> `src/components/sections/Provisoires.jsx` et `src/components/ui/DemoSandboxModal.jsx`).
+> **État d'avancement.** Toutes les sections sont en place (manifeste, showroom, « Pourquoi
+> 10 000 € ? », méthode, équipe, contact, pied de page, formules du préréglage `halo`), ainsi que le
+> bac à sable de test et le formulaire de contact. La cadence de 60 images par seconde reste à
+> vérifier sur une vraie carte graphique (voir « Qualité et accessibilité »).
 
 ## Lancer le projet
 
@@ -46,6 +46,7 @@ src/
     brand.js           la marque : deux préréglages (nexora, halo), coordonnées, équipe, formulaire
     choregraphie.js    l'état de la scène 3D pour chaque chapitre (les « poses »)
     navigation.js      la liste des chapitres (en-tête, rail latéral)
+    gabarits.js        les trois écrans du bac à sable (ordinateur, tablette, mobile)
   data/
     demos.js           le catalogue de démos affiché dans le showroom
   state/
@@ -53,16 +54,22 @@ src/
     bacASable.js       démo ouverte (#demo=…) et démo à préremplir dans le contact
     chargement.js      progression réelle du préchargeur
     curseur.js         état du curseur personnalisé
-  hooks/               défilement fluide, chapitre actif, palier de qualité, magnétisme
-  lib/                 boucle d'animation, paramètres d'URL, paliers de qualité, maths
+  hooks/               défilement fluide, chapitre actif, palier de qualité, magnétisme,
+                       inclinaison 3D des cartes, vidéo au survol, piège à focus
+  lib/                 boucle d'animation, paramètres d'URL, paliers de qualité, maths,
+                       envoi du formulaire (envoi.js), disponibilité d'une démo (sonde.js)
   shaders/             GLSL : bruit, noyau, couronne, particules, ondes, anneau, liaison, fluide
   components/
     canvas/            Scene, Regie, Supernova, Noyau, Couronne, Particules, OndesDeChoc,
                        AnneauHalo, EtoileDouble, Fluide (+ fluide/simulation.js), PostTraitement,
                        FondScene, FondSecours
     ui/                Prechargeur, Curseur, EnTete, RailChapitres, Bouton, Logo, Chapitre,
-                       Revelation, FiltreGluant, DemoSandboxModal
-    sections/          Hero, Provisoires (sections à finaliser), PiedDePage
+                       Revelation, FiltreGluant, Comparateur (avant / après),
+                       DemoSandboxModal (+ bac/ : mesures, jauges, QR code),
+                       showroom/ (carte phare, carte de la collection)
+    sections/          Hero, Manifeste, Showroom, Pourquoi, Formules (préréglage halo),
+                       Methode, Equipe, Contact, PiedDePage
+  styles/              sections.css, bac.css, polices.css
 scripts/
   generer-apercus.mjs  vignettes .webp du showroom (public/apercus/)
   generer-icones.mjs   icône PNG à partir de public/icone.svg
@@ -118,6 +125,34 @@ DEMOS_DIR=/chemin/vers/sites/demos npm run apercus
 **Scores Lighthouse.** Ne renseigner `lighthouse` qu'avec des scores réellement mesurés, et leur
 date. Sans ce champ, le site n'affiche aucun score.
 
+## Le bac à sable : `src/components/ui/DemoSandboxModal.jsx`
+
+Cliquer sur une démo l'ouvre dans un simulateur plein écran.
+
+- **Trois gabarits** (`src/config/gabarits.js`) : ordinateur 1440 px, tablette 768 px, mobile
+  393 px (iPhone 15 Pro). La démo est rendue à sa vraie largeur, puis l'appareil est mis à l'échelle
+  pour tenir dans la fenêtre. Rotation paysage pour la tablette et le mobile.
+- **Mesures honnêtes** : le temps de chargement est mesuré à l'instant dans le navigateur du
+  visiteur. Les scores Lighthouse ne s'affichent que s'ils sont renseignés dans `demos.js` avec leur
+  date ; sinon les jauges indiquent un objectif, libellé « objectif ».
+- **Barre de contrôle** : recharger, nouvel onglet, QR code (pour ouvrir la démo sur son téléphone),
+  « Commander une architecture similaire » (ferme le bac à sable et préremplit le formulaire).
+- **Lien direct** : `#demo=<identifiant>` ouvre le site directement sur une démo.
+- **Clavier** : `1` `2` `3` changent de gabarit, `P` pivote, `R` recharge, `Échap` ferme. Le focus
+  reste dans le bac à sable tant qu'il est ouvert.
+- Si la démo ne répond pas, un message propose de réessayer ou de l'ouvrir dans un nouvel onglet.
+
+## Le formulaire de contact
+
+Champs : nom, entreprise, e-mail, téléphone, démo qui vous a plu, budget, message. L'envoi suit
+`marque.formulaire` dans `brand.js` :
+
+- `pointEnvoi` défini (Formspree, fonction maison, ou `'/'` sur Netlify) : envoi en POST. Les
+  attributs Netlify Forms sont présents, et `index.html` contient la copie statique du formulaire
+  que Netlify lit au déploiement.
+- `pointEnvoi` vide (réglage actuel) : le formulaire ouvre un e-mail prérempli vers l'adresse de
+  l'agence, et propose de copier le message si rien ne s'ouvre.
+
 ## La scène 3D
 
 Un canevas fixe, plein écran, vit derrière tout le site ; le contenu reste du vrai HTML par-dessus.
@@ -150,6 +185,9 @@ import Chapitre from '../ui/Chapitre.jsx';
 
 Pour ajouter un chapitre : écrire sa pose dans `POSES`, l'ajouter à `src/config/navigation.js`,
 puis entourer la section d'un `<Chapitre>`.
+
+Une pose peut porter deux variantes : `portrait` (mise en page en une colonne : mobile, tablette)
+et `bas` (une colonne sur un écran large et bas : téléphone tenu à l'horizontale).
 
 ### Qualité et accessibilité
 
