@@ -151,7 +151,7 @@ function Collection() {
         <motion.div className="verre mt-5 rounded-2xl px-6 py-14 text-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
           <p className="titre text-2xl">Aucune démo ne correspond.</p>
           <p className="mx-auto mt-3 max-w-md text-encre/65">
-            Votre métier n’est pas encore dans la collection ? C’est justement le principe du sur-mesure : écrivez-nous, on en parle.
+            Votre métier n’est pas encore dans la collection ? C’est justement le principe du <span className="whitespace-nowrap">sur-mesure</span> : écrivez-nous, on en parle.
           </p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
             <button type="button" className="meta text-ambre underline-offset-4 hover:underline" onClick={effacer}>

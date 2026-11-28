@@ -1129,6 +1129,11 @@
     gap: 0.9rem;
     width: max-content;
     transform: translate(2.6rem, -50%);
+    /* Les prénoms flottent sur le nuage de particules : un halo sombre les garde lisibles. */
+    text-shadow:
+      0 0 0.35rem var(--fond),
+      0 0 0.9rem var(--fond),
+      0 0 1.6rem var(--fond);
   }
   .etiquette-etoile[data-cote='gauche'] .etiquette-etoile__texte {
     flex-direction: row-reverse;

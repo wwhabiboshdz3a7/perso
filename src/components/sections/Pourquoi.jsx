@@ -155,9 +155,11 @@ export default function Pourquoi() {
         </div>
 
         <Apparition auDefilement className="mt-[14vh] grid lg:grid-cols-12">
-          <div className="lg:col-span-7">
-            <p className="titre text-[clamp(1.7rem,3.4vw,3.25rem)] text-pretty">
-              Le gabarit vous range dans une case. Le sur-mesure <span className="chante texte-incandescent text-[1.1em]">part de vous.</span>
+          {/* Six colonnes : le texte reste à gauche du treillis de particules. */}
+          <div className="lg:col-span-6">
+            <p className="titre max-w-[17ch] text-[clamp(1.7rem,3.4vw,3.25rem)] text-pretty">
+              Le gabarit vous range dans une case. Le <span className="whitespace-nowrap">sur-mesure</span>{' '}
+              <span className="chante texte-incandescent text-[1.1em]">part de vous.</span>
             </p>
             <div className="mt-9 flex flex-wrap items-center gap-x-4 gap-y-3">
               <Bouton href="#contact" icone={ArrowRight}>
