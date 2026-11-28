@@ -74,14 +74,19 @@ async function copierTexte(texte) {
   }
 }
 
+/** Écran large et bas : un téléphone tenu à l'horizontale (mêmes seuils que les styles). */
+const telephoneCouche = () => window.innerWidth < 1024 && window.innerHeight < 560 && window.innerWidth / window.innerHeight >= 1.25;
+
 function Bac({ demo }) {
   const present = useIsPresent();
   const etroit = useMedia('(max-width: 39.99rem)');
   const idTitre = useId();
   const idVolet = useId();
 
-  const [cle, setCle] = useState(() => (window.innerWidth < 640 ? 'mobile' : 'ordinateur'));
-  const [paysage, setPaysage] = useState(false);
+  // Gabarit de départ : celui qui ressemble à l'écran du visiteur. Sur un
+  // téléphone, le gabarit mobile ; tenu à l'horizontale, le mobile en paysage.
+  const [cle, setCle] = useState(() => (window.innerWidth < 640 || telephoneCouche() ? 'mobile' : 'ordinateur'));
+  const [paysage, setPaysage] = useState(telephoneCouche);
   const [essai, setEssai] = useState(0);
   const [chargee, setChargee] = useState(false);
   const [mesure, setMesure] = useState(null);
@@ -541,7 +546,7 @@ function Bac({ demo }) {
           <span className="regie__trait" aria-hidden="true" />
 
           <Bouton taille="petit" icone={ArrowRight} onClick={commander} className="regie__commande">
-            Commander une architecture similaire
+            Commander <span className="regie__suite">une architecture similaire</span>
           </Bouton>
         </motion.div>
       </div>

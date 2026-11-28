@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { MOUVEMENT_REDUIT, PARAMS } from '../../lib/env.js';
+import { typographier } from '../../lib/typographie.js';
 
 const DOUX = [0.16, 1, 0.3, 1];
 const IMMEDIAT = PARAMS.capture || MOUVEMENT_REDUIT;
@@ -13,7 +14,8 @@ const IMMEDIAT = PARAMS.capture || MOUVEMENT_REDUIT;
  * `chante` : indices (ou mots) à composer en serif italique incandescente.
  */
 export function MotsReveles({ texte, visible = true, auDefilement = false, delai = 0, pas = 0.055, chante = [], className = '' }) {
-  const mots = texte.split(' ');
+  // Les espaces insécables gardent « : ; ? ! » collés au mot qui précède.
+  const mots = typographier(texte).split(' ');
   const etat = auDefilement ? undefined : visible ? 'montre' : 'cache';
   return (
     <motion.span

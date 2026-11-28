@@ -21,12 +21,14 @@ function enteteDeMarque(cle) {
       jobTitle: personne.role,
       workLocation: { '@type': 'Place', name: personne.ville },
     })),
+    contactPoint: { '@type': 'ContactPoint', contactType: 'sales', email: marque.contact.email, availableLanguage: 'fr' },
     areaServed: 'FR',
   };
   if (marque.url) {
+    organisation['@id'] = `${marque.url}#organisation`;
     organisation.url = marque.url;
-    organisation.logo = `${marque.url}icone.svg`;
-    organisation.image = `${marque.url}og.jpg`;
+    organisation.logo = `${marque.url}icone-180.png`;
+    organisation.image = `${marque.url}${marque.seo.image}`;
   }
   if (marque.contact.telephone) organisation.telephone = marque.contact.telephone;
   const liens = Object.values(marque.sociaux).filter(Boolean);
@@ -36,9 +38,13 @@ function enteteDeMarque(cle) {
     '%MARQUE_TITRE%': marque.seo.titre,
     '%MARQUE_DESCRIPTION%': marque.seo.description,
     '%MARQUE_NOM%': marque.nom,
+    '%MARQUE_SIGNATURE%': marque.signature,
+    '%MARQUE_EMAIL%': marque.contact.email,
     '%MARQUE_FOND%': marque.couleurs.fond,
+    '%MARQUE_ENCRE%': marque.couleurs.encre,
+    '%MARQUE_IMAGE_ALT%': `${marque.nom} : ${marque.seo.imageAlt}`,
     // Les robots de partage demandent une adresse absolue pour l'image.
-    '%MARQUE_IMAGE%': marque.url ? `${marque.url}og.jpg` : 'og.jpg',
+    '%MARQUE_IMAGE%': marque.url ? `${marque.url}${marque.seo.image}` : marque.seo.image,
     '%MARQUE_URL%': marque.url || './',
     '%FORMULAIRE_NOM%': marque.formulaire.nom,
     '%MARQUE_JSONLD%': JSON.stringify(organisation).replace(/</g, '\\u003c'),
@@ -54,6 +60,16 @@ function enteteDeMarque(cle) {
         sortie = sortie.split(jeton).join(texte);
       }
       return sortie;
+    },
+    // robots.txt et sitemap.xml : seulement si la marque a une adresse publique.
+    generateBundle() {
+      if (!marque.url) return;
+      this.emitFile({ type: 'asset', fileName: 'robots.txt', source: `User-agent: *\nAllow: /\n\nSitemap: ${marque.url}sitemap.xml\n` });
+      this.emitFile({
+        type: 'asset',
+        fileName: 'sitemap.xml',
+        source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${marque.url}</loc></url>\n</urlset>\n`,
+      });
     },
   };
 }

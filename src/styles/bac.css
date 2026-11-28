@@ -723,6 +723,60 @@
     }
   }
 
+  /* Écran large et bas (téléphone tenu à l'horizontale) : l'en-tête et la régie
+     se resserrent pour laisser la hauteur à l'appareil ; la régie tient sur une
+     seule rangée. Mêmes seuils que le contexte « bas » de la scène 3D. */
+  @media (max-width: 63.99rem) and (max-height: 559px) and (min-aspect-ratio: 5/4) {
+    .bac__entete {
+      padding-block: 0.3rem;
+    }
+    .bac__entete .meta {
+      display: none;
+    }
+    .bac__bouton {
+      min-height: 2.25rem;
+    }
+    .bac__legende {
+      padding-top: 0.35rem;
+    }
+    .bac__zone {
+      margin-block: 0.4rem 0.25rem;
+    }
+    .bac__pied {
+      padding-bottom: max(0.4rem, env(safe-area-inset-bottom));
+    }
+    .regie {
+      flex-wrap: nowrap;
+      width: auto;
+      padding: 0.25rem;
+      border-radius: 999px;
+    }
+    .regie__gabarit,
+    .regie__outil {
+      min-width: 2.4rem;
+      height: 2.4rem;
+    }
+    .regie__commande {
+      width: auto;
+      margin: 0 0 0 0.15rem;
+    }
+    .bac__volet {
+      max-height: calc(100svh - 5rem);
+    }
+  }
+  /* Même écran, mais étroit : le libellé de la commande est abrégé à l'affichage
+     (il reste entier pour les lecteurs d'écran). */
+  @media (max-width: 47.99rem) and (max-height: 559px) and (min-aspect-ratio: 5/4) {
+    .regie__suite {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
   /* Volet au-dessus de la régie : QR code, ou mesures sur petit écran. */
   .bac__volet {
     position: absolute;

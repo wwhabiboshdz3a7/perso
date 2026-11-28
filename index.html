@@ -8,7 +8,8 @@
     <meta name="theme-color" content="%MARQUE_FOND%" />
     <meta name="color-scheme" content="dark" />
     <link rel="canonical" href="%MARQUE_URL%" />
-    <link rel="icon" type="image/svg+xml" href="./icone.svg" />
+    <link rel="icon" type="image/png" sizes="180x180" href="./icone-180.png" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="./icone.svg" />
     <link rel="apple-touch-icon" href="./icone-180.png" />
 
     <meta property="og:type" content="website" />
@@ -18,12 +19,15 @@
     <meta property="og:description" content="%MARQUE_DESCRIPTION%" />
     <meta property="og:url" content="%MARQUE_URL%" />
     <meta property="og:image" content="%MARQUE_IMAGE%" />
+    <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="%MARQUE_IMAGE_ALT%" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="%MARQUE_TITRE%" />
     <meta name="twitter:description" content="%MARQUE_DESCRIPTION%" />
     <meta name="twitter:image" content="%MARQUE_IMAGE%" />
+    <meta name="twitter:image:alt" content="%MARQUE_IMAGE_ALT%" />
 
     <script type="application/ld+json">%MARQUE_JSONLD%</script>
 
@@ -47,11 +51,16 @@
       <input name="budget" />
       <textarea name="message"></textarea>
     </form>
+    <!-- Sans JavaScript (et pour les robots qui ne l'exécutent pas) : l'essentiel, en clair. -->
     <noscript>
-      <p style="font: 16px/1.6 system-ui, sans-serif; color: #f5f2ec; padding: 2rem; max-width: 40rem">
-        Ce site a besoin de JavaScript pour afficher sa scène 3D et son showroom de démos.
-        Vous pouvez nous écrire directement : nexora.pro.web@gmail.com
-      </p>
+      <div style="font: 16px/1.6 system-ui, sans-serif; color: %MARQUE_ENCRE%; padding: 2rem; max-width: 42rem">
+        <h1 style="font-size: 2rem; line-height: 1.15">%MARQUE_SIGNATURE%</h1>
+        <p>%MARQUE_DESCRIPTION%</p>
+        <p>
+          Ce site a besoin de JavaScript pour afficher sa scène 3D et son showroom de démos. Vous pouvez nous écrire
+          directement : <a href="mailto:%MARQUE_EMAIL%" style="color: inherit">%MARQUE_EMAIL%</a>
+        </p>
+      </div>
     </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>

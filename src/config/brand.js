@@ -86,8 +86,12 @@ export const MARQUES = {
     },
     seo: {
       titre: 'NEXORA — Sites sur mesure, 3D temps réel et motion design',
+      // Environ 155 caractères : au-delà, les moteurs de recherche coupent.
       description:
-        'Nexora conçoit et code des sites sur mesure pour les marques d’exception : direction artistique, 3D temps réel, performance et référencement. Testez nos démos en direct, sur ordinateur, tablette et mobile.',
+        'Nexora conçoit et code des sites sur mesure pour les marques d’exception : design, 3D temps réel, vitesse, référencement. Testez nos démos en direct.',
+      // Image de partage (dans public/, 1200 × 630) et son texte alternatif.
+      image: 'og.jpg',
+      imageAlt: 'le titre « L’ingénierie digitale au service des marques d’exception » devant une supernova orange',
     },
     couleurs: {
       fond: '#030305', // noir abyssal
@@ -142,6 +146,8 @@ export const MARQUES = {
       titre: 'Halo — votre commerce, dans toutes les réponses',
       description:
         'Halo conçoit des sites sur mesure qui font briller votre commerce : sur Google, sur téléphone et dans les réponses des assistants. Testez nos démos en direct.',
+      image: 'og-halo.jpg',
+      imageAlt: 'le titre « Votre commerce, dans toutes les réponses. » devant un astre ambre',
     },
     couleurs: {
       fond: '#0E1017', // Nuit
