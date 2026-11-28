@@ -6,6 +6,7 @@
 // il n'y a jamais de coupure. Une pose peut dépendre de `l`, la progression
 // locale dans son chapitre (0 en haut de la section, 1 en bas), et du contexte :
 //   portrait : mise en page en une colonne (écran haut, ou moins de 1024 px de large)
+//   bas      : une colonne sur un écran large et bas (téléphone à l'horizontale)
 //   aspect   : largeur / hauteur de la fenêtre
 //   e        : progression du bloc épinglé de la section (0 → 1, voir scene.epingle)
 //
@@ -102,6 +103,8 @@ const hero = (l, { aspect }) => ({
   ecranY: melanger(0.46, 0.6, seuilDoux(1.65, 2.1, aspect)),
   // En une colonne, elle se tient au-dessus du titre : l'anneau ne doit pas le couvrir.
   portrait: { camZ: 26, ecranY: 0.7 },
+  // Téléphone à l'horizontale : elle se range à droite, le titre garde la gauche.
+  bas: { camZ: 17, ecranX: 0.56, ecranY: 0.36 },
 });
 
 /**
@@ -232,6 +235,7 @@ export const POSES = {
     fluide: 0.4,
     bloom: 0.8,
     portrait: { camZ: 20, ecranX: 0, ecranY: 0.52 },
+    bas: { camZ: 15, ecranX: 0.58, ecranY: 0.1 },
   }),
 
   // 6. Équipe : deux étoiles tournent l'une autour de l'autre, fusionnent, et la
@@ -259,6 +263,7 @@ export const POSES = {
       fluide: 0.8,
       bloom: melanger(0.85, 1.15, renaissance),
       portrait: { camZ: 23, ecranY: melanger(0.06, 0.38, renaissance), separation: melanger(1.9, 0, fusion) },
+      bas: { camZ: 14, ecranX: melanger(0.22, 0, renaissance), ecranY: melanger(-0.25, 0.34, renaissance), separation: melanger(2.6, 0, fusion) },
     };
   },
 
@@ -294,6 +299,8 @@ export const POSES = {
       haloRayon: Math.max(melanger(1.95, 2.9, seuilDoux(0.5, 1.2, aspect)), Math.min(2.5, 4.4 * aspect)),
       haloEpaisseur: 0.055,
     },
+    // Téléphone à l'horizontale : l'anneau dépasse du cadre et entoure le texte de deux arcs.
+    bas: { haloRayon: 6.2, haloEpaisseur: 0.085 },
   }),
 };
 
@@ -304,8 +311,9 @@ export function calculerPose(nom, l, contexte, sortie = {}) {
   const definition = POSES[nom] ?? POSES.hero;
   const partielle = typeof definition === 'function' ? definition(l, contexte) : definition;
   const surcharge = contexte.portrait ? partielle.portrait : null;
+  const basse = contexte.bas ? partielle.bas : null;
   for (const cle of CLES_POSE) {
-    sortie[cle] = surcharge?.[cle] ?? partielle[cle] ?? POSE_NEUTRE[cle];
+    sortie[cle] = basse?.[cle] ?? surcharge?.[cle] ?? partielle[cle] ?? POSE_NEUTRE[cle];
   }
   return sortie;
 }

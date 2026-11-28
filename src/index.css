@@ -1012,6 +1012,18 @@ html.capture .rail__lien[aria-current='true'] .rail__nom {
   }
 }
 
+/* Paysage bas (téléphone à l'horizontale) : le titre suit la hauteur de l'écran. */
+@media (max-width: 63.99rem) and (max-height: 559px) and (min-aspect-ratio: 5/4) {
+  .hero__titre {
+    font-size: clamp(1.9rem, 12vh, 5rem);
+  }
+  /* Étiquettes des deux étoiles : prénom et ville seulement, pour tenir à côté du titre. */
+  .etiquette-etoile__role,
+  .etiquette-etoile .medaillon {
+    display: none;
+  }
+}
+
 /* L'étiquette du héros croise parfois l'anneau : un halo sombre la garde lisible.
    Sur un petit téléphone, elle laisse toute la place à la supernova. */
 .hero__etiquette {

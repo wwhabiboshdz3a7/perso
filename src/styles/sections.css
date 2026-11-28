@@ -1017,6 +1017,20 @@
       padding-top: 42svh;
     }
   }
+  /* Paysage bas (téléphone à l'horizontale) : l'anneau passe à droite, le texte garde la gauche. */
+  @media (max-width: 63.99rem) and (max-height: 559px) and (min-aspect-ratio: 5/4) {
+    .methode {
+      grid-template-rows: minmax(0, 1fr) auto;
+      padding-top: calc(var(--entete) + 0.25rem);
+    }
+    .methode__tete {
+      display: none;
+    }
+    .methode__etapes {
+      max-width: 60%;
+      margin-top: 0;
+    }
+  }
   .methode__index {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));

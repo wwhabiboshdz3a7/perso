@@ -79,6 +79,8 @@ export default function EtoileDouble() {
     groupe.current.visible = presence > 0.004;
     const ecran = scene.ecran.etoiles;
     if (!groupe.current.visible) {
+      // Le trait vit hors du groupe : il faut l'éteindre lui aussi.
+      trait.current.visible = false;
       ecran[0].visible = false;
       ecran[1].visible = false;
       return;

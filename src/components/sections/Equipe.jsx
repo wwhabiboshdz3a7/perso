@@ -53,7 +53,7 @@ function Etiquettes() {
             <div>
               <p className="titre text-xl sm:text-2xl">{personne.prenom}</p>
               <p className="meta mt-1 text-ambre">{personne.ville}</p>
-              <p className="meta mt-1 hidden text-gris sm:block">{personne.role}</p>
+              <p className="etiquette-etoile__role meta mt-1 hidden text-gris sm:block">{personne.role}</p>
             </div>
           </div>
         </div>

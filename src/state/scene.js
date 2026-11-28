@@ -204,7 +204,7 @@ export function allumer() {
 
 // --- Boucle : mise à jour à chaque image ---------------------------------------------------
 
-const contexte = { portrait: false, aspect: 1, e: 0 };
+const contexte = { portrait: false, bas: false, aspect: 1, e: 0 };
 let defilementPrecedent = 0;
 let premierePose = true;
 let fusionPrecedente = 0;
@@ -218,6 +218,9 @@ function actualiserFenetre() {
   scene.portrait = scene.largeur / scene.hauteur < 0.82 || scene.largeur < 1024;
   contexte.portrait = scene.portrait;
   contexte.aspect = scene.largeur / scene.hauteur;
+  // « Bas » : une colonne sur un écran large et bas (téléphone tenu à l'horizontale).
+  // Mêmes seuils que la requête CSS « paysage bas » de src/styles/sections.css.
+  contexte.bas = scene.portrait && scene.hauteur < 560 && contexte.aspect >= 1.25;
 }
 
 function actualiserChapitres() {
