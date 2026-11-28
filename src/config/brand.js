@@ -15,9 +15,12 @@
 // `photo` est facultative : un chemin vers une image placée dans `public/`
 // (par exemple 'equipe/alexandre.webp'). Sans photo, les initiales s'affichent.
 const EQUIPE = [
-  { prenom: 'Alexandre', ville: 'Marseille', role: 'Ingénieur, cofondateur', initiales: 'A', photo: null },
-  { prenom: 'Ibrahim', ville: 'Montpellier', role: 'Ingénieur, cofondateur', initiales: 'I', photo: null },
+  { prenom: 'Alexandre', ville: 'Montpellier', role: 'Ingénieur, cofondateur', initiales: 'A', photo: null },
+  { prenom: 'Ibrahim', ville: 'Marseille', role: 'Ingénieur, cofondateur', initiales: 'I', photo: null },
 ];
+
+// La ville où leur histoire a commencé (section « Équipe »).
+const ORIGINE = 'Toulouse';
 
 // Coordonnées communes aux deux préréglages. Laisser vide ce qui n'est pas connu.
 const CONTACT = {
@@ -115,6 +118,7 @@ export const MARQUES = {
     },
     formules: null,
     equipe: EQUIPE,
+    origine: ORIGINE,
     contact: CONTACT,
     formulaire: { ...FORMULAIRE, budgets: BUDGETS_NEXORA },
     sociaux: SOCIAUX,
@@ -226,6 +230,7 @@ export const MARQUES = {
       },
     },
     equipe: EQUIPE,
+    origine: ORIGINE,
     contact: CONTACT,
     formulaire: { ...FORMULAIRE, budgets: BUDGETS_HALO },
     sociaux: SOCIAUX,

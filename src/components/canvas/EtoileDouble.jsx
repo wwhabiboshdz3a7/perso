@@ -1,6 +1,6 @@
 // Étoile double : deux étoiles tournent l'une autour de l'autre, reliées par
 // un trait de constellation, puis fusionnent. C'est l'origine de la supernova
-// (chapitre « Équipe » : Alexandre à Marseille, Ibrahim à Montpellier).
+// (chapitre « Équipe » : Alexandre à Montpellier, Ibrahim à Marseille).
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';

@@ -117,7 +117,7 @@ export default function Equipe() {
               ))}
             </ul>
             <p className="mt-7 max-w-md text-lg leading-relaxed text-encre/75 text-pretty">
-              {premier.prenom} est à {premier.ville}, {second.prenom} à {second.ville}. Ils se connaissent depuis l’enfance.
+              {premier.prenom} est à {premier.ville}, {second.prenom} à {second.ville}. Tout a commencé à {marque.origine}.
             </p>
           </motion.div>
 
