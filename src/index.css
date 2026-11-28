@@ -1006,6 +1006,20 @@ html.capture .rail__lien[aria-current='true'] .rail__nom {
   }
 }
 
+/* L'étiquette du héros croise parfois l'anneau : un halo sombre la garde lisible.
+   Sur un petit téléphone, elle laisse toute la place à la supernova. */
+.hero__etiquette {
+  text-shadow:
+    0 0 0.4em var(--fond),
+    0 0 1em var(--fond),
+    0 0 1.6em var(--fond);
+}
+@media (max-width: 40rem) and (max-height: 45rem) {
+  .hero__etiquette {
+    display: none;
+  }
+}
+
 /* Voile sombre derrière le titre du héros : il reste lisible quand il croise la supernova. */
 .hero__titre {
   position: relative;

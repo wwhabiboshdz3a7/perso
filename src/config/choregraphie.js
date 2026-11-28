@@ -100,7 +100,8 @@ export const TEMPS_EQUIPE = {
 const hero = (l, { aspect }) => ({
   camZ: 13.5,
   ecranY: melanger(0.46, 0.6, seuilDoux(1.65, 2.1, aspect)),
-  portrait: { camZ: 24, ecranY: 0.64 },
+  // En une colonne, elle se tient au-dessus du titre : l'anneau ne doit pas le couvrir.
+  portrait: { camZ: 26, ecranY: 0.7 },
 });
 
 export const POSES = {
@@ -165,7 +166,7 @@ export const POSES = {
       camX: melanger(-1.6, 1.6, l),
       camY: 1.1,
       camZ: 13.5,
-      ecranX: 0.48,
+      ecranX: 0.54,
       ecranY: 0.02,
       noyau: 0.34,
       energie: 0.55,
@@ -181,14 +182,19 @@ export const POSES = {
       ondes: 0.12,
       fluide: 0,
       bloom: 0.7,
+      // Le noyau s'éclipse et le treillis devient une trame discrète : le texte
+      // passe devant lui sur toute la largeur, il doit rester lisible.
       portrait: {
         camZ: 22,
         ecranX: 0,
         ecranY: melanger(0.52, 0.3, lecture),
-        noyau: melanger(0.34, 0.22, lecture),
-        energie: melanger(0.55, 0.3, lecture),
-        partOpacite: melanger(0.9, 0.34, lecture),
-        bloom: melanger(0.7, 0.45, lecture),
+        noyau: melanger(0.34, 0, lecture),
+        energie: melanger(0.55, 0.25, lecture),
+        couronne: melanger(0.35, 0, lecture),
+        partOpacite: melanger(0.9, 0.2, lecture),
+        partTaille: melanger(0.9, 0.75, lecture),
+        ondes: melanger(0.12, 0, lecture),
+        bloom: melanger(0.7, 0.4, lecture),
       },
     };
   },
@@ -271,7 +277,14 @@ export const POSES = {
     ondes: 0,
     fluide: 0.3,
     bloom: 0.5,
-    portrait: { camZ: 19, ecranX: 0, ecranY: 0.1, haloRayon: melanger(1.95, 2.9, seuilDoux(0.5, 1.2, aspect)), haloEpaisseur: 0.055 },
+    // En une colonne, l'anneau suit la largeur de l'écran : le titre doit toujours y tenir.
+    portrait: {
+      camZ: 19,
+      ecranX: 0,
+      ecranY: 0.1,
+      haloRayon: Math.max(melanger(1.95, 2.9, seuilDoux(0.5, 1.2, aspect)), Math.min(2.5, 4.4 * aspect)),
+      haloEpaisseur: 0.055,
+    },
   }),
 };
 

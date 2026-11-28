@@ -47,7 +47,7 @@ export default function Hero() {
   const allumee = useAllumee();
   return (
     <Chapitre id="hero" className="page flex min-h-[100svh] flex-col justify-end pb-6 pt-[calc(var(--entete)+2rem)] sm:pb-8">
-      <Apparition visible={allumee} delai={0.5} as="p" className="meta mb-5 flex items-center gap-3 text-gris sm:mb-6">
+      <Apparition visible={allumee} delai={0.5} as="p" className="hero__etiquette meta mb-5 flex items-center gap-3 text-gris sm:mb-6">
         <span className="inline-block h-2 w-2 rounded-full border border-anneau shadow-[0_0_10px_var(--anneau)]" aria-hidden="true" />
         {marque.hero.etiquette} · {marque.contact.villes.join(' — ')}
       </Apparition>
