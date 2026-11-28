@@ -1,13 +1,17 @@
 // Préchargeur : l'anneau se trace à mesure que le site se charge (progression
 // réelle : polices, aperçus, module 3D, première image), le compteur va de
 // 0 % à 100 %, puis l'anneau s'ouvre et la supernova s'allume.
+//
+// Lien direct vers une démo (`#demo=…`) : le bac à sable passe devant, le
+// préchargeur ne s'affiche pas. Le site se charge derrière et la supernova
+// s'allume quand le visiteur referme la démo.
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check } from 'lucide-react';
 import { surImage } from '../../lib/boucle.js';
 import { MOUVEMENT_REDUIT, PARAMS } from '../../lib/env.js';
-import { abonnerChargement, lireChargement } from '../../state/chargement.js';
-import { allumer, figerDefilement } from '../../state/scene.js';
+import { abonnerChargement, chargementTermine, lireChargement } from '../../state/chargement.js';
+import { abonner, allumer, figerDefilement, scene } from '../../state/scene.js';
 import Logo from './Logo.jsx';
 
 const PERIMETRE = 2 * Math.PI * 46;
@@ -16,6 +20,12 @@ const DELAI_MAXIMAL = 14; // secondes : au-delà, on ouvre le site sans attendre
 export default function Prechargeur() {
   const [termine, setTermine] = useState(PARAMS.capture);
   const chargement = useSyncExternalStore(abonnerChargement, lireChargement, lireChargement);
+  // Une démo ouverte par-dessus (lien direct) : le préchargeur s'efface devant elle.
+  const enPause = useSyncExternalStore(
+    (ecouteur) => abonner('pause', ecouteur),
+    () => scene.pause,
+    () => false,
+  );
   const compteur = useRef(null);
   const arc = useRef(null);
   const reel = useRef(0);
@@ -30,10 +40,20 @@ export default function Prechargeur() {
     let affiche = 0;
     let ecoule = 0;
     let fini = false;
+    let minuterie = 0;
+    let desabonner = null;
+    const ouvrir = () => {
+      figerDefilement('prechargement', false);
+      allumer();
+      setTermine(true);
+    };
     const retirer = surImage((dt) => {
       if (fini) return;
       ecoule += dt;
-      const cible = ecoule > DELAI_MAXIMAL ? 1 : reel.current;
+      // Bac à sable ouvert : la scène 3D est en pause et ne rendra sa première
+      // image qu'à la fermeture. On ne l'attend pas.
+      const reelle = scene.pause && chargementTermine(['image']) ? 1 : reel.current;
+      const cible = ecoule > DELAI_MAXIMAL ? 1 : reelle;
       // Le compteur rejoint la progression réelle sans jamais la dépasser.
       const vitesse = Math.max((cible - affiche) * 3.2, 0.22);
       affiche = Math.min(cible, affiche + vitesse * dt);
@@ -42,18 +62,24 @@ export default function Prechargeur() {
       if (arc.current) arc.current.style.strokeDashoffset = String(PERIMETRE * (1 - affiche));
       if (affiche >= 0.999) {
         fini = true;
-        window.setTimeout(
-          () => {
-            figerDefilement('prechargement', false);
-            allumer();
-            setTermine(true);
-          },
-          MOUVEMENT_REDUIT ? 0 : 320,
-        );
+        if (scene.pause) {
+          // Une démo est ouverte par-dessus : la supernova s'allumera à sa fermeture.
+          setTermine(true);
+          desabonner = abonner('pause', () => {
+            if (scene.pause) return;
+            desabonner?.();
+            desabonner = null;
+            ouvrir();
+          });
+        } else {
+          minuterie = window.setTimeout(ouvrir, MOUVEMENT_REDUIT ? 0 : 320);
+        }
       }
     }, 5);
     return () => {
       retirer();
+      desabonner?.();
+      window.clearTimeout(minuterie);
       figerDefilement('prechargement', false);
     };
   }, []);
@@ -64,6 +90,7 @@ export default function Prechargeur() {
         <motion.div
           key="prechargeur"
           className="prechargeur"
+          data-efface={enPause}
           role="status"
           aria-live="polite"
           aria-label="Chargement du site"

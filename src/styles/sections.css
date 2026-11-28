@@ -233,7 +233,7 @@
   .puce__nombre {
     font-family: var(--font-mono);
     font-size: 0.6875rem;
-    opacity: 0.65;
+    opacity: 0.82; /* contraste suffisant pour un texte de 11 px */
   }
   .recherche {
     position: relative;
@@ -1067,7 +1067,6 @@
   @media (min-width: 80rem) {
     .methode__nom {
       display: inline;
-      opacity: 0.75;
     }
   }
 

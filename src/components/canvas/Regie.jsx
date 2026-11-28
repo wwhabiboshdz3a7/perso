@@ -6,7 +6,7 @@ import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { REGLAGES } from '../../config/choregraphie.js';
-import { ORDRE, definirPalier, palier, palierForce, plafondPalier } from '../../lib/qualite.js';
+import { ORDRE, creerRegulateur, definirPalier, palier, palierForce, plafondPalier } from '../../lib/qualite.js';
 import { borner, sortieCubique } from '../../lib/maths.js';
 import { scene } from '../../state/scene.js';
 import { NB_ONDES } from '../../shaders/ondes.js';
@@ -41,7 +41,8 @@ function calculerOndes(temps, intensite) {
 export default function Regie() {
   const camera = useThree((etat) => etat.camera);
   const taille = useThree((etat) => etat.size);
-  const mesure = useRef({ duree: 0, images: 0, attente: 3, bonnes: 0, plancher: -1, lentes: 0 });
+  const regulateur = useRef(null);
+  if (!regulateur.current) regulateur.current = creerRegulateur();
   const stables = useRef(0);
 
   useEffect(() => {
@@ -51,7 +52,7 @@ export default function Regie() {
     camera.updateProjectionMatrix();
   }, [camera, taille]);
 
-  useFrame((_, dt) => {
+  useFrame(({ gl }, dt) => {
     const pose = scene.pose;
 
     // Caméra : position, point visé, puis décalage d'objectif (la scène glisse
@@ -85,47 +86,16 @@ export default function Regie() {
     if (scene.enChauffe || scene.allumage < 1) stables.current = 0;
     else if (!scene.pret && (stables.current += 1) > 3) scene.pret = true;
 
-    // Cadence d'images et adaptation du palier.
-    const etat = mesure.current;
+    // Cadence d'images et adaptation du palier (voir creerRegulateur).
+    scene.diagnostic.dpr = gl.getPixelRatio();
+    scene.diagnostic.programmes = gl.info.programs?.length ?? 0;
     if (scene.pause) return;
-    // Une image très longue isolée (onglet réveillé) est ignorée ; une suite d'images
-    // très longues est une vraie lenteur et compte dans la mesure.
-    if (dt > 0.25) {
-      etat.lentes += 1;
-      if (etat.lentes < 4) return;
-    } else {
-      etat.lentes = 0;
-    }
-    if (etat.attente > 0) {
-      etat.attente -= dt;
-      return;
-    }
-    etat.duree += Math.min(dt, 1);
-    etat.images += 1;
-    if (etat.duree < 2) return;
-    const ips = etat.images / etat.duree;
-    scene.ips = Math.round(ips);
-    etat.duree = 0;
-    etat.images = 0;
-    if (palierForce() || scene.capture || scene.mouvementReduit) return;
-
     const indice = ORDRE.indexOf(palier().cle);
-    if (ips < 41 && indice > 0) {
-      // Trop lent : on descend d'un palier et on ne remontera plus à celui-ci.
-      etat.plancher = indice;
-      etat.attente = 3;
-      etat.bonnes = 0;
-      definirPalier(ORDRE[indice - 1]);
-    } else if (ips > 57 && indice < plafondPalier() && indice + 1 !== etat.plancher) {
-      etat.bonnes += 1;
-      if (etat.bonnes >= 4) {
-        etat.attente = 3;
-        etat.bonnes = 0;
-        definirPalier(ORDRE[indice + 1]);
-      }
-    } else {
-      etat.bonnes = 0;
-    }
+    const adaptation = !(palierForce() || scene.capture || scene.mouvementReduit);
+    const mesure = regulateur.current.image(dt, { indice, plafond: plafondPalier(), actif: adaptation });
+    if (!mesure) return;
+    scene.ips = Math.round(mesure.ips);
+    if (mesure.indice !== indice) definirPalier(ORDRE[mesure.indice]);
   }, -10);
 
   return null;

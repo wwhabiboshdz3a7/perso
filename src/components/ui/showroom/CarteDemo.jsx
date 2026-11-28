@@ -28,9 +28,10 @@ const CarteDemo = forwardRef(function CarteDemo({ demo }, ref) {
         onPointerLeave={boucle.sortir}
         data-curseur="Tester"
         data-formule={demo.formule}
-        aria-label={`Tester la démo ${demo.nom} (${demo.metier}, formule ${FORMULES[demo.formule].nom})`}
       >
-        <span className="carte-demo__image">
+        {/* Le nom accessible du bouton est son contenu, précédé de ce préfixe. */}
+        <span className="sr-only">Tester la démo : </span>
+        <span className="carte-demo__image" aria-hidden="true">
           <img src={demo.apercu} alt="" loading="lazy" decoding="async" width="720" height="450" />
           {boucle.element}
         </span>

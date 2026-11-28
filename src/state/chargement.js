@@ -37,6 +37,11 @@ export function lireChargement() {
   return instantane;
 }
 
+/** Toutes les étapes sont-elles terminées, en ignorant éventuellement celles de `sauf` ? */
+export function chargementTermine(sauf = []) {
+  return Object.entries(etapes).every(([cle, etape]) => etape.fait || sauf.includes(cle));
+}
+
 export function abonnerChargement(ecouteur) {
   ecouteurs.add(ecouteur);
   return () => ecouteurs.delete(ecouteur);

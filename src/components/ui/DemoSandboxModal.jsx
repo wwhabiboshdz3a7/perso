@@ -474,13 +474,21 @@ function Bac({ demo }) {
                   type="button"
                   className="regie__gabarit"
                   aria-pressed={cle === entree.cle}
-                  aria-label={`${entree.nom}, ${entree.largeur} pixels de large`}
                   onClick={() => changerGabarit(entree.cle)}
                   title={`${entree.nom} · ${entree.largeur} px (touche ${entree.touche})`}
                 >
                   <Icone size={18} strokeWidth={1.6} aria-hidden="true" />
-                  <span className="regie__nom">{entree.nom}</span>
-                  <span className="regie__largeur">{entree.largeur}</span>
+                  {/* Le nom et la largeur ne sont affichés que sur grand écran : le nom
+                      accessible est porté par le texte masqué, toujours présent. */}
+                  <span className="regie__nom" aria-hidden="true">
+                    {entree.nom}
+                  </span>
+                  <span className="regie__largeur" aria-hidden="true">
+                    {entree.largeur}
+                  </span>
+                  <span className="sr-only">
+                    {entree.nom}, {entree.largeur} pixels de large
+                  </span>
                 </button>
               );
             })}

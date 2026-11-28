@@ -73,8 +73,24 @@ function composer(cle) {
   };
 }
 
-/** Le palier est-il imposé par l'URL ? (dans ce cas, pas d'adaptation) */
-export const palierForce = () => !!PARAMS.qualite;
+/** Le palier est-il imposé (par l'URL ou depuis la console) ? Dans ce cas, pas d'adaptation. */
+let force = !!PARAMS.qualite;
+export const palierForce = () => force;
+
+/**
+ * Impose un palier et suspend l'adaptation ; `null` rend la main à l'adaptation.
+ * Pratique pour comparer les paliers sur une machine, depuis la console du
+ * navigateur : `__vitrine.forcerPalier('haute')`.
+ */
+export function forcerPalier(cle) {
+  if (cle === null) {
+    force = false;
+    return;
+  }
+  if (!PALIERS[cle]) return;
+  force = true;
+  definirPalier(cle);
+}
 
 /**
  * Plafond d'adaptation : si la cadence d'images le permet, on peut monter d'un
@@ -95,4 +111,81 @@ export function definirPalier(cle) {
 export function abonnerPalier(ecouteur) {
   ecouteurs.add(ecouteur);
   return () => ecouteurs.delete(ecouteur);
+}
+
+// --- Adaptation à la cadence mesurée ---------------------------------------------
+
+export const SEUILS = {
+  bas: 41, // images/s : en dessous, la scène est trop lourde pour la machine
+  critique: 25, // très lent : on descend sans attendre de confirmation
+  haut: 57, // au-dessus, il reste de la marge : on peut remonter
+  fenetre: 2, // secondes de mesure
+  repos: 3, // secondes ignorées au départ et après un changement (compilation, tampons)
+  confirmationsDescente: 2, // fenêtres lentes d'affilée avant de descendre
+  confirmationsMontee: 4, // fenêtres rapides d'affilée avant de remonter
+};
+
+/**
+ * Régulateur de palier. Il reçoit la durée de chaque image rendue, mesure la
+ * cadence par fenêtres de deux secondes et dit quand changer de palier :
+ *   - trop lent (deux fenêtres de suite sous 41 images/s, ou une seule sous 25) :
+ *     on descend d'un palier, et on ne remontera plus à celui que l'on quitte ;
+ *   - de la marge (quatre fenêtres de suite au-dessus de 57 images/s) : on
+ *     remonte d'un palier, sans dépasser `plafond`.
+ * Aucune dépendance au navigateur : la logique se teste seule (tests/paliers.test.mjs).
+ *
+ *   const regulateur = creerRegulateur();
+ *   const mesure = regulateur.image(dt, { indice, plafond, actif });
+ *   // `null` entre deux fenêtres ; sinon { ips, indice } où `indice` est le
+ *   // palier à adopter (dans ORDRE), identique à l'actuel s'il ne faut rien changer.
+ */
+export function creerRegulateur() {
+  const etat = { duree: 0, images: 0, repos: SEUILS.repos, lentes: 0, rapides: 0, plancher: -1, longues: 0 };
+  return {
+    image(dt, { indice, plafond, actif = true }) {
+      // Une image très longue isolée (onglet réveillé) est ignorée ; une suite
+      // d'images très longues est une vraie lenteur et compte dans la mesure.
+      if (dt > 0.25) {
+        etat.longues += 1;
+        if (etat.longues < 4) return null;
+      } else {
+        etat.longues = 0;
+      }
+      if (etat.repos > 0) {
+        etat.repos -= dt;
+        return null;
+      }
+      etat.duree += Math.min(dt, 1);
+      etat.images += 1;
+      if (etat.duree < SEUILS.fenetre) return null;
+      const ips = etat.images / etat.duree;
+      etat.duree = 0;
+      etat.images = 0;
+      if (!actif) return { ips, indice };
+
+      let suivant = indice;
+      if (ips < SEUILS.bas) {
+        etat.rapides = 0;
+        etat.lentes += 1;
+        if (indice > 0 && (ips < SEUILS.critique || etat.lentes >= SEUILS.confirmationsDescente)) {
+          etat.plancher = indice; // on ne remontera plus à ce palier
+          suivant = indice - 1;
+        }
+      } else {
+        etat.lentes = 0;
+        if (ips > SEUILS.haut && indice < plafond && indice + 1 !== etat.plancher) {
+          etat.rapides += 1;
+          if (etat.rapides >= SEUILS.confirmationsMontee) suivant = indice + 1;
+        } else {
+          etat.rapides = 0;
+        }
+      }
+      if (suivant !== indice) {
+        etat.repos = SEUILS.repos;
+        etat.lentes = 0;
+        etat.rapides = 0;
+      }
+      return { ips, indice: suivant };
+    },
+  };
 }

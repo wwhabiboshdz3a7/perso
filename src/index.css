@@ -79,6 +79,10 @@
     outline-offset: 3px;
     border-radius: 2px;
   }
+  /* Sections qui reçoivent le focus après un lien d'ancre : pas de cadre autour d'un écran entier. */
+  [tabindex='-1']:focus-visible {
+    outline: none;
+  }
 
   a,
   button {
@@ -196,6 +200,11 @@ html.curseur-perso * {
   opacity: 0.085;
   animation: grain 1.1s steps(1) infinite;
   will-change: transform;
+}
+/* Page figée (bac à sable ouvert, menu, préchargement) : le grain est masqué ou
+   recouvert, inutile de l'animer. */
+html.defilement-fige .grain::after {
+  animation-play-state: paused;
 }
 @keyframes grain {
   0% { transform: translate3d(0, 0, 0); }
@@ -634,6 +643,12 @@ html.defilement-fige {
   background: var(--fond);
   color: var(--encre);
   overflow: hidden;
+}
+/* Lien direct vers une démo : le bac à sable passe devant, le préchargeur s'efface. */
+.prechargeur[data-efface='true'] {
+  opacity: 0 !important;
+  visibility: hidden;
+  transition: opacity 0.35s ease, visibility 0s linear 0.35s;
 }
 .prechargeur__haut,
 .prechargeur__bas {

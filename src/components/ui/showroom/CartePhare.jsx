@@ -25,9 +25,10 @@ export default function CartePhare({ demo, rang, className = '' }) {
         }}
         onClick={() => ouvrirDemo(demo.id)}
         data-curseur="Tester"
-        aria-label={`Tester la démo ${demo.nom} (${demo.metier}, formule ${FORMULES[demo.formule].nom})`}
       >
-        <span className="phare__image">
+        {/* Le nom accessible du bouton est son contenu, précédé de ce préfixe. */}
+        <span className="sr-only">Tester la démo : </span>
+        <span className="phare__image" aria-hidden="true">
           <img src={demo.apercu.replace('.webp', '-grand.webp')} alt="" decoding="async" width="1280" height="800" />
           {boucle.element}
           <span className="phare__voile" />
@@ -36,7 +37,9 @@ export default function CartePhare({ demo, rang, className = '' }) {
 
         <span className="phare__haut">
           <span className="meta flex items-center gap-2 text-encre/80">
-            <span className="text-ambre">{String(rang).padStart(2, '0')}</span>
+            <span className="text-ambre" aria-hidden="true">
+              {String(rang).padStart(2, '0')}
+            </span>
             <span className="h-px w-5 bg-white/30" aria-hidden="true" />
             {FORMULES[demo.formule].nom} · {demo.secteur}
           </span>

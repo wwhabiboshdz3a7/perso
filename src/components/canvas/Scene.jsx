@@ -6,10 +6,17 @@ import { marque } from '../../config/brand.js';
 import { REGLAGES } from '../../config/choregraphie.js';
 import { usePalier } from '../../hooks/usePalier.js';
 import { MOUVEMENT_REDUIT } from '../../lib/env.js';
+import { forcerPalier, palierForce } from '../../lib/qualite.js';
 import { abonner, scene } from '../../state/scene.js';
 import PostTraitement from './PostTraitement.jsx';
 import Regie from './Regie.jsx';
 import Supernova from './Supernova.jsx';
+
+// Essais depuis la console du navigateur : `__vitrine.forcerPalier('haute')`.
+scene.forcerPalier = (cle) => {
+  forcerPalier(cle);
+  scene.diagnostic.force = palierForce();
+};
 
 /** Signale la première image rendue, puis (mouvement réduit) fige la scène. */
 function Temoin({ surPremiereImage, surImageStable }) {
@@ -46,6 +53,11 @@ export default function Scene({ surPremiereImage, surErreur }) {
   const [visible, setVisible] = useState(() => !document.hidden);
   const [pause, setPause] = useState(scene.pause);
   const [fige, setFige] = useState(false);
+
+  // Réglages réellement appliqués, lisibles dans la console (`__vitrine.diagnostic`).
+  useEffect(() => {
+    Object.assign(scene.diagnostic, { palier: reglages.cle, force: palierForce(), particules: reglages.particules, grilleFluide: reglages.fluide.grille });
+  }, [reglages]);
 
   useEffect(() => {
     const changer = () => setVisible(!document.hidden);

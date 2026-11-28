@@ -58,6 +58,28 @@ function enteteDeMarque(cle) {
   };
 }
 
+// La scène 3D est un module à part, chargé après l'interface. Pour ne pas
+// attendre que l'interface soit exécutée avant de le demander, index.html
+// annonce ses fichiers au navigateur : ils se téléchargent en parallèle, sans
+// rien bloquer, et le préchargeur dure moins longtemps.
+function annonceDeLaScene() {
+  return {
+    name: 'annonce-de-la-scene',
+    transformIndexHtml(html, contexte) {
+      if (!contexte.bundle) return html; // serveur de développement
+      const morceaux = Object.values(contexte.bundle).filter((fichier) => fichier.type === 'chunk');
+      const scene = morceaux.find((morceau) => morceau.isDynamicEntry && morceau.facadeModuleId?.endsWith('/components/canvas/Scene.jsx'));
+      if (!scene) return html;
+      const fichiers = [scene.fileName, ...scene.imports].filter((fichier) => !html.includes(fichier));
+      return fichiers.map((fichier) => ({
+        tag: 'link',
+        attrs: { rel: 'modulepreload', crossorigin: true, href: `./${fichier}` },
+        injectTo: 'head',
+      }));
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_');
   const cle = (env.VITE_BRAND || process.env.VITE_BRAND || MARQUE_PAR_DEFAUT).toLowerCase();
@@ -66,11 +88,25 @@ export default defineConfig(({ mode }) => {
     // Chemins relatifs : le site construit fonctionne à la racine d'un domaine
     // comme dans un sous-dossier (…github.io/perso/vitrine/).
     base: './',
-    plugins: [react(), tailwindcss(), enteteDeMarque(cle)],
+    plugins: [react(), tailwindcss(), enteteDeMarque(cle), annonceDeLaScene()],
     build: {
       target: 'es2022',
-      chunkSizeWarningLimit: 1400,
+      chunkSizeWarningLimit: 750, // three.js, chargé avec la scène 3D
       assetsInlineLimit: 2048,
+      rolldownOptions: {
+        output: {
+          // Les bibliothèques sont rangées dans leurs propres fichiers : elles
+          // changent rarement et restent en cache quand le site est mis à jour.
+          // `three` n'est demandé que par la scène 3D, chargée après l'interface.
+          codeSplitting: {
+            groups: [
+              { name: 'three', test: /node_modules[\\/]three[\\/]/, priority: 30 },
+              { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/, priority: 20 },
+              { name: 'motion', test: /node_modules[\\/](framer-motion|motion-dom|motion-utils)[\\/]/, priority: 20 },
+            ],
+          },
+        },
+      },
     },
     server: { host: true },
     preview: { host: true },

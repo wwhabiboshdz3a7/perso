@@ -9,6 +9,7 @@ import Fluide from './Fluide.jsx';
 import Noyau from './Noyau.jsx';
 import OndesDeChoc from './OndesDeChoc.jsx';
 import Particules from './Particules.jsx';
+import Prechauffage from './Prechauffage.jsx';
 
 // `?seul=noyau,halo` n'affiche que les calques nommés (réglage et diagnostic).
 const montrer = (calque) => !PARAMS.seul.length || PARAMS.seul.includes(calque);
@@ -23,6 +24,8 @@ export default function Supernova() {
       {montrer('ondes') ? <OndesDeChoc /> : null}
       {montrer('halo') ? <AnneauHalo /> : null}
       {montrer('binaire') ? <EtoileDouble /> : null}
+      {/* En dernier : il compile les shaders de tous les calques déclarés avant lui. */}
+      <Prechauffage />
     </>
   );
 }

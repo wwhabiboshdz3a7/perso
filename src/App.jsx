@@ -11,7 +11,7 @@ import Methode from './components/sections/Methode.jsx';
 import Pourquoi from './components/sections/Pourquoi.jsx';
 import Showroom from './components/sections/Showroom.jsx';
 import Curseur from './components/ui/Curseur.jsx';
-import DemoSandboxModal from './components/ui/DemoSandboxModal.jsx';
+import BacASable from './components/ui/BacASable.jsx';
 import EnTete from './components/ui/EnTete.jsx';
 import FiltreGluant from './components/ui/FiltreGluant.jsx';
 import Prechargeur from './components/ui/Prechargeur.jsx';
@@ -42,8 +42,16 @@ export default function App() {
       const cible = document.getElementById(ancre.slice(1));
       if (!cible) return;
       evenement.preventDefault();
-      allerVers(cible);
       window.history.pushState(null, '', ancre);
+      // À l'image suivante : si le clic referme aussi le menu mobile, la page
+      // est alors libérée (défilement et focus).
+      requestAnimationFrame(() => {
+        allerVers(cible);
+        // Le focus suit le défilement : au clavier, la tabulation reprend dans la
+        // section visée, et un lecteur d'écran annonce où l'on arrive.
+        if (!cible.hasAttribute('tabindex')) cible.setAttribute('tabindex', '-1');
+        cible.focus({ preventScroll: true });
+      });
     };
     document.addEventListener('click', surClic);
     return () => document.removeEventListener('click', surClic);
@@ -56,12 +64,12 @@ export default function App() {
       <div id="page">
         <FondScene />
         <div className="grilles" aria-hidden="true" />
-        <a href="#showroom" className="evitement">
-          Aller au showroom
+        <a href="#contenu" className="evitement">
+          Aller au contenu
         </a>
         <EnTete />
         <RailChapitres />
-        <main className="relative z-10">
+        <main id="contenu" className="relative z-10">
           <Hero />
           <Manifeste />
           <Showroom />
@@ -74,7 +82,7 @@ export default function App() {
         <PiedDePage />
       </div>
       <div className="grain" aria-hidden="true" />
-      <DemoSandboxModal />
+      <BacASable />
       <Curseur />
       <Prechargeur />
     </>

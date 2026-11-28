@@ -26,7 +26,7 @@ export default function PiedDePage() {
       <div className="mx-auto max-w-[110rem]">
         <div className="grid gap-x-10 gap-y-12 py-14 lg:grid-cols-12 lg:py-20">
           <div className="lg:col-span-5">
-            <a href="#hero" aria-label="Retour en haut de page" className="inline-flex">
+            <a href="#hero" title="Retour en haut de page" className="inline-flex">
               <Logo className="text-[clamp(2.5rem,5vw,4.5rem)]" />
             </a>
             <p className="chante mt-5 max-w-sm text-[clamp(1.4rem,2vw,1.9rem)] leading-tight text-encre/85">{marque.signatureCourte}</p>

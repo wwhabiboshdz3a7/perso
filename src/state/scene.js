@@ -70,6 +70,9 @@ export const scene = {
   images: 0, // images 3D rendues
   pret: false, // la scène a rendu une image stable
   enChauffe: false, // le fluide se prépare pour une image déterministe
+  // Réglages réellement appliqués par la scène 3D. Dans la console du
+  // navigateur : `__vitrine.diagnostic`.
+  diagnostic: { palier: '', force: false, particules: 0, dpr: 1, grilleFluide: 0, programmes: 0 },
 };
 
 if (typeof window !== 'undefined') window.__vitrine = scene;

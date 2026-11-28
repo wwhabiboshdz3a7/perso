@@ -33,15 +33,19 @@ export default function EnTete() {
     [],
   );
 
-  // Menu mobile : fermeture avec Échap, page figée derrière.
+  // Menu mobile : fermeture avec Échap, page figée et inerte derrière (la
+  // tabulation reste entre l'en-tête et le menu).
   useEffect(() => {
     if (!ouvert) return undefined;
     const surTouche = (evenement) => evenement.key === 'Escape' && setOuvert(false);
     window.addEventListener('keydown', surTouche);
     figerDefilement('menu', true);
+    const fond = [...document.querySelectorAll('#contenu, .rail, .pied, .evitement')];
+    fond.forEach((element) => element.setAttribute('inert', ''));
     return () => {
       window.removeEventListener('keydown', surTouche);
       figerDefilement('menu', false);
+      fond.forEach((element) => element.removeAttribute('inert'));
     };
   }, [ouvert]);
 
@@ -57,7 +61,8 @@ export default function EnTete() {
         transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1], delay: allumee && !detache ? 0.5 : 0 }}
       >
         <div className="entete__barre page">
-          <a href="#hero" className="entete__logo" aria-label="Retour en haut de page">
+          {/* Le nom accessible du lien est celui du logo (le nom de la marque). */}
+          <a href="#hero" className="entete__logo" title="Retour en haut de page">
             <Logo className="text-[1.35rem]" />
           </a>
 
