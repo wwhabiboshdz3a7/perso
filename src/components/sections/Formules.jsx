@@ -1,6 +1,6 @@
 // Préréglage « halo » uniquement : les formules Lueur, Éclat, Aura et
 // l'abonnement Orbite. Contenus et prix viennent de src/config/brand.js
-// (document interne, non validé). La section réutilise la pose « pourquoi ».
+// (document interne, non validé). La scène reprend le treillis ordonné (pose « formules »).
 import { ArrowRight, Check } from 'lucide-react';
 import { marque } from '../../config/brand.js';
 import Bouton from '../ui/Bouton.jsx';
@@ -38,7 +38,7 @@ export default function Formules() {
   if (!formules) return null;
   const { abonnement } = formules;
   return (
-    <Chapitre id="formules" pose="pourquoi" className="page py-[18vh]">
+    <Chapitre id="formules" className="page py-[18vh]">
       <div className="mx-auto max-w-[110rem]">
         <div className="grid lg:grid-cols-12">
           <div className="lg:col-span-7">

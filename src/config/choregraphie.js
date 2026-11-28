@@ -104,6 +104,48 @@ const hero = (l, { aspect }) => ({
   portrait: { camZ: 26, ecranY: 0.7 },
 });
 
+/**
+ * Le treillis ordonné (chapitres « pourquoi » et « formules »).
+ * `lecture` (0 → 1) : en une colonne, part du treillis déjà fondue en trame de fond.
+ */
+function poseTreillis(l, lecture) {
+  return {
+    camX: melanger(-1.6, 1.6, l),
+    camY: 1.1,
+    camZ: 13.5,
+    ecranX: 0.54,
+    ecranY: 0.02,
+    noyau: 0.34,
+    energie: 0.55,
+    couronne: 0.35,
+    treillis: seuilDoux(-0.12, 0.3, l),
+    partOpacite: 0.9,
+    partTaille: 0.9,
+    agitation: 0.15,
+    rotation: 0.35,
+    attraction: 0.35,
+    haloOpacite: 0,
+    haloRayon: 1.1,
+    ondes: 0.12,
+    fluide: 0,
+    bloom: 0.7,
+    // Le noyau s'éclipse et le treillis devient une trame discrète : le texte
+    // passe devant lui sur toute la largeur, il doit rester lisible.
+    portrait: {
+      camZ: 22,
+      ecranX: 0,
+      ecranY: melanger(0.52, 0.3, lecture),
+      noyau: melanger(0.34, 0, lecture),
+      energie: melanger(0.55, 0.25, lecture),
+      couronne: melanger(0.35, 0, lecture),
+      partOpacite: melanger(0.9, 0.2, lecture),
+      partTaille: melanger(0.9, 0.75, lecture),
+      ondes: melanger(0.12, 0, lecture),
+      bloom: melanger(0.7, 0.4, lecture),
+    },
+  };
+}
+
 export const POSES = {
   // 1. Héros : la supernova au centre, à pleine puissance.
   hero,
@@ -160,44 +202,11 @@ export const POSES = {
   // 4. Pourquoi : le chaos s'ordonne, les particules s'alignent en treillis.
   //    En une colonne, le treillis ouvre la section au-dessus du titre, puis
   //    s'atténue derrière le texte.
-  pourquoi: (l) => {
-    const lecture = seuilDoux(0.08, 0.24, l);
-    return {
-      camX: melanger(-1.6, 1.6, l),
-      camY: 1.1,
-      camZ: 13.5,
-      ecranX: 0.54,
-      ecranY: 0.02,
-      noyau: 0.34,
-      energie: 0.55,
-      couronne: 0.35,
-      treillis: seuilDoux(-0.12, 0.3, l),
-      partOpacite: 0.9,
-      partTaille: 0.9,
-      agitation: 0.15,
-      rotation: 0.35,
-      attraction: 0.35,
-      haloOpacite: 0,
-      haloRayon: 1.1,
-      ondes: 0.12,
-      fluide: 0,
-      bloom: 0.7,
-      // Le noyau s'éclipse et le treillis devient une trame discrète : le texte
-      // passe devant lui sur toute la largeur, il doit rester lisible.
-      portrait: {
-        camZ: 22,
-        ecranX: 0,
-        ecranY: melanger(0.52, 0.3, lecture),
-        noyau: melanger(0.34, 0, lecture),
-        energie: melanger(0.55, 0.25, lecture),
-        couronne: melanger(0.35, 0, lecture),
-        partOpacite: melanger(0.9, 0.2, lecture),
-        partTaille: melanger(0.9, 0.75, lecture),
-        ondes: melanger(0.12, 0, lecture),
-        bloom: melanger(0.7, 0.4, lecture),
-      },
-    };
-  },
+  pourquoi: (l) => poseTreillis(l, seuilDoux(0.08, 0.24, l)),
+
+  //    Formules (préréglage halo) : le même treillis. En une colonne, la section
+  //    s'ouvre sur son titre : la trame est discrète dès l'entrée.
+  formules: (l) => poseTreillis(l, seuilDoux(-0.3, -0.05, l)),
 
   // 5. Méthode : l'anneau halo se resserre et sert de repère aux étapes. La perle
   //    part du haut et franchit une graduation à chaque étape (voir ETAPES_METHODE).

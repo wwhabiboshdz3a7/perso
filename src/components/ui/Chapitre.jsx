@@ -5,7 +5,7 @@ import { enregistrerChapitre } from '../../state/scene.js';
  * Une section du site qui pilote la scène 3D.
  *
  *   <Chapitre id="showroom">…</Chapitre>
- *   <Chapitre id="formules" pose="pourquoi">…</Chapitre>
+ *   <Chapitre id="tarifs" pose="formules">…</Chapitre>
  *
  * `id`   : ancre de la section et clé de sa progression (scene.local[id]).
  * `pose` : nom d'une pose de src/config/choregraphie.js (par défaut : l'id).

@@ -145,7 +145,7 @@ chapitres voisins sont fondues en continu.
 import Chapitre from '../ui/Chapitre.jsx';
 
 <Chapitre id="showroom">…</Chapitre>                  // pose « showroom »
-<Chapitre id="formules" pose="pourquoi">…</Chapitre>  // autre identifiant, pose existante
+<Chapitre id="tarifs" pose="formules">…</Chapitre>     // autre identifiant, pose existante
 ```
 
 Pour ajouter un chapitre : écrire sa pose dans `POSES`, l'ajouter à `src/config/navigation.js`,

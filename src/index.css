@@ -289,6 +289,12 @@ html.sans-webgl [data-chapitre]:not([data-chapitre='hero']) {
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
 }
+/* En une colonne, l'astre se tient au-dessus du titre, comme dans la scène 3D. */
+@media (max-width: 40rem) {
+  .fond-secours__astre {
+    top: 16%;
+  }
+}
 .fond-secours__noyau {
   position: absolute;
   inset: 16%;
