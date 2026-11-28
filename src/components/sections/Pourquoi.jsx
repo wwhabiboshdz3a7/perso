@@ -73,8 +73,8 @@ function Cadence() {
   return (
     <p ref={ligne} hidden className="meta mt-4 text-gris">
       <span className="mr-2 inline-block h-1.5 w-1.5 rounded-full bg-ambre align-middle shadow-[0_0_8px_var(--ambre)]" aria-hidden="true" />
-      Mesuré à l’instant sur votre écran :{' '}
-      <b className="whitespace-nowrap font-medium text-encre">
+      Mesuré à l’instant sur votre écran
+      <b className="mt-1 block font-medium text-encre">
         <span ref={valeur}>--</span> images / s
       </b>
     </p>

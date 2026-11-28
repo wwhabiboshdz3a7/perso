@@ -151,7 +151,8 @@ export const POSES = {
       ondes: 0.2,
       fluide: 0.2,
       bloom: 0.6,
-      portrait: { camZ: 24, ecranX: melanger(0.62, 1.02, retrait), ecranY: melanger(0.76, 0.3, retrait) },
+      // En une colonne, elle sort presque entièrement du cadre : il n'en reste qu'une lueur.
+      portrait: { camZ: 24, ecranX: melanger(0.62, 1.34, retrait), ecranY: melanger(0.76, 0.3, retrait) },
     };
   },
 
