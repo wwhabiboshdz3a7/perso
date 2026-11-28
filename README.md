@@ -9,6 +9,7 @@ Projets web personnels. Chaque branche est un site autonome, publiable tel quel 
 | `academy` | Plateforme de formation au code (C, Python, HTML/CSS, JS, C++, cyber, IA) et à la vidéo IA, du débutant à l'avancé, avec éditeur intégré. |
 | `nexora-v2` | Refonte complète du site de l'agence NEXORA. |
 | `sites/demos` (dossier) | **Catalogue de démos** en deux formules : Éco (23 sites vitrines, un par métier, chacun avec sa fonction métier) et Premium (8 métiers avec film piloté par le défilement, module 3D et assistant). Publié sur `…/perso/demos/`. |
+| `sites/sourcing` (dossier) | **Chineur**, plate-forme de sourcing : on tape un produit, un clic cherche le meilleur prix (comparateurs, enseignes, occasion, grossistes). Prix en direct sur Netlify avec la variable `SERPAPI_KEY` ; sinon mode liens + classement des prix relevés et calcul du coût de revient import. Publié sur `…/perso/sourcing/`. |
 | `quai/mac` (dossier) | **Quai pour Mac** : petite appli locale. On y glisse un zip, elle l'envoie sur ce dépôt, lance la mise en ligne et rend le lien. Voir [`quai/mac/README.md`](quai/mac/README.md). |
 
 ## Publier sur Netlify

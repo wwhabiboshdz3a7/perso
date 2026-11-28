@@ -1,0 +1,6 @@
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+# Recherche des prix en direct : définir SERPAPI_KEY dans
+# Site configuration → Environment variables. Sans elle, la page fonctionne en mode « liens ».
