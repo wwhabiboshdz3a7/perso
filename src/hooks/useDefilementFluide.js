@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import Lenis from 'lenis';
-import { surImage } from '../lib/boucle.js';
+import { garderEveillee, surImage } from '../lib/boucle.js';
 import { MOUVEMENT_REDUIT, PARAMS } from '../lib/env.js';
 import { brancherDefilement, initialiserScene } from '../state/scene.js';
 
@@ -24,8 +24,11 @@ export function useDefilementFluide() {
     });
     brancherDefilement(lenis);
     const retirer = surImage((dt, maintenant) => lenis.raf(maintenant), 0);
+    // Pendant une glissade du défilement fluide, la boucle reste éveillée.
+    const liberer = garderEveillee(() => !!lenis.isScrolling);
     return () => {
       retirer();
+      liberer();
       lenis.destroy();
       brancherDefilement(null);
     };

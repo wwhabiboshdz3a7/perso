@@ -17,7 +17,7 @@ function formaterDate(texte) {
   return Number.isNaN(date.getTime()) ? texte : jour.format(date);
 }
 
-export default function Mesures({ demo, etat, mesure, chrono = null }) {
+export default function Mesures({ demo, etat, mesure, chrono = null, verifiable = true }) {
   const scores = demo.lighthouse && demo.lighthouse.date ? demo.lighthouse : null;
   const jumelle = demo.jumelle ? demoParId(demo.jumelle) : null;
 
@@ -28,7 +28,13 @@ export default function Mesures({ demo, etat, mesure, chrono = null }) {
         {etat === 'pret' && mesure ? (
           <>
             <p className="mesures__nombre titre">{formaterDuree(mesure.total)}</p>
-            <p className="mesures__note">Chargement complet de la démo, mesuré à l’instant dans votre navigateur.</p>
+            {verifiable ? (
+              <p className="mesures__note">Chargement complet de la démo, mesuré à l’instant dans votre navigateur.</p>
+            ) : (
+              <p className="mesures__note">
+                Temps d’affichage de la page, mesuré à l’instant dans votre navigateur. La démo est hébergée sur un autre domaine : votre navigateur ne nous dit pas si elle a répondu sans erreur.
+              </p>
+            )}
             <p className="mesures__note text-gris">Ce temps dépend de votre connexion et de ce que votre navigateur a déjà en mémoire.</p>
           </>
         ) : etat === 'chargement' || etat === 'lente' ? (
@@ -82,6 +88,7 @@ export default function Mesures({ demo, etat, mesure, chrono = null }) {
       {jumelle ? (
         <section className="mesures__bloc">
           <h3 className="meta text-gris">Même métier, formule {FORMULES[jumelle.formule].nom}</h3>
+          {/* La jumelle remplace la démo ouverte, sans nouvelle entrée d'historique. */}
           <button type="button" className="mesures__jumelle group" onClick={() => ouvrirDemo(jumelle.id)}>
             <img src={jumelle.apercu} alt="" width="72" height="45" loading="lazy" decoding="async" />
             <span className="min-w-0">

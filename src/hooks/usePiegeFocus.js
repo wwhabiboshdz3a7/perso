@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { rendreInerte } from '../lib/inerte.js';
 
 const FOCALISABLES = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), iframe, [tabindex]:not([tabindex="-1"])';
 
@@ -15,7 +16,8 @@ export function usePiegeFocus(ref, actif, { initial = null, inertes = '#page' } 
     if (!actif || !conteneur) return undefined;
     const precedent = document.activeElement;
     const fond = inertes ? [...document.querySelectorAll(inertes)] : [];
-    fond.forEach((element) => element.setAttribute('inert', ''));
+    const motif = Symbol('piege');
+    fond.forEach((element) => rendreInerte(element, motif, true));
     (initial?.current || conteneur).focus({ preventScroll: true });
 
     const surTouche = (evenement) => {
@@ -41,7 +43,7 @@ export function usePiegeFocus(ref, actif, { initial = null, inertes = '#page' } 
     return () => {
       document.removeEventListener('keydown', surTouche);
       document.removeEventListener('focusin', surFocus);
-      fond.forEach((element) => element.removeAttribute('inert'));
+      fond.forEach((element) => rendreInerte(element, motif, false));
       precedent?.focus?.({ preventScroll: true });
     };
   }, [ref, actif, initial, inertes]);

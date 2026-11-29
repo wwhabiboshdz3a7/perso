@@ -19,7 +19,7 @@ import { GABARITS, calculerCadre, gabaritParCle } from '../../config/gabarits.js
 import { FORMULES, urlDemo } from '../../data/demos.js';
 import { useMedia } from '../../hooks/useMedia.js';
 import { usePiegeFocus } from '../../hooks/usePiegeFocus.js';
-import { sonder } from '../../lib/sonde.js';
+import { memeOrigine, sonder } from '../../lib/sonde.js';
 import { fermerDemo, lienDirect, souhaiterDemo, useDemoOuverte } from '../../state/bacASable.js';
 import { allerVers, definirPause } from '../../state/scene.js';
 import Bouton from './Bouton.jsx';
@@ -101,8 +101,11 @@ function Bac({ demo }) {
   const place = useRef(null);
   const fermeture = useRef(null);
   const debut = useRef(0);
+  const pivotManuel = useRef(false); // le visiteur a choisi l'orientation lui-même
 
   const url = urlDemo(demo);
+  // Sur une autre origine, on sait quand la page s'affiche, pas si elle a répondu sans erreur.
+  const verifiable = useMemo(() => memeOrigine(url), [url]);
   const gabarit = gabaritParCle(cle);
   const tourne = paysage && gabarit.pivote;
   const cadre = useMemo(() => calculerCadre(gabarit, { zone, paysage: tourne, etroit }), [gabarit, zone, tourne, etroit]);
@@ -177,6 +180,7 @@ function Bac({ demo }) {
 
   const pivoter = useCallback(() => {
     if (!gabarit.pivote) return;
+    pivotManuel.current = true;
     setMue(true);
     setPaysage((valeur) => !valeur);
   }, [gabarit]);
@@ -190,25 +194,73 @@ function Bac({ demo }) {
   }, [mue, cle, tourne]);
 
   // Clavier.
+  const surTouche = useRef(null);
+  surTouche.current = (evenement) => {
+    if (!present) return;
+    if (evenement.key === 'Escape') {
+      // Une démo qui gère elle-même Échap (fenêtre, menu) garde la main.
+      if (evenement.defaultPrevented) return;
+      evenement.preventDefault();
+      if (volet) setVolet(null);
+      else fermerDemo();
+      return;
+    }
+    if (evenement.metaKey || evenement.ctrlKey || evenement.altKey) return;
+    // Pas de raccourci pendant une saisie (champ de la démo, par exemple).
+    const cible = evenement.target;
+    if (cible?.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(cible?.tagName || '')) return;
+    const choix = GABARITS.find((entree) => entree.touche === evenement.key);
+    const lettre = evenement.key.toLowerCase();
+    if (choix) changerGabarit(choix.cle);
+    else if (lettre === 'r') recharger();
+    else if (lettre === 'p') pivoter();
+  };
   useEffect(() => {
     if (!present) return undefined;
-    const surTouche = (evenement) => {
-      if (evenement.key === 'Escape') {
-        evenement.preventDefault();
-        if (volet) setVolet(null);
-        else fermerDemo();
-        return;
-      }
-      if (evenement.metaKey || evenement.ctrlKey || evenement.altKey) return;
-      const choix = GABARITS.find((entree) => entree.touche === evenement.key);
-      const lettre = evenement.key.toLowerCase();
-      if (choix) changerGabarit(choix.cle);
-      else if (lettre === 'r') recharger();
-      else if (lettre === 'p') pivoter();
+    const ecouter = (evenement) => surTouche.current?.(evenement);
+    window.addEventListener('keydown', ecouter);
+    return () => window.removeEventListener('keydown', ecouter);
+  }, [present]);
+
+  // Après un clic dans la démo, le clavier appartient à son cadre. Si elle est
+  // servie depuis la même origine (publication GitHub Pages), on y écoute aussi
+  // Échap et les raccourcis ; sur une autre origine, c'est impossible.
+  const cadreEcoute = useRef(null);
+  const ecouterCadre = useCallback((iframe) => {
+    const ecouteur = (evenement) => surTouche.current?.(evenement);
+    cadreEcoute.current?.();
+    cadreEcoute.current = null;
+    try {
+      const fenetre = iframe?.contentWindow;
+      if (!fenetre?.document) return;
+      fenetre.addEventListener('keydown', ecouteur);
+      cadreEcoute.current = () => {
+        try {
+          fenetre.removeEventListener('keydown', ecouteur);
+        } catch {
+          // Cadre déjà détruit.
+        }
+      };
+    } catch {
+      // Autre origine : le cadre garde son clavier.
+    }
+  }, []);
+  useEffect(() => () => cadreEcoute.current?.(), []);
+
+  // Téléphone tourné pendant que le bac est ouvert : le gabarit suit, tant que
+  // le visiteur n'a pas choisi lui-même l'orientation.
+  const paysageActuel = useRef(paysage);
+  paysageActuel.current = paysage;
+  useEffect(() => {
+    const surRedimension = () => {
+      const voulu = telephoneCouche();
+      if (pivotManuel.current || voulu === paysageActuel.current) return;
+      setMue(true);
+      setPaysage(voulu);
     };
-    window.addEventListener('keydown', surTouche);
-    return () => window.removeEventListener('keydown', surTouche);
-  }, [present, volet, changerGabarit, recharger, pivoter]);
+    window.addEventListener('resize', surRedimension);
+    return () => window.removeEventListener('resize', surRedimension);
+  }, []);
 
   const copier = async () => {
     if (await copierTexte(lienDirect(demo.id))) {
@@ -219,9 +271,9 @@ function Bac({ demo }) {
 
   // « Commander une architecture similaire » : la démo est mémorisée pour le
   // formulaire, le bac se referme et la page descend jusqu'au contact.
-  const commander = () => {
+  const commander = async () => {
     souhaiterDemo(demo.id);
-    fermerDemo();
+    await fermerDemo();
     window.setTimeout(() => {
       const formulaire = document.getElementById('formulaire');
       if (!formulaire) return;
@@ -291,7 +343,7 @@ function Bac({ demo }) {
             <span className="bac__etat" data-etat={etat} role="status">
               <span className="bac__temoin" aria-hidden="true" />
               {etat === 'pret' && mesure ? (
-                `Chargée en ${formaterDuree(mesure.total)}`
+                `${verifiable ? 'Chargée' : 'Page affichée'} en ${formaterDuree(mesure.total)}`
               ) : etat === 'chargement' || etat === 'lente' ? (
                 <>Chargement… {chrono} s</>
               ) : (
@@ -345,7 +397,10 @@ function Bac({ demo }) {
                     key={`${demo.id}-${essai}`}
                     src={url}
                     title={`Démo ${demo.nom}`}
-                    onLoad={surChargement}
+                    onLoad={(evenement) => {
+                      surChargement();
+                      ecouterCadre(evenement.currentTarget);
+                    }}
                     style={{ width: cadre.ecran.l, height: cadre.ecran.h }}
                     allow="fullscreen"
                     referrerPolicy="no-referrer"
@@ -414,7 +469,7 @@ function Bac({ demo }) {
           transition={{ duration: 0.6, ease: DOUX, delay: 0.15 }}
           data-lenis-prevent
         >
-          <Mesures demo={demo} etat={etat} mesure={mesure} chrono={chrono} />
+          <Mesures demo={demo} etat={etat} mesure={mesure} chrono={chrono} verifiable={verifiable} />
           <p className="bac__raccourcis meta">
             <span>
               <kbd className="bac__touche">1</kbd>
@@ -455,7 +510,7 @@ function Bac({ demo }) {
                   </div>
                 </div>
               ) : (
-                <Mesures demo={demo} etat={etat} mesure={mesure} chrono={chrono} />
+                <Mesures demo={demo} etat={etat} mesure={mesure} chrono={chrono} verifiable={verifiable} />
               )}
             </motion.div>
           ) : null}

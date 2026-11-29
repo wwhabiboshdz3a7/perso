@@ -191,6 +191,8 @@
      ------------------------------------------------------------------------- */
   .filtres {
     display: grid;
+    /* La colonne ne dépasse jamais la page, même si un filtre est plus large qu'elle. */
+    grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
   }
   .filtres__ligne {
@@ -220,6 +222,19 @@
     transition:
       color 0.3s ease,
       background-color 0.3s ease;
+  }
+  /* Très petit écran (320 px) : les trois choix se partagent la largeur, sans déborder. */
+  @media (max-width: 22.5rem) {
+    .segments {
+      display: flex;
+      width: 100%;
+    }
+    .segments__choix {
+      flex: 1 1 auto;
+      justify-content: center;
+      gap: 0.35rem;
+      padding: 0 0.55rem;
+    }
   }
   .segments__choix:hover {
     color: var(--encre);

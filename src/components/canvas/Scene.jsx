@@ -40,6 +40,9 @@ function Garde({ surErreur }) {
     const toile = gl.domElement;
     const perdu = (evenement) => {
       evenement.preventDefault();
+      // Le contexte est déjà perdu : au démontage du canevas, inutile (et bruyant)
+      // de demander à nouveau sa perte.
+      gl.forceContextLoss = () => {};
       surErreur?.();
     };
     toile.addEventListener('webglcontextlost', perdu);

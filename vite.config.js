@@ -76,8 +76,41 @@ function enteteDeMarque(cle) {
 
 // La scène 3D est un module à part, chargé après l'interface. Pour ne pas
 // attendre que l'interface soit exécutée avant de le demander, index.html
-// annonce ses fichiers au navigateur : ils se téléchargent en parallèle, sans
+// l'annonce au navigateur : ses fichiers se téléchargent en parallèle, sans
 // rien bloquer, et le préchargeur dure moins longtemps.
+//
+// L'annonce n'est faite que si la 3D sera affichée : un petit script, en tête
+// de page, teste WebGL 2 (et `?webgl=non`) avant d'ajouter les liens. Son
+// résultat est mémorisé (`window.__vitrineWebgl`) et relu par src/lib/env.js :
+// le test n'est fait qu'une fois.
+const TEST_WEBGL = `(function () {
+  var resultat = { ok: false, moteur: '', flottants: false };
+  try {
+    if (!/[?&]webgl=non(&|$)/.test(location.search)) {
+      var gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: false });
+      if (gl) {
+        var info = gl.getExtension('WEBGL_debug_renderer_info');
+        resultat.moteur = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
+        resultat.flottants = !!gl.getExtension('EXT_color_buffer_float') || !!gl.getExtension('EXT_color_buffer_half_float');
+        resultat.ok = resultat.flottants;
+        var perte = gl.getExtension('WEBGL_lose_context');
+        if (perte) perte.loseContext();
+      }
+    }
+  } catch (erreur) {
+    resultat.ok = false;
+  }
+  window.__vitrineWebgl = resultat;
+  if (!resultat.ok) return;
+  FICHIERS.forEach(function (fichier) {
+    var lien = document.createElement('link');
+    lien.rel = 'modulepreload';
+    lien.crossOrigin = '';
+    lien.href = fichier;
+    document.head.appendChild(lien);
+  });
+})();`;
+
 function annonceDeLaScene() {
   return {
     name: 'annonce-de-la-scene',
@@ -86,12 +119,8 @@ function annonceDeLaScene() {
       const morceaux = Object.values(contexte.bundle).filter((fichier) => fichier.type === 'chunk');
       const scene = morceaux.find((morceau) => morceau.isDynamicEntry && morceau.facadeModuleId?.endsWith('/components/canvas/Scene.jsx'));
       if (!scene) return html;
-      const fichiers = [scene.fileName, ...scene.imports].filter((fichier) => !html.includes(fichier));
-      return fichiers.map((fichier) => ({
-        tag: 'link',
-        attrs: { rel: 'modulepreload', crossorigin: true, href: `./${fichier}` },
-        injectTo: 'head',
-      }));
+      const fichiers = [scene.fileName, ...scene.imports].filter((fichier) => !html.includes(fichier)).map((fichier) => `./${fichier}`);
+      return [{ tag: 'script', children: TEST_WEBGL.replace('FICHIERS', JSON.stringify(fichiers)), injectTo: 'head' }];
     },
   };
 }

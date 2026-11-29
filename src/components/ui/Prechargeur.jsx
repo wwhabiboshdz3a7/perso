@@ -8,10 +8,11 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check } from 'lucide-react';
-import { surImage } from '../../lib/boucle.js';
+import { garderEveillee, surImage } from '../../lib/boucle.js';
 import { MOUVEMENT_REDUIT, PARAMS } from '../../lib/env.js';
 import { abonnerChargement, chargementTermine, lireChargement } from '../../state/chargement.js';
-import { abonner, allumer, figerDefilement, scene } from '../../state/scene.js';
+import { rendreInerte } from '../../lib/inerte.js';
+import { abonner, allumer, figerDefilement, rejoindreAncre, scene } from '../../state/scene.js';
 import Logo from './Logo.jsx';
 
 const PERIMETRE = 2 * Math.PI * 46;
@@ -34,20 +35,30 @@ export default function Prechargeur() {
   useEffect(() => {
     if (PARAMS.capture) {
       allumer();
+      rejoindreAncre();
       return undefined;
     }
     figerDefilement('prechargement', true);
+    // Tant que le voile couvre la page, la tabulation n'atteint pas les liens cachés dessous.
+    const page = document.getElementById('page');
+    rendreInerte(page, 'prechargement', true);
     let affiche = 0;
     let ecoule = 0;
     let fini = false;
     let minuterie = 0;
     let desabonner = null;
+    let retirer = null;
+    // Le compteur avance même derrière une démo ouverte (lien direct) : la boucle ne s'endort pas avant.
+    const liberer = garderEveillee(() => !fini);
     const ouvrir = () => {
       figerDefilement('prechargement', false);
+      rendreInerte(page, 'prechargement', false);
       allumer();
+      // Lien vers une section (#contact…) : on s'y place dès que la page est libérée.
+      rejoindreAncre();
       setTermine(true);
     };
-    const retirer = surImage((dt) => {
+    retirer = surImage((dt) => {
       if (fini) return;
       ecoule += dt;
       // Bac à sable ouvert : la scène 3D est en pause et ne rendra sa première
@@ -62,6 +73,9 @@ export default function Prechargeur() {
       if (arc.current) arc.current.style.strokeDashoffset = String(PERIMETRE * (1 - affiche));
       if (affiche >= 0.999) {
         fini = true;
+        // Le compteur est arrivé : il n'a plus rien à faire à chaque image.
+        retirer?.();
+        retirer = null;
         if (scene.pause) {
           // Une démo est ouverte par-dessus : la supernova s'allumera à sa fermeture.
           setTermine(true);
@@ -77,10 +91,12 @@ export default function Prechargeur() {
       }
     }, 5);
     return () => {
-      retirer();
+      retirer?.();
+      liberer();
       desabonner?.();
       window.clearTimeout(minuterie);
       figerDefilement('prechargement', false);
+      rendreInerte(page, 'prechargement', false);
     };
   }, []);
 

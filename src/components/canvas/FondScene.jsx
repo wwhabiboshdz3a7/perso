@@ -3,7 +3,7 @@
 import { Component, Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { webglDisponible } from '../../lib/env.js';
 import { valider } from '../../state/chargement.js';
-import { scene } from '../../state/scene.js';
+import { passerEnSecours } from '../../state/scene.js';
 import FondSecours from './FondSecours.jsx';
 
 const Scene = lazy(() =>
@@ -43,7 +43,7 @@ export default function FondScene() {
       valider('moteur');
       valider('image');
       document.documentElement.classList.add('sans-webgl');
-      scene.pret = true; // le fond CSS est affiché d'emblée
+      passerEnSecours(); // plus de mesure 3D affichée, la boucle d'interface peut dormir
     }
   }, [secours]);
 

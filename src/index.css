@@ -256,6 +256,18 @@ html.defilement-fige .grain::after {
     scroll-behavior: auto !important;
   }
 }
+/* Même chose quand le mode est forcé par l'adresse (?mouvement=reduit) : la classe
+   est posée dans les deux cas, la requête média ne voit que le réglage du système. */
+html.mouvement-reduit .grain::after,
+html.mouvement-reduit .defiler::after,
+html.mouvement-reduit .bouton__temoin,
+html.mouvement-reduit .bac__temoin,
+html.mouvement-reduit .squelette__voile,
+html.mouvement-reduit .squelette__anneau,
+html.mouvement-reduit .orbite__trace,
+html.mouvement-reduit .curseur__forme {
+  animation: none;
+}
 /* En mouvement réduit ou sans WebGL, le fond est une image fixe : un voile garde le texte lisible. */
 html.mouvement-reduit [data-chapitre]:not([data-chapitre='hero']),
 html.sans-webgl [data-chapitre]:not([data-chapitre='hero']) {
@@ -398,6 +410,20 @@ html.sans-webgl [data-chapitre]:not([data-chapitre='hero']) {
   z-index: -1;
   pointer-events: none;
   border-radius: inherit;
+}
+/* Écran tactile : pas de curseur à absorber, donc pas de calque débordant (il
+   élargissait la page sur les téléphones de 320 px). Le fond reste au ras du bouton. */
+@media (hover: none), (pointer: coarse) {
+  .bouton__gluant {
+    inset: 0;
+    filter: none !important;
+  }
+  .bouton__gluant .bouton__fond {
+    inset: 0;
+  }
+  .bouton__goutte {
+    display: none;
+  }
 }
 .bouton__fond {
   position: absolute;
@@ -1066,4 +1092,15 @@ html.capture .rail__lien[aria-current='true'] .rail__nom {
   z-index: -1;
   background: radial-gradient(ellipse 50% 50% at 50% 50%, color-mix(in srgb, var(--fond) 70%, transparent) 0%, color-mix(in srgb, var(--fond) 45%, transparent) 55%, transparent 100%);
   pointer-events: none;
+}
+
+/* Repli si l'interface plante (voir LimiteErreur.jsx) : lisible, sobre, sans dépendance. */
+.limite-erreur {
+  display: flex;
+  min-height: 100svh;
+  max-width: 64rem;
+  flex-direction: column;
+  justify-content: center;
+  padding: 3rem var(--marge, 1.25rem);
+  color: var(--encre);
 }

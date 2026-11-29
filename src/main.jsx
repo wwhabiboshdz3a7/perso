@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.jsx';
+import LimiteErreur from './components/ui/LimiteErreur.jsx';
 import { MotionGlobalConfig } from 'framer-motion';
 import { appliquerMarque } from './config/brand.js';
 import { PARAMS } from './lib/env.js';
@@ -24,6 +25,9 @@ surveillerTypographie(racine);
 
 createRoot(racine).render(
   <StrictMode>
-    <App />
+    {/* Si l'interface plante, un message lisible remplace l'écran noir. */}
+    <LimiteErreur>
+      <App />
+    </LimiteErreur>
   </StrictMode>,
 );

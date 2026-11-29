@@ -11,9 +11,9 @@
 // dépend pas du réseau.
 //
 // Scénarios : préchargeur puis héros · défilement de bout en bout · bac à sable
-// (gabarits, rotation, QR code, piège à focus, commande, formulaire prérempli) ·
-// lien direct #demo= · mobile 390 px · mouvement réduit · préréglage halo ·
-// repli sans WebGL. Dans tous les cas : aucune erreur dans la console, aucune
+// (gabarits, rotation, QR code, piège à focus, historique, commande, formulaire
+// prérempli) · lien direct #demo= · adresse mal encodée et ancre de section au
+// chargement · mobile 390 px · mouvement réduit · préréglage halo · repli sans WebGL. Dans tous les cas : aucune erreur dans la console, aucune
 // requête en échec, aucune requête externe au chargement.
 //
 // Variables d'environnement (toutes facultatives) :
@@ -293,6 +293,7 @@ const SCENARIOS = {
     const carte = page.locator('.phare__carte').first();
     await carte.scrollIntoViewIfNeeded();
     const nomCarte = ((await carte.locator('.phare__nom').textContent()) || '').trim();
+    const longueurAvant = await page.evaluate(() => history.length);
     await carte.click();
 
     const fenetre = page.locator('[role="dialog"]');
@@ -302,7 +303,8 @@ const SCENARIOS = {
     verifier('la démo s’ouvre dans le bac à sable', /^#demo=.+/.test(ancre), ancre);
     verifier('le titre de la fenêtre est le nom de la démo', ((await fenetre.locator('h2').textContent()) || '').trim() === nomCarte, nomCarte);
     verifier('la démo est chargée dans le cadre', (await cadre.title()).length > 0);
-    verifier('le temps de chargement mesuré est affiché', /Chargée en \d/.test((await page.textContent('.bac__etat')) || ''));
+    // Démo sur une autre origine (cas du test) : « Page affichée en … » ; même origine : « Chargée en … ».
+    verifier('le temps de chargement mesuré est affiché', /(Chargée|Page affichée) en \d/.test((await page.textContent('.bac__etat')) || ''));
     verifier('sans score renseigné, les jauges indiquent un objectif', (await page.locator('.bac__panneau .mesures__objectif').count()) > 0 || (await page.locator('.bac__panneau .jauge[data-mesure="true"]').count()) > 0);
     const ouvert = await etat(page);
     verifier('la scène 3D est en pause derrière la démo', ouvert.pause);
@@ -351,9 +353,16 @@ const SCENARIOS = {
     await page.keyboard.press('Escape');
     await fenetre.waitFor({ state: 'detached', timeout: DELAI });
     const ferme = await etat(page);
-    verifier('Échap referme la démo et relance la scène', !ferme.pause && (await page.evaluate(() => window.location.hash)) === '');
+    verifier('Échap referme la démo et relance la scène', !ferme.pause && !(await page.evaluate(() => window.location.hash)).startsWith('#demo='));
     verifier('la page redevient utilisable', await page.evaluate(() => !document.getElementById('page').hasAttribute('inert')));
     verifier('le focus revient sur la carte', await page.evaluate(() => document.activeElement?.classList.contains('phare__carte')));
+
+    // Historique : la fermeture revient à l'entrée d'avant l'ouverture, au lieu d'en empiler une.
+    const historique = await page.evaluate(() => ({ longueur: history.length, ancre: location.hash }));
+    verifier('fermer la démo n’ajoute pas d’entrée à l’historique', historique.longueur === longueurAvant + 1, `${longueurAvant} → ${historique.longueur}`);
+    await page.goBack();
+    await page.waitForTimeout(900);
+    verifier('« précédent » après la fermeture ne rouvre pas la démo', (await fenetre.count()) === 0 && !(await page.evaluate(() => window.location.hash)).startsWith('#demo='), await page.evaluate(() => window.location.hash));
     await carte.click();
     await fenetre.waitFor({ timeout: DELAI });
     await page.goBack();
@@ -412,9 +421,11 @@ const SCENARIOS = {
     console.log(`     (démo affichée et chargée en ${duree.toFixed(1)} s)`);
     await capturer(page, 'direct-1-demo');
     journal.interaction = true;
+    const longueurAvant = await page.evaluate(() => history.length);
     await page.keyboard.press('Escape');
     await fenetre.waitFor({ state: 'detached', timeout: DELAI });
     await attendreHeros(page);
+    verifier('fermer une démo ouverte par lien direct n’ajoute pas d’entrée à l’historique', (await page.evaluate(() => history.length)) === longueurAvant && (await page.evaluate(() => window.location.hash)) === '');
     verifier('à la fermeture, le site est là : supernova allumée, héros révélé', (await etat(page)).allumee);
     await capturer(page, 'direct-2-site');
     await page.evaluate(() => {
@@ -424,6 +435,42 @@ const SCENARIOS = {
     verifier('un identifiant inconnu n’ouvre rien', (await fenetre.count()) === 0);
     bilan(journal, { demosAuChargement: true });
     await contexte.close();
+  },
+
+  /** Adresses : lien #demo= mal encodé, ancre de section au chargement (bureau et mouvement réduit). */
+  async adresse(navigateur, base) {
+    // Lien mal encodé : le site s'ouvre normalement, sans démo.
+    const mal = await ouvrir(navigateur, base, { ancre: '#demo=caf%C3' });
+    await attendreHeros(mal.page);
+    verifier('un lien #demo= mal encodé ouvre le site normalement', (await mal.page.locator('[role="dialog"]').count()) === 0 && (await etat(mal.page)).allumee);
+    // En cours de visite, une adresse abîmée ne fait pas disparaître la page.
+    await mal.page.evaluate(() => {
+      window.location.hash = '#demo=%';
+    });
+    await mal.page.waitForTimeout(800);
+    verifier('taper « #demo=% » ne vide pas la page', await mal.page.evaluate(() => !!document.querySelector('#contenu h1') && !document.querySelector('.limite-erreur')));
+    bilan(mal.journal);
+    await mal.contexte.close();
+
+    // Ancre de section : le site s'ouvre sur la section, le focus y est placé.
+    for (const [libelle, options, section] of [
+      ['bureau', {}, 'contact'],
+      ['mouvement réduit', { reduit: true, params: 'qualite=basse&mouvement=reduit' }, 'methode'],
+    ]) {
+      const { page, contexte, journal } = await ouvrir(navigateur, base, { ...options, ancre: `#${section}` });
+      await attendreHeros(page);
+      await page.waitForFunction((id) => window.__vitrine.chapitre === id, section, { timeout: DELAI, polling: 200 }).catch(() => {});
+      const arrivee = await page.evaluate((id) => ({
+        chapitre: window.__vitrine.chapitre,
+        haut: Math.round(document.getElementById(id).getBoundingClientRect().top),
+        focus: document.activeElement?.id,
+      }), section);
+      verifier(`#${section} au chargement (${libelle}) : la page s’ouvre sur la section`, arrivee.chapitre === section && Math.abs(arrivee.haut) <= 4, JSON.stringify(arrivee));
+      verifier(`#${section} au chargement (${libelle}) : le focus est sur la section`, arrivee.focus === section, arrivee.focus);
+      await capturer(page, `adresse-${section}`);
+      bilan(journal);
+      await contexte.close();
+    }
   },
 
   /** Mobile 390 px : héros, menu, absence de débordement, bac à sable en gabarit mobile. */
@@ -539,6 +586,7 @@ const TITRES = {
   parcours: 'Préchargeur, héros, défilement de bout en bout',
   bac: 'Bac à sable, commande et formulaire',
   direct: 'Lien direct #demo=',
+  adresse: 'Adresses abîmées et ancres de section',
   mobile: 'Mobile 390 px',
   reduit: 'Mouvement réduit',
   halo: 'Préréglage halo',

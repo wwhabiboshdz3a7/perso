@@ -40,6 +40,13 @@ let webglTeste = null;
 export function webglDisponible() {
   if (webglTeste !== null) return webglTeste;
   if (!PARAMS.webgl || typeof document === 'undefined') return (webglTeste = false);
+  // Test déjà fait par le script en tête de index.html (site construit).
+  const deja = window.__vitrineWebgl;
+  if (deja && typeof deja.ok === 'boolean') {
+    webglDisponible.moteur = deja.moteur || '';
+    webglDisponible.flottants = !!deja.flottants;
+    return (webglTeste = deja.ok);
+  }
   try {
     const toile = document.createElement('canvas');
     const contexte = toile.getContext('webgl2', { failIfMajorPerformanceCaveat: false });

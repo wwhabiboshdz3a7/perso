@@ -14,7 +14,7 @@
 // -----------------------------------------------------------------------------
 
 import { CLES_POSE, POSE_NEUTRE, REGLAGES, calculerPose } from '../config/choregraphie.js';
-import { surImage } from '../lib/boucle.js';
+import { definirVeille, reveiller, surImage } from '../lib/boucle.js';
 import { MOUVEMENT_REDUIT, PARAMS } from '../lib/env.js';
 import { amortir, borner, seuilDoux, sortieCubique } from '../lib/maths.js';
 
@@ -53,6 +53,7 @@ export const scene = {
   allumee: false,
   onde: { depart: -1000, force: 0 }, // onde de choc déclenchée par un événement
   pause: false,
+  secours: false, // fond CSS à la place de la 3D (sans WebGL, ou contexte perdu)
   capture: PARAMS.capture,
   mouvementReduit: MOUVEMENT_REDUIT,
 
@@ -81,7 +82,7 @@ if (typeof window !== 'undefined') window.__vitrine = scene;
 
 const canaux = new Map();
 
-/** S'abonne à un canal : 'chapitre', 'allumage' ou 'pause'. Retourne la désinscription. */
+/** S'abonne à un canal : 'chapitre', 'allumage', 'pause' ou 'secours'. Retourne la désinscription. */
 export function abonner(canal, ecouteur) {
   if (!canaux.has(canal)) canaux.set(canal, new Set());
   canaux.get(canal).add(ecouteur);
@@ -150,16 +151,41 @@ export function brancherDefilement(instance) {
   if (lenis && verrous.size) lenis.stop();
 }
 
-/** Fait défiler jusqu'à une ancre (`'#showroom'`), un élément ou une position en pixels. */
+/**
+ * Fait défiler jusqu'à une ancre (`'#showroom'`), un élément ou une position en pixels.
+ * `immediat: true` saute directement à destination, sans animation.
+ */
 export function allerVers(cible, options = {}) {
   const decalage = options.decalage ?? 0;
   if (lenis) {
-    lenis.scrollTo(cible, { offset: decalage, duration: options.duree ?? 1.6, easing: (t) => 1 - Math.pow(1 - t, 4), ...options.lenis });
+    const saut = options.immediat ? { immediate: true, force: true } : null;
+    lenis.scrollTo(cible, { offset: decalage, duration: options.duree ?? 1.6, easing: (t) => 1 - Math.pow(1 - t, 4), ...saut, ...options.lenis });
     return;
   }
   const element = typeof cible === 'string' ? document.querySelector(cible) : cible;
   const haut = typeof cible === 'number' ? cible : element ? element.getBoundingClientRect().top + window.scrollY : 0;
-  window.scrollTo({ top: haut + decalage, behavior: MOUVEMENT_REDUIT ? 'auto' : 'smooth' });
+  window.scrollTo({ top: haut + decalage, behavior: MOUVEMENT_REDUIT || options.immediat ? 'auto' : 'smooth' });
+}
+
+/**
+ * Arrivée sur le site par un lien vers une section (`…/#contact`, ou F5 après
+ * un clic dans le menu) : une fois la page libérée, on s'y place et le focus
+ * suit. Les liens directs vers une démo (`#demo=`) sont traités par le bac à sable.
+ */
+export function rejoindreAncre() {
+  const ancre = window.location.hash;
+  if (ancre.length < 2 || ancre.startsWith('#demo=')) return;
+  let cible = null;
+  try {
+    cible = document.getElementById(decodeURIComponent(ancre.slice(1)));
+  } catch {
+    return;
+  }
+  if (!cible || !cible.closest('#page')) return;
+  mesurerChapitres();
+  allerVers(cible, { immediat: true });
+  if (!cible.hasAttribute('tabindex')) cible.setAttribute('tabindex', '-1');
+  cible.focus({ preventScroll: true });
 }
 
 const verrous = new Set();
@@ -182,7 +208,17 @@ export function definirPause(valeur) {
   if (scene.pause === valeur) return;
   scene.pause = valeur;
   figerDefilement('pause', valeur);
+  reveiller();
   emettre('pause');
+}
+
+/** Passe sur le fond de secours (sans WebGL) : plus aucune mesure 3D à afficher. */
+export function passerEnSecours() {
+  if (scene.secours) return;
+  scene.secours = true;
+  scene.ips = 0;
+  scene.pret = true; // le fond CSS est affiché d'emblée
+  emettre('secours');
 }
 
 // --- Allumage et ondes --------------------------------------------------------------------
@@ -200,6 +236,7 @@ export function allumer() {
   if (allumageDemande) return;
   allumageDemande = true;
   scene.allumee = true;
+  reveiller();
   if (scene.capture || MOUVEMENT_REDUIT) scene.allumage = 1;
   else declencherOnde(1.6);
   emettre('allumage');
@@ -370,6 +407,9 @@ export function initialiserScene() {
   document.fonts?.ready.then(demanderMesure);
   window.addEventListener('load', demanderMesure);
   surImage(actualiser, 10);
+  // Rien ne bouge à l'écran quand la 3D est en pause ou absente : la boucle
+  // d'interface peut s'endormir entre deux gestes (voir lib/boucle.js).
+  definirVeille(() => scene.pause || (scene.allumee && !scene.capture && (MOUVEMENT_REDUIT || scene.secours)));
 }
 
 /** Courbe d'allumage adoucie (0 → 1), pour l'interface. */

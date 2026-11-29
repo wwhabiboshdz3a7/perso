@@ -116,6 +116,7 @@ function Formulaire() {
   const [etat, setEtat] = useState('saisie'); // 'saisie' | 'envoi' | 'fait' | 'echec'
   const [resultat, setResultat] = useState(null);
   const formulaire = useRef(null);
+  const aFocaliser = useRef(null); // champ à focaliser quand le formulaire réapparaît
   const dernierAuto = useRef('');
   const souhait = useSouhait();
   const { netlify, nom: nomFormulaire, pointEnvoi, budgets } = marque.formulaire;
@@ -183,11 +184,27 @@ function Formulaire() {
     <div id="formulaire" className="formulaire">
       <AnimatePresence mode="wait" initial={false}>
         {etat === 'fait' && resultat ? (
-          <Confirmation key="confirmation" resultat={resultat} valeurs={valeurs} surRetour={() => setEtat('saisie')} />
+          <Confirmation
+            key="confirmation"
+            resultat={resultat}
+            valeurs={valeurs}
+            surRetour={() => {
+              // Le focus ne se perd pas : « Modifier le message » mène au message,
+              // « Écrire un autre message » au premier champ.
+              aFocaliser.current = resultat.mode === 'courriel' ? id('message') : id('nom');
+              setEtat('saisie');
+            }}
+          />
         ) : (
           <motion.form
             key="saisie"
-            ref={formulaire}
+            ref={(element) => {
+              formulaire.current = element;
+              if (!element || !aFocaliser.current) return;
+              const champ = document.getElementById(aFocaliser.current);
+              aFocaliser.current = null;
+              champ?.focus({ preventScroll: true });
+            }}
             name={nomFormulaire}
             method="post"
             action={pointEnvoi || undefined}

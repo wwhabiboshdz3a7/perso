@@ -33,13 +33,38 @@
 
     <!-- Fond posé avant le chargement des styles : aucun éclair blanc à l'ouverture. -->
     <style>html{background:#030305;--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark}body{margin:0}</style>
-    <script type="module" crossorigin src="./assets/index-CqYXrhIz.js"></script>
+    <script type="module" crossorigin src="./assets/index-B1cU7EFA.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-BLXQ4ufn.js">
     <link rel="modulepreload" crossorigin href="./assets/react-TX1Jp1No.js">
     <link rel="modulepreload" crossorigin href="./assets/motion-Dj-G60ht.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-Cb4ojnuR.css">
-    <link rel="modulepreload" crossorigin href="./assets/Scene-BWRrIOKs.js">
-    <link rel="modulepreload" crossorigin href="./assets/three-DxsYTFE4.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-BKJrtDRS.css">
+    <script>(function () {
+  var resultat = { ok: false, moteur: '', flottants: false };
+  try {
+    if (!/[?&]webgl=non(&|$)/.test(location.search)) {
+      var gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: false });
+      if (gl) {
+        var info = gl.getExtension('WEBGL_debug_renderer_info');
+        resultat.moteur = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
+        resultat.flottants = !!gl.getExtension('EXT_color_buffer_float') || !!gl.getExtension('EXT_color_buffer_half_float');
+        resultat.ok = resultat.flottants;
+        var perte = gl.getExtension('WEBGL_lose_context');
+        if (perte) perte.loseContext();
+      }
+    }
+  } catch (erreur) {
+    resultat.ok = false;
+  }
+  window.__vitrineWebgl = resultat;
+  if (!resultat.ok) return;
+  ["./assets/Scene-CTPD3E5R.js","./assets/three-DxsYTFE4.js"].forEach(function (fichier) {
+    var lien = document.createElement('link');
+    lien.rel = 'modulepreload';
+    lien.crossOrigin = '';
+    lien.href = fichier;
+    document.head.appendChild(lien);
+  });
+})();</script>
   </head>
   <body>
     <div id="racine"></div>

@@ -1,45 +1,22 @@
 // A. Héros : le titre, la valeur d'un site sur mesure en une phrase, et deux
 // portes d'entrée (le showroom, ou directement une démo dans le bac à sable).
-import { useEffect, useRef } from 'react';
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { marque } from '../../config/brand.js';
 import { DEMOS, DEMO_VEDETTE } from '../../data/demos.js';
 import { useAllumee } from '../../hooks/useChapitre.js';
-import { usePalier } from '../../hooks/usePalier.js';
-import { surImage } from '../../lib/boucle.js';
-import { webglDisponible } from '../../lib/env.js';
 import { ouvrirDemo } from '../../state/bacASable.js';
-import { scene } from '../../state/scene.js';
 import Bouton from '../ui/Bouton.jsx';
 import Chapitre from '../ui/Chapitre.jsx';
 import { Apparition, MotsReveles } from '../ui/Revelation.jsx';
 
-const nombre = new Intl.NumberFormat('fr-FR');
-
-/** Mesures réelles, lues en direct : particules affichées et images par seconde. */
+// Le pied du héros ne montre plus de mesure technique (images par seconde,
+// particules) : sur une machine modeste, le chiffre aurait desservi le site.
+// Il reste ce qui intéresse le visiteur : le nombre de démos à essayer.
 function Mesures() {
-  const reglages = usePalier();
-  const ips = useRef(null);
-  useEffect(
-    () =>
-      surImage(() => {
-        if (ips.current && scene.ips) ips.current.textContent = String(scene.ips).padStart(2, '0');
-      }, 50),
-    [],
-  );
-  if (!webglDisponible()) return <span>{DEMOS.length} démos à tester</span>;
   return (
-    <>
-      <span className="hidden sm:inline">
-        Particules <b className="font-medium text-encre">{nombre.format(reglages.particules)}</b>
-      </span>
-      <span className="hidden sm:inline">
-        Images / s <b ref={ips} className="font-medium text-encre">--</b>
-      </span>
-      <span>
-        Démos à tester <b className="font-medium text-encre">{DEMOS.length}</b>
-      </span>
-    </>
+    <span>
+      Démos à tester <b className="font-medium text-encre">{DEMOS.length}</b>
+    </span>
   );
 }
 

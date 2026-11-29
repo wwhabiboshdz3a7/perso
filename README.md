@@ -55,9 +55,12 @@ GitHub Pages) et vérifie :
 - le préchargeur, l'allumage et le héros, puis le défilement à la molette jusqu'en bas de page
   (chapitres dans l'ordre, aucun débordement horizontal) ;
 - le bac à sable : ouverture, gabarits rendus à 1440, 768 et 393 px, rotation, QR code, piège à
-  focus, Échap, bouton « précédent », « Commander une architecture similaire », formulaire
-  prérempli, validation et confirmation ;
+  focus, Échap, historique (fermer n'ajoute pas d'entrée, « précédent » ne rouvre pas la démo),
+  bouton « précédent », « Commander une architecture similaire », formulaire prérempli,
+  validation et confirmation ;
 - le lien direct `#demo=<identifiant>` ;
+- les adresses : un lien `#demo=` mal encodé ouvre le site normalement, une ancre de section
+  (`#contact`, `#methode`) ouvre le site sur cette section, le focus y est placé ;
 - le mobile en 390 px (menu, débordement, bac à sable en gabarit mobile) ;
 - le mouvement réduit (image fixe, défilement natif) ;
 - le préréglage `halo` ;
@@ -70,7 +73,7 @@ pas du réseau. Options, par variables d'environnement :
 
 | Variable | Effet |
 |---|---|
-| `SMOKE_SEULEMENT=bac,mobile` | ne lance que certains scénarios (`parcours`, `bac`, `direct`, `mobile`, `reduit`, `halo`, `sanswebgl`) |
+| `SMOKE_SEULEMENT=bac,mobile` | ne lance que certains scénarios (`parcours`, `bac`, `direct`, `adresse`, `mobile`, `reduit`, `halo`, `sanswebgl`) |
 | `SMOKE_URL=https://…/` | teste une adresse déjà en ligne au lieu de `dist/` |
 | `SMOKE_CAPTURES=dossier` | enregistre une capture d'écran à chaque étape clé |
 | `SMOKE_GPU=1` | utilise la carte graphique (par défaut : rendu logiciel, plus lent mais identique partout) |
@@ -113,8 +116,9 @@ src/
     curseur.js         état du curseur personnalisé
   hooks/               défilement fluide, chapitre actif, palier de qualité, magnétisme,
                        inclinaison 3D des cartes, vidéo au survol, piège à focus
-  lib/                 boucle d'animation, paramètres d'URL, paliers de qualité, maths,
-                       envoi du formulaire, disponibilité d'une démo, typographie française
+  lib/                 boucle d'animation (avec veille), paramètres d'URL, paliers de qualité,
+                       maths, envoi du formulaire, disponibilité d'une démo, typographie
+                       française, attribut inert partagé (inerte.js)
   shaders/             GLSL : bruit, noyau, couronne, particules, ondes, anneau, liaison, fluide
   components/
     canvas/            Scene, Regie, Supernova, Noyau, Couronne, Particules, OndesDeChoc,
@@ -217,14 +221,27 @@ chargé à la demande).
   393 px (iPhone 15 Pro). La démo est rendue à sa vraie largeur, puis l'appareil est mis à l'échelle
   pour tenir dans la fenêtre. Rotation paysage pour la tablette et le mobile.
 - **Mesures honnêtes** : le temps de chargement est mesuré à l'instant dans le navigateur du
-  visiteur. Les scores Lighthouse ne s'affichent que s'ils sont renseignés dans `demos.js`.
+  visiteur. Quand la démo est servie depuis le même domaine que le site (publication GitHub
+  Pages), une page en erreur est repérée et le temps s'affiche « Chargée en … ». Sur un autre
+  domaine, le navigateur ne dit pas si la page a répondu sans erreur : le temps s'affiche
+  « Page affichée en … », avec une note. Les scores Lighthouse ne s'affichent que s'ils sont
+  renseignés dans `demos.js`.
 - **Barre de contrôle** : recharger, nouvel onglet, QR code (pour ouvrir la démo sur son téléphone),
   « Commander une architecture similaire » (ferme le bac à sable et préremplit le formulaire).
 - **Lien direct** : `#demo=<identifiant>` (par exemple `…/#demo=aurele`) ouvre le site directement
   sur une démo, sans attendre le préchargeur. La supernova s'allume quand le visiteur referme la
-  démo. Le bouton « Copier le lien direct » donne ce lien.
+  démo. Le bouton « Copier le lien direct » donne ce lien. Une adresse mal encodée n'ouvre rien
+  et le site s'affiche normalement.
+- **Historique** : ouvrir une démo ajoute une entrée à l'historique du navigateur ; la refermer
+  (Échap, bouton, « précédent ») revient à l'entrée d'avant, à la même position dans la page,
+  le focus sur ce qui l'avait ouverte. Ouverte par un lien direct, elle se referme sans laisser
+  d'entrée. La démo jumelle remplace la démo ouverte, sans nouvelle entrée.
 - **Clavier** : `1` `2` `3` changent de gabarit, `P` pivote, `R` recharge, `Échap` ferme. Le focus
-  reste dans le bac à sable tant qu'il est ouvert.
+  reste dans le bac à sable tant qu'il est ouvert. Après un clic dans une démo servie depuis le
+  même domaine, ces touches restent actives (sauf pendant une saisie dans la démo) ; sur un autre
+  domaine, le navigateur réserve le clavier à la démo.
+- **Téléphone tourné** pendant que le bac est ouvert : le gabarit suit l'orientation, tant que le
+  visiteur ne l'a pas choisie lui-même.
 - Si la démo ne répond pas, un message propose de réessayer ou de l'ouvrir dans un nouvel onglet.
 
 ## Le formulaire de contact
@@ -279,9 +296,12 @@ et `bas` (une colonne sur un écran large et bas : téléphone tenu à l'horizon
 ### Chargement
 
 - L'interface (React, Framer Motion, le site) pèse environ 165 Ko de JavaScript compressé et 18 Ko
-  de styles. La scène 3D (three.js et la scène, environ 285 Ko compressés) est un module à part :
-  `index.html` l'annonce au navigateur pour qu'il se télécharge en parallèle, sans bloquer
-  l'affichage.
+  de styles. La scène 3D (three.js et la scène, environ 295 Ko compressés) est un module à part :
+  un petit script en tête de `index.html` teste WebGL 2, puis l'annonce au navigateur pour qu'il
+  se télécharge en parallèle, sans bloquer l'affichage. Sans WebGL (ou avec `?webgl=non`), elle
+  n'est pas téléchargée du tout.
+- Arrivée par un lien vers une section (`…/#contact`, ou rechargement après un clic dans le
+  menu) : à la fin du préchargeur, la page s'ouvre sur cette section.
 - Le préchargeur suit la progression réelle (interface, polices, aperçus, module 3D, première
   image). Les shaders de la scène sont compilés à ce moment-là, y compris ceux des calques encore
   cachés (`Prechauffage.jsx`) : pas d'à-coup de compilation au fil du défilement.
@@ -313,7 +333,8 @@ Trois paliers règlent le coût de la scène (`src/lib/qualite.js`) :
   chaque changement.
 - **Mobile** : particules réduites de 40 %, densité de pixels plafonnée à 1,5, pas d'aberration.
 - **Pause** : le rendu 3D s'arrête quand l'onglet est masqué et quand une démo est ouverte dans
-  le bac à sable.
+  le bac à sable. La boucle d'interface (`src/lib/boucle.js`) s'endort elle aussi quand rien ne
+  bouge (bac à sable ouvert, mouvement réduit, fond sans WebGL) ; le moindre geste la réveille.
 - **Mouvement réduit** : une image composée fixe, défilement natif, pas d'adaptation.
 - **Sans WebGL** (ou si le contexte est perdu) : un fond CSS évoque la supernova.
 
@@ -332,9 +353,12 @@ logique d'adaptation est couverte par `npm test`.
 
 - Tout le contenu est dans le DOM, en vrai HTML ; le canevas 3D est décoratif (`aria-hidden`).
 - Navigation au clavier complète : lien d'évitement, focus visibles, le focus suit les liens
-  d'ancre, piège à focus dans le bac à sable, page inerte derrière le menu mobile et derrière le
-  bac à sable.
-- `prefers-reduced-motion` : image fixe, défilement natif, textes affichés sans animation.
+  d'ancre, piège à focus dans le bac à sable, page inerte derrière le préchargeur, le menu mobile
+  et le bac à sable.
+- `prefers-reduced-motion` (ou `?mouvement=reduit`) : image fixe, défilement natif, textes
+  affichés sans animation, aucune animation CSS décorative.
+- Si l'interface plante, un message lisible (recharger la page, e-mail de l'agence) remplace
+  l'écran noir (`src/components/ui/LimiteErreur.jsx`).
 - Curseur personnalisé désactivé sur écran tactile.
 - Le site a été passé à l'analyseur axe-core (règles WCAG 2.1 A et AA). Seul écart, voulu : les
   mots du manifeste sont estompés avant de s'allumer au défilement.

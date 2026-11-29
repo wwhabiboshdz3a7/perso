@@ -7,6 +7,7 @@ import { CHAPITRES, numeroChapitre } from '../../config/navigation.js';
 import { DEMO_VEDETTE } from '../../data/demos.js';
 import { useAllumee, useChapitreActif } from '../../hooks/useChapitre.js';
 import { surImage } from '../../lib/boucle.js';
+import { rendreInerte } from '../../lib/inerte.js';
 import { PARAMS } from '../../lib/env.js';
 import { ouvrirDemo } from '../../state/bacASable.js';
 import { figerDefilement, scene } from '../../state/scene.js';
@@ -41,11 +42,11 @@ export default function EnTete() {
     window.addEventListener('keydown', surTouche);
     figerDefilement('menu', true);
     const fond = [...document.querySelectorAll('#contenu, .rail, .pied, .evitement')];
-    fond.forEach((element) => element.setAttribute('inert', ''));
+    fond.forEach((element) => rendreInerte(element, 'menu', true));
     return () => {
       window.removeEventListener('keydown', surTouche);
       figerDefilement('menu', false);
-      fond.forEach((element) => element.removeAttribute('inert'));
+      fond.forEach((element) => rendreInerte(element, 'menu', false));
     };
   }, [ouvert]);
 
