@@ -2,6 +2,9 @@
 // gauche sur grand écran, derrière le titre en une colonne) ; le formulaire
 // tient à droite. Il est prérempli quand on arrive du bac à sable.
 //
+// Il est prérempli quand on arrive du bac à sable (la démo) ou de la section
+// Formules (la formule).
+//
 // Envoi : vers le point d'envoi de brand.js s'il est défini, sinon ouverture
 // d'un e-mail prérempli (voir src/lib/envoi.js).
 import { useEffect, useId, useRef, useState } from 'react';
@@ -16,10 +19,11 @@ import Chapitre from '../ui/Chapitre.jsx';
 import Etiquette from '../ui/Etiquette.jsx';
 import { Apparition, MotsReveles } from '../ui/Revelation.jsx';
 
-const VIDE = { nom: '', entreprise: '', email: '', telephone: '', demo: '', budget: '', message: '' };
+const VIDE = { nom: '', entreprise: '', email: '', telephone: '', demo: '', formule: '', message: '' };
 const DOUX = [0.16, 1, 0.3, 1];
 
 const messageAuto = (demo) => `Bonjour, la démo « ${demo.nom} » m’a plu. J’aimerais un site dans cet esprit pour mon activité.`;
+const messageFormule = (nom) => `Bonjour, la formule ${nom} m’intéresse pour mon activité.`;
 
 function verifier(valeurs) {
   const erreurs = {};
@@ -119,24 +123,41 @@ function Formulaire() {
   const aFocaliser = useRef(null); // champ à focaliser quand le formulaire réapparaît
   const dernierAuto = useRef('');
   const souhait = useSouhait();
-  const { netlify, nom: nomFormulaire, pointEnvoi, budgets } = marque.formulaire;
+  const { netlify, nom: nomFormulaire, pointEnvoi, formules } = marque.formulaire;
 
-  // Sélectionne une démo et amorce le message, tant que le visiteur n'a rien écrit lui-même.
-  const choisirDemo = (idDemo) => {
-    const demo = idDemo ? demoParId(idDemo) : null;
-    const amorce = demo ? messageAuto(demo) : '';
+  // Amorce le message, tant que le visiteur n'a rien écrit lui-même.
+  const amorcer = (amorce, autres) => {
     const ancienne = dernierAuto.current;
     dernierAuto.current = amorce;
     setValeurs((precedentes) => {
       const libre = !precedentes.message.trim() || precedentes.message === ancienne;
-      return { ...precedentes, demo: demo ? demo.id : '', message: libre ? amorce : precedentes.message };
+      return { ...precedentes, ...autres(precedentes), message: libre ? amorce : precedentes.message };
     });
   };
 
-  // Arrivée depuis le bac à sable (« Commander une architecture similaire »).
+  // Sélectionne une démo. Sa formule est proposée si le visiteur n'en a pas choisi.
+  const choisirDemo = (idDemo) => {
+    const demo = idDemo ? demoParId(idDemo) : null;
+    const formuleDemo = demo ? FORMULES[demo.formule].nom : '';
+    amorcer(demo ? messageAuto(demo) : '', (precedentes) => ({
+      demo: demo ? demo.id : '',
+      formule: !precedentes.formule && formules.includes(formuleDemo) ? formuleDemo : precedentes.formule,
+    }));
+  };
+
+  // Sélectionne une formule (section Formules).
+  const choisirFormule = (nom) => {
+    const connue = formules.includes(nom) ? nom : '';
+    const precise = connue && connue !== formules[formules.length - 1];
+    amorcer(precise ? messageFormule(connue) : '', () => ({ formule: connue }));
+  };
+
+  // Arrivée depuis le bac à sable (« Commander une architecture similaire ») ou la section Formules.
   useEffect(() => {
-    if (!souhait.id) return;
-    choisirDemo(souhait.id);
+    if (!souhait.jeton) return;
+    if (souhait.id) choisirDemo(souhait.id);
+    else if (souhait.formule) choisirFormule(souhait.formule);
+    else return;
     setEtat((precedent) => (precedent === 'fait' ? 'saisie' : precedent));
   }, [souhait]);
 
@@ -283,12 +304,12 @@ function Formulaire() {
                   ))}
                 </select>
               </Champ>
-              <Champ id={id('budget')} libelle="Budget" facultatif>
-                <select {...attributs('budget')}>
-                  <option value="">À préciser</option>
-                  {budgets.map((tranche) => (
-                    <option key={tranche} value={tranche}>
-                      {tranche}
+              <Champ id={id('formule')} libelle="Formule" facultatif>
+                <select {...attributs('formule')}>
+                  <option value="">Choisir</option>
+                  {formules.map((nom) => (
+                    <option key={nom} value={nom}>
+                      {nom}
                     </option>
                   ))}
                 </select>

@@ -62,9 +62,9 @@ vec3 chute(float s, vec4 g, vec4 corps, float rayonExt) {
 // Deux orbites : la première serrée et rapide, la seconde ample et lente.
 vec3 orbite(float decalage, vec4 g) {
   bool serree = g.y < 0.42;
-  float r = serree ? 4.6 + (g.z - 0.5) * 0.5 : 10.0 + (g.z - 0.5) * 1.1;
+  float r = serree ? 4.8 + (g.z - 0.5) * 0.16 : 10.0 + (g.z - 0.5) * 0.3;
   float allure = serree ? 1.15 : 0.24;
-  float theta = g.x * TAU + (uTemps + uRotation * 2.0) * allure - decalage * allure;
+  float theta = g.x * TAU + (uTemps + uRotation * 2.0) * allure - decalage * allure * 0.35;
   return vec3(cos(theta) * r, (g.w - 0.5) * 0.12, sin(theta) * r);
 }
 
@@ -103,12 +103,13 @@ void main() {
     float r = length(tete.xz - corps.xz) / max(corps.w, 1e-3);
     chaleur = clamp(pow(3.0 / max(r, 0.5), 1.05), 0.0, 1.0);
     // Elle apparaît doucement au bord du disque et s'éteint en passant l'horizon.
-    alpha = smoothstep(0.0, 0.08, s) * smoothstep(1.4, 2.6, r) * (0.3 + 0.5 * chaleur);
+    // Elle s'efface avant la dernière orbite stable : plus près, c'est la lentille qui la montre.
+    alpha = smoothstep(0.0, 0.08, s) * smoothstep(3.2, 5.0, r) * (0.3 + 0.5 * chaleur);
     couleur = rampe(chaleur * 0.85) * (0.45 + 0.7 * chaleur * chaleur);
     // Aux orbites : des filets d'ambre, plus vifs sur l'orbite rapide.
-    vec3 couleurOrbite = mix(uAnneau, uCoeur, g.y < 0.42 ? 0.45 : 0.1) * (g.y < 0.42 ? 1.5 : 0.9);
+    vec3 couleurOrbite = mix(uAnneau, uCoeur, g.y < 0.42 ? 0.35 : 0.1) * (g.y < 0.42 ? 0.55 : 0.7);
     couleur = mix(couleur, couleurOrbite, uOrbites);
-    alpha = mix(alpha, 0.55 + 0.45 * g.z, uOrbites);
+    alpha = mix(alpha, 0.25 + 0.35 * g.z, uOrbites);
   } else {
     // Poussière lointaine : une coquille large, qui tourne lentement.
     float r = (9.0 + 13.0 * pow(g.z, 0.8)) * uDispersion;

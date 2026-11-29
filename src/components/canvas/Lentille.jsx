@@ -132,7 +132,7 @@ export default function Lentille() {
     // Taille d'un pixel du rendu, en unités locales, à la distance du trou noir.
     u.uPixel.value = 1 / Math.max(scene.ecran.trou.unite * lentille.echelle * systeme.echelle, 1e-3);
     u.uOnde.value.set(partage.uOnde.value.x / systeme.echelle, partage.uOnde.value.y);
-    u.uSpirale.value.set(0.28 * systeme.approche * systeme.approche, systeme.phaseOrbitale);
+    u.uSpirale.value.set(0.9 * systeme.approche * systeme.approche, systeme.phaseOrbitale);
 
     gl.setRenderTarget(passe.cible);
     gl.render(passe.decor, passe.camera);

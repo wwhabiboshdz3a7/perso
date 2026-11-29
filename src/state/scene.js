@@ -7,7 +7,7 @@
 //   - le pointeur (position, traînes retardées, élan) ;
 //   - les chapitres déclarés par les sections, leur poids et leur progression ;
 //   - la pose courante de la scène (fondu continu des poses des chapitres) ;
-//   - l'allumage de la supernova, le temps de la scène, les ondes déclenchées.
+//   - l'allumage du trou noir, le temps de la scène, l'onde d'événement.
 //
 // Les changements discrets (chapitre actif, allumage, pause) sont diffusés par
 // `abonner()` pour les composants React qui en ont besoin.
@@ -51,7 +51,7 @@ export const scene = {
   rotation: 0, // angle accumulé, accéléré par le défilement
   allumage: 0, // 0 = éteinte, 1 = allumée
   allumee: false,
-  onde: { depart: -1000, force: 0 }, // onde de choc déclenchée par un événement
+  onde: { depart: -1000, force: 0 }, // onde déclenchée par un événement (allumage, fusion)
   pause: false,
   secours: false, // fond CSS à la place de la 3D (sans WebGL, ou contexte perdu)
   capture: PARAMS.capture,
@@ -60,9 +60,10 @@ export const scene = {
   // Écrit par la 3D pour l'interface : positions à l'écran, en pixels.
   ecran: {
     trou: { x: 0, y: 0, rayon: 0, unite: 100, visible: false }, // centre et rayon de l'ombre
+    // Les deux trous noirs du chapitre « Équipe » : centre, rayon de l'ombre et du mini-disque.
     trous: [
-      { x: 0, y: 0, visible: false }, // les deux trous noirs du chapitre « Équipe »
-      { x: 0, y: 0, visible: false },
+      { x: 0, y: 0, ombre: 0, disque: 0, visible: false },
+      { x: 0, y: 0, ombre: 0, disque: 0, visible: false },
     ],
   },
 
@@ -223,7 +224,7 @@ export function passerEnSecours() {
 
 // --- Allumage et ondes --------------------------------------------------------------------
 
-/** Lance une onde de choc à partir du noyau. */
+/** Lance une onde d'événement (gravitationnelle) depuis le trou noir. */
 export function declencherOnde(force = 1) {
   scene.onde.depart = scene.temps;
   scene.onde.force = force;
@@ -231,7 +232,7 @@ export function declencherOnde(force = 1) {
 
 let allumageDemande = false;
 
-/** Allume la supernova (appelé à la fin du préchargement). */
+/** Allume le trou noir (appelé à la fin du préchargement). */
 export function allumer() {
   if (allumageDemande) return;
   allumageDemande = true;
@@ -310,8 +311,8 @@ function actualiserChapitres() {
     binaire += chapitre.calcul.binaire * poids;
     separation += chapitre.calcul.separation * chapitre.calcul.binaire * poids;
   }
-  // La distance entre les deux étoiles n'a de sens que là où elles existent :
-  // on ne la fond pas avec les chapitres où l'étoile double est absente.
+  // La distance entre les deux trous noirs n'a de sens que là où ils existent :
+  // on ne la fond pas avec les chapitres où le couple de trous noirs est absent.
   if (binaire > 1e-3) scene.cible.separation = separation / binaire;
 
   if (dominant.id !== scene.chapitre) {
@@ -369,7 +370,7 @@ function actualiser(dt) {
     scene.allumage = Math.min(1, scene.allumage + dt / REGLAGES.dureeAllumage);
   }
 
-  // Fusion de l'étoile double : une onde part au moment du contact.
+  // Fusion des deux trous noirs : les ondes gravitationnelles partent au moment du contact.
   const fusion = scene.pose.binaire > 0.5 ? 1 - borner(scene.pose.separation / 0.5) : 0;
   if (fusion >= 0.98 && fusionPrecedente < 0.98 && !scene.capture) declencherOnde(1.4);
   fusionPrecedente = fusion;

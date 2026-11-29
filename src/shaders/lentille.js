@@ -136,7 +136,7 @@ vec4 matiere(vec3 q, vec3 v, vec4 corps, float rayonExt) {
   vec4 f = mix(textureLod(uBruit, uv2 * vec2(2.0, 3.1) + 0.37, 0.0), textureLod(uBruit, uv1 * vec2(2.0, 3.1) + 0.11, 0.0), w1);
   float nuage = n.r * 0.6 + f.b * 0.4;
   float filaments = pow(clamp(n.g * 0.55 + f.g * 0.55, 0.0, 1.0), 4.0);
-  float densite = mix(0.3, 1.0, smoothstep(0.3, 0.72, nuage));
+  float densite = mix(0.18, 1.0, smoothstep(0.34, 0.68, nuage));
 
   // Température : maximale au bord intérieur, elle décroît vers l'extérieur.
   float tc = pow(ISCO / r, 1.05);
@@ -200,15 +200,25 @@ void main() {
 
   // Ondes gravitationnelles : l'espace ondule autour du système. Le rayon est
   // légèrement décalé, et l'image (étoiles, disque, anneau) avec lui.
+  // Les crêtes de l'onde s'éclairent à peine : on voit l'espace onduler.
   vec3 perp0 = (o - cm) - dot(o - cm, d) * d;
   float b0 = length(perp0);
+  float vague = 0.0;
   if (b0 > 1e-4 && (uOnde.y > 0.001 || uSpirale.x > 0.0001)) {
     vec3 u = perp0 / b0;
-    float e = (b0 - uOnde.x) / 2.2;
-    float decalage = uOnde.y * 0.7 * sin((b0 - uOnde.x) * 1.9) * exp(-e * e);
-    // Pendant l'approche : une spirale à deux bras qui tourne avec le couple.
+    // Onde d'événement (allumage, fusion) : un train de fronts qui s'éloigne.
+    float e = (b0 - uOnde.x) / 2.4;
+    float enveloppe = uOnde.y * exp(-e * e);
+    float crete = sin((b0 - uOnde.x) * 1.9);
+    float decalage = 0.75 * enveloppe * crete;
+    vague += enveloppe * pow(max(crete, 0.0), 4.0);
+    // Pendant l'approche : une spirale à deux bras qui tourne avec le couple et
+    // s'éloigne de lui (la fréquence de l'onde est le double de celle de l'orbite).
     float angle = atan(u.z, u.x);
-    decalage += uSpirale.x * sin(b0 * 1.15 + 2.0 * (angle - uSpirale.y)) * smoothstep(1.0, 4.0, b0) * exp(-b0 * 0.045);
+    float bras = sin(b0 * 1.1 + 2.0 * (angle - uSpirale.y));
+    float portee = smoothstep(1.0, 4.0, b0) * exp(-b0 * 0.04);
+    decalage += uSpirale.x * bras * portee;
+    vague += uSpirale.x * 1.6 * pow(max(bras, 0.0), 6.0) * portee;
     o += u * decalage;
   }
 
@@ -296,7 +306,7 @@ void main() {
 
   vec3 ciel = englouti ? vec3(0.0) : uFond + champEtoiles(uVersMonde * dirFinale) * uEtoiles;
   vec3 anneau = (anneauPhotons(o, d, uCorpsA) + anneauPhotons(o, d, uCorpsB)) * uAnneauEclat;
-  gl_FragColor = vec4(couleur + trans * (ciel + anneau), 1.0);
+  gl_FragColor = vec4(couleur + trans * (ciel + anneau + uAnneau * vague * 0.16), 1.0);
 }
 `;
 

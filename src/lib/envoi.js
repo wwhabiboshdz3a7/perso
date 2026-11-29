@@ -20,7 +20,7 @@ export function composerCourriel(valeurs) {
     ['E-mail', valeurs.email],
     ['Téléphone', valeurs.telephone],
     ['Démo qui m’a plu', libelleDemo(valeurs.demo)],
-    ['Budget', valeurs.budget],
+    ['Formule', valeurs.formule],
   ].filter(([, valeur]) => valeur && valeur.trim());
 
   const corps = [valeurs.message.trim(), '', '—', ...lignes.map(([nom, valeur]) => `${nom} : ${valeur.trim()}`)].join('\n');

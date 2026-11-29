@@ -119,7 +119,7 @@ export default function Fluide() {
     const actif = scene.ecran.trou.visible ? 1 : 0;
     // Le tourbillon : rotation et chute, proportionnées à la taille du trou noir à l'écran.
     trou.tourbillon = 2.6 * trou.rs * trou.sens * (0.6 + 0.4 * pose.rotation) * (1 + 0.6 * Math.min(Math.abs(scene.vitesse), 2));
-    trou.chute = 0.9 * trou.rs;
+    trou.chute = 2.4 * trou.rs;
     trou.portee = Math.max(18, pose.rayonDisque * 2);
     trou.force = actif * scene.allumage * Math.min(1, 0.4 + pose.fluide);
     const parametres = {
@@ -135,9 +135,11 @@ export default function Fluide() {
       const debit = pose.fluide * scene.allumage * actif;
       if (debit <= 0.02 || trou.rs <= 0) return;
       const p = m.point;
-      for (const source of SOURCES) {
+      // Pas de coulées d'ambiance autour du couple de trous noirs : seul le geste en dépose.
+      const ambiance = 1 - systeme.binaire;
+      for (const source of ambiance > 0.05 ? SOURCES : []) {
         pointDuDisque(trou, aspect, source.rayon, t * source.allure + source.phase, p);
-        simulation.eclabousser(p.x, p.y, p.tx * trou.rs * 18 * pas, p.ty * trou.rs * 18 * pas, source.chaleur * debit * pas, trou.rs * 0.7);
+        simulation.eclabousser(p.x, p.y, p.tx * trou.rs * 18 * pas, p.ty * trou.rs * 18 * pas, source.chaleur * debit * ambiance * pas, trou.rs * 0.6);
       }
       // Le défilement nourrit le disque : la matière entre par les deux bouts du grand axe.
       const tirage = scene.capture ? 0 : Math.min(Math.abs(scene.vitesse), 3);
@@ -185,12 +187,13 @@ export default function Fluide() {
           if (distance > 0.0006) {
             const rapidite = distance / pas;
             const force = borner(rapidite, 0, 3) / Math.max(rapidite, 1e-4);
-            // Chaleur déposée par seconde de geste : une coulée épaisse et lumineuse.
-            const chaleur = Math.min(14, rapidite * 22) * pas * (0.45 + 0.55 * pose.fluide);
+            // Chaleur déposée par seconde de geste : un filet épais et lumineux, que le
+            // tourbillon étire ensuite en longue coulée.
+            const chaleur = Math.min(7, rapidite * 10) * pas * (0.45 + 0.55 * pose.fluide);
             const etapes = Math.min(4, Math.ceil(distance / 0.02)); // geste rapide : plusieurs taches, pas de pointillés
             for (let i = 1; i <= etapes; i += 1) {
               const k = i / etapes;
-              simulation.eclabousser(m.px + (x - m.px) * k, m.py + (y - m.py) * k, ((dx / pas) * force * 0.8) / etapes, ((dy / pas) * force * 0.8) / etapes, chaleur / etapes, 0.03);
+              simulation.eclabousser(m.px + (x - m.px) * k, m.py + (y - m.py) * k, ((dx / pas) * force * 0.8) / etapes, ((dy / pas) * force * 0.8) / etapes, chaleur / etapes, 0.017);
             }
           }
         }
@@ -205,7 +208,7 @@ export default function Fluide() {
 
     materiau.uniforms.uTeinture.value = simulation.textureTeinture;
     materiau.uniforms.uTexel.value.copy(simulation.texelTeinture);
-    materiau.uniforms.uIntensite.value = 1.15 * (0.4 + 0.6 * Math.min(1, pose.fluide));
+    materiau.uniforms.uIntensite.value = 0.95 * (0.4 + 0.6 * Math.min(1, pose.fluide));
     partage.uFluide.value = simulation.textureVitesse;
   });
 

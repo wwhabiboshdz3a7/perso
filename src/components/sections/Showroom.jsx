@@ -1,11 +1,13 @@
 // C. Showroom — quatre démos phares en grille bento (cartes inclinées en 3D),
 // puis toute la collection, filtrable par formule et par secteur, avec recherche.
-// Pendant ce chapitre, la supernova se retire en haut à droite (pose « showroom »).
-import { useId, useMemo, useState } from 'react';
+// Sans filtre, la collection ne répète pas les quatre phares affichés juste au-dessus.
+// Pendant ce chapitre, le trou noir se retire au-delà du bord droit (pose « showroom »).
+import { useEffect, useId, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Search, X } from 'lucide-react';
 import { DEMOS, DEMOS_PHARES, FORMULES, SECTEURS, compter } from '../../data/demos.js';
 import { useMedia } from '../../hooks/useMedia.js';
+import { useDemandeFiltre } from '../../state/filtreShowroom.js';
 import Chapitre from '../ui/Chapitre.jsx';
 import Etiquette from '../ui/Etiquette.jsx';
 import { Apparition, MotsReveles } from '../ui/Revelation.jsx';
@@ -43,6 +45,15 @@ function Collection() {
   const [tout, setTout] = useState(false);
   const large = useMedia('(min-width: 40rem)');
   const champ = useId();
+  const demande = useDemandeFiltre();
+
+  // Demande venue d'une autre section (« Voir les démos Éco ») : on n'affiche que cette formule.
+  useEffect(() => {
+    if (!demande.jeton) return;
+    setFormule(demande.formule && FORMULES[demande.formule] ? demande.formule : 'toutes');
+    setSecteur('tous');
+    setRecherche('');
+  }, [demande]);
 
   const termes = useMemo(() => normaliser(recherche).split(/\s+/).filter(Boolean), [recherche]);
 
@@ -55,9 +66,11 @@ function Collection() {
   const resultats = useMemo(() => (secteur === 'tous' ? base : base.filter((demo) => demo.secteur === secteur)), [base, secteur]);
 
   const filtre = formule !== 'toutes' || secteur !== 'tous' || termes.length > 0;
+  // Sans filtre, les quatre phares sont déjà affichés au-dessus : on ne les répète pas.
+  const liste = filtre ? resultats : resultats.filter((demo) => !demo.phare);
   const limite = large || tout || filtre ? Infinity : LIMITE_MOBILE;
-  const visibles = resultats.slice(0, limite);
-  const restantes = resultats.length - visibles.length;
+  const visibles = liste.slice(0, limite);
+  const restantes = liste.length - visibles.length;
 
   const effacer = () => {
     setFormule('toutes');
@@ -128,8 +141,15 @@ function Collection() {
 
       <p className="meta mt-6 flex min-h-8 flex-wrap items-center gap-x-4 gap-y-2 text-gris" aria-live="polite">
         <span>
-          <b className="font-medium text-encre">{pluriel(resultats.length)}</b>
-          {filtre ? ` sur ${DEMOS.length}` : ' à tester'}
+          {filtre ? (
+            <>
+              <b className="font-medium text-encre">{pluriel(resultats.length)}</b> sur {DEMOS.length}
+            </>
+          ) : (
+            <>
+              <b className="font-medium text-encre">{liste.length} autres démos</b> à tester, en plus des {DEMOS_PHARES.length} phares
+            </>
+          )}
         </span>
         {filtre ? (
           <button type="button" className="meta inline-flex items-center gap-1.5 text-ambre underline-offset-4 hover:underline" onClick={effacer}>
@@ -139,7 +159,7 @@ function Collection() {
         ) : null}
       </p>
 
-      {resultats.length ? (
+      {liste.length ? (
         <ul className="collection mt-5">
           <AnimatePresence mode="popLayout" initial={false}>
             {visibles.map((demo) => (

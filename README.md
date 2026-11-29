@@ -1,7 +1,7 @@
 # Vitrine NEXORA
 
-La vitrine premium de l'agence : une supernova 3D visqueuse, pilotée par le défilement, derrière un
-site où le prospect teste les démos sans friction. Site à une page, en React, publié tel quel
+La vitrine premium de l'agence : un trou noir en 3D, avec son disque de matière visqueuse en
+rotation, piloté par le défilement, derrière un site où le prospect teste les démos sans friction. Site à une page, en React, publié tel quel
 (dossier `dist/`).
 
 - **Domaine** : nexoraweb.fr
@@ -73,7 +73,7 @@ pas du réseau. Options, par variables d'environnement :
 
 | Variable | Effet |
 |---|---|
-| `SMOKE_SEULEMENT=bac,mobile` | ne lance que certains scénarios (`parcours`, `bac`, `direct`, `adresse`, `mobile`, `reduit`, `halo`, `sanswebgl`) |
+| `SMOKE_SEULEMENT=bac,mobile` | ne lance que certains scénarios (`parcours`, `bac`, `direct`, `adresse`, `mobile`, `reduit`, `formules`, `halo`, `sanswebgl`) |
 | `SMOKE_URL=https://…/` | teste une adresse déjà en ligne au lieu de `dist/` |
 | `SMOKE_CAPTURES=dossier` | enregistre une capture d'écran à chaque étape clé |
 | `SMOKE_GPU=1` | utilise la carte graphique (par défaut : rendu logiciel, plus lent mais identique partout) |
@@ -88,7 +88,7 @@ pas du réseau. Options, par variables d'environnement :
 | `?marque=halo` | aperçu d'un préréglage de marque, sans reconstruire |
 | `?webgl=non` | force le repli sans WebGL |
 | `?mouvement=reduit` | force le mode « mouvement réduit » |
-| `?seul=noyau,halo` | n'affiche que certains calques (fluide, noyau, couronne, particules, ondes, halo, binaire) |
+| `?seul=lentille,halo` | n'affiche que certains calques (lentille, fluide, particules, halo) |
 
 En mode capture, `window.__vitrine.pret` passe à `true` quand l'image est stable.
 
@@ -111,7 +111,8 @@ src/
     demos.js           le catalogue de démos affiché dans le showroom
   state/
     scene.js           état partagé : défilement, pointeur, chapitres, pose courante, allumage
-    bacASable.js       démo ouverte (#demo=…) et démo à préremplir dans le contact
+    bacASable.js       démo ouverte (#demo=…), démo ou formule à préremplir dans le contact
+    filtreShowroom.js  filtre de la collection demandé depuis la section Formules
     chargement.js      progression réelle du préchargeur
     curseur.js         état du curseur personnalisé
   hooks/               défilement fluide, chapitre actif, palier de qualité, magnétisme,
@@ -119,17 +120,18 @@ src/
   lib/                 boucle d'animation (avec veille), paramètres d'URL, paliers de qualité,
                        maths, envoi du formulaire, disponibilité d'une démo, typographie
                        française, attribut inert partagé (inerte.js)
-  shaders/             GLSL : bruit, noyau, couronne, particules, ondes, anneau, liaison, fluide
+  shaders/             GLSL : lentille (marche de rayons du trou noir), particules, anneau halo,
+                       fluide, rampe de couleurs
   components/
-    canvas/            Scene, Regie, Supernova, Noyau, Couronne, Particules, OndesDeChoc,
-                       AnneauHalo, EtoileDouble, Fluide (+ fluide/simulation.js), PostTraitement,
-                       Prechauffage, FondScene, FondSecours
+    canvas/            Scene, Regie, TrouNoir, Lentille (+ textureBruit.js), Particules,
+                       AnneauHalo, Fluide (+ fluide/simulation.js), PostTraitement,
+                       Prechauffage, FondScene, FondSecours, partage.js (état du système)
     ui/                Prechargeur, Curseur, EnTete, RailChapitres, Bouton, Logo, Chapitre,
                        Revelation, FiltreGluant, Comparateur (avant / après),
                        BacASable → DemoSandboxModal (+ bac/ : mesures, jauges, QR code),
                        showroom/ (carte phare, carte de la collection)
-    sections/          Hero, Manifeste, Showroom, Pourquoi, Formules (préréglage halo),
-                       Methode, Equipe, Contact, PiedDePage
+    sections/          Hero, Manifeste, Showroom, Formules (Éco et Premium),
+                       FormulesHalo (préréglage halo), Methode, Equipe, Contact, PiedDePage
   styles/              sections.css, bac.css, polices.css
 tests/
   paliers.test.mjs     adaptation des paliers de qualité (npm test)
@@ -156,7 +158,7 @@ Deux préréglages :
 
 | Préréglage | Sélection | Particularités |
 |---|---|---|
-| `nexora` (par défaut) | rien à faire | identité « Orange Supernova & Deep Void », section « Pourquoi 10 000 € ? » |
+| `nexora` (par défaut) | rien à faire | palette « Orange Supernova & Deep Void », section « Formules » (Éco et Premium) |
 | `halo` | `VITE_BRAND=halo npm run build`, ou `?marque=halo` pour un simple aperçu | nom « halo » dont le « o » est l'anneau ambre, palette Nuit / Ivoire / Ambre / Corail, section « Formules » |
 
 `?marque=halo` change l'affichage dans le navigateur. Le titre, la description, l'image de partage et
@@ -168,7 +170,21 @@ sous une autre marque, il faut construire avec `VITE_BRAND`.
 > « Formules » n'existe que dans ce préréglage. Ne pas publier sous cette marque avant validation
 > (nom, dépôt de marque, domaine, prix).
 
-Pour modifier un texte de marque (titre du héros, signature, section « Pourquoi 10 000 € ? ») ou une
+### Formules : prix et délai
+
+La section « Formules » présente les deux formules du catalogue de démos, Éco et Premium
+(`formules.offres` dans `brand.js`) : ce qu'elles contiennent, et pour chacune un lien vers ses
+démos (la collection du showroom se filtre sur la formule) et un bouton qui ouvre le formulaire,
+prérempli avec la formule. Deux champs par formule ne s'affichent que s'ils sont remplis :
+
+| Champ | Rôle |
+|---|---|
+| `prix` | le tarif à afficher, par exemple « à partir de … € HT ». **Vide aujourd'hui** : aucun prix n'est inventé |
+| `delai` | le délai de mise en ligne. Éco : « En ligne en 24 h, garanti » ; Premium : vide |
+
+Le préréglage `halo` garde sa propre grille (Lueur, Éclat, Aura, Orbite) à la place de cette section.
+
+Pour modifier un texte de marque (titre du héros, signature, section « Formules ») ou une
 couleur : éditer le préréglage, puis `npm run build`. Pour une photo d'associé : déposer l'image
 dans `public/` et renseigner `photo` dans `EQUIPE` (sans photo, l'initiale s'affiche).
 
@@ -229,7 +245,7 @@ chargé à la demande).
 - **Barre de contrôle** : recharger, nouvel onglet, QR code (pour ouvrir la démo sur son téléphone),
   « Commander une architecture similaire » (ferme le bac à sable et préremplit le formulaire).
 - **Lien direct** : `#demo=<identifiant>` (par exemple `…/#demo=aurele`) ouvre le site directement
-  sur une démo, sans attendre le préchargeur. La supernova s'allume quand le visiteur referme la
+  sur une démo, sans attendre le préchargeur. Le trou noir s'allume quand le visiteur referme la
   démo. Le bouton « Copier le lien direct » donne ce lien. Une adresse mal encodée n'ouvre rien
   et le site s'affiche normalement.
 - **Historique** : ouvrir une démo ajoute une entrée à l'historique du navigateur ; la refermer
@@ -246,7 +262,9 @@ chargé à la demande).
 
 ## Le formulaire de contact
 
-Champs : nom, entreprise, e-mail, téléphone, démo qui vous a plu, budget, message. L'envoi suit
+Champs : nom, entreprise, e-mail, téléphone, démo qui vous a plu, formule (Éco, Premium ou « Je ne
+sais pas encore » ; aucun montant), message. Le formulaire est prérempli depuis le bac à sable (la
+démo, et sa formule) et depuis la section Formules (« Choisir la formule … »). L'envoi suit
 `FORMULAIRE` dans `brand.js` :
 
 - `pointEnvoi` vide (réglage actuel) : le formulaire ouvre un e-mail prérempli vers l'adresse de
@@ -261,23 +279,39 @@ Si l'envoi échoue, le visiteur garde son message et se voit proposer l'e-mail.
 
 Un canevas fixe, plein écran, vit derrière tout le site ; le contenu reste du vrai HTML par-dessus.
 
-- **Noyau** : sphère déformée en lobes qui fusionnent, matière incandescente en convection lente.
-- **Particules** : jusqu'à 72 000 grains en orbite, animés sur le GPU (coquille, disque, halo
-  lointain), attirés par le pointeur avec retard, emportés par le fluide.
-- **Ondes de choc** : fronts lumineux qui partent du noyau et poussent les particules.
-- **Anneau halo** : le motif de signature ; il suit le pointeur, sert de repère aux étapes, puis
-  encadre l'appel à l'action.
-- **Étoile double** : deux étoiles reliées par un trait de constellation, qui fusionnent.
+- **Trou noir** (`Lentille.jsx`, `shaders/lentille.js`) : une marche de rayons écrite pour ce site.
+  Chaque rayon part de la caméra et avance dans le champ de gravité, avec l'accélération des rayons
+  lumineux autour d'une masse de Schwarzschild (a = −1,5 · Rs · h² · r / r⁵). On obtient l'horizon,
+  d'un noir absolu, l'ombre (2,6 fois le rayon de l'horizon), l'arrière du disque rabattu en arc
+  au-dessus et en dessous de l'ombre, et les étoiles de fond déformées près de l'horizon.
+- **Disque d'accrétion** : fin et incandescent, du blanc doré au bord intérieur (la dernière orbite
+  stable) vers l'ambre, l'orange puis un rouge profond qui se perd dans le vide. La matière tourne
+  plus vite à l'intérieur (Kepler) ; un bruit transporté par cette rotation s'étire en spirales et en
+  filaments. Effet Doppler relativiste : le côté qui vient vers nous est plus vif et plus chaud.
+  À angle rasant, le disque s'épaissit. Les couleurs sont celles de la marque.
+- **Anneau de photons** : un cercle fin et brillant au bord de l'ombre. C'est le halo de la marque.
 - **Fluide visqueux** : une vraie simulation de fluide sur le GPU (advection, diffusion visqueuse,
-  projection de pression, textures en ping-pong). Le pointeur, le défilement et les astres y
-  injectent de la force et de la chaleur. La viscosité se règle dans
+  projection de pression, textures en ping-pong). Le pointeur et le défilement y déposent de la
+  matière chaude ; un tourbillon calé sur le disque l'enroule et la fait tomber, l'horizon l'avale :
+  de longues coulées lumineuses, comme du miel ou de la lave. La viscosité se règle dans
   `src/config/choregraphie.js` (`REGLAGES.viscosite`).
+- **Matière accrétée** (`Particules.jsx`) : des milliers de filets de lumière qui spiralent vers
+  l'horizon, de plus en plus vite, avec une traîne ; ils suivent le pointeur avec inertie et sont
+  emportés par le fluide. Une poussière lointaine, ivoire et gris lune, tourne lentement autour.
+- **Anneau halo** : posé sur l'anneau de photons, il sert de repère aux quatre étapes de la méthode
+  (graduations et perle), puis encadre l'appel à l'action.
+- **Deux trous noirs** (chapitre « Équipe ») : ils tournent l'un autour de l'autre avec leurs
+  mini-disques, d'autant plus vite qu'ils se rapprochent, puis fusionnent. Les ondes
+  gravitationnelles (une spirale à deux bras pendant l'approche, un train de fronts à la fusion)
+  font onduler l'image ; il reste un trou noir plus grand.
+- **Interactivité** : la vue suit le pointeur (parallaxe et inclinaison) ; le défilement accélère
+  la rotation du disque et l'avive ; une pulsation lente l'anime.
 - **Post-traitement** : lueur, aberration chromatique discrète, grain léger, vignette.
 
 ### Chapitres et poses
 
-Chaque section du site est un **chapitre** ; chaque chapitre a une **pose** de scène (caméra, noyau,
-particules, anneau…) décrite dans `src/config/choregraphie.js`. Au défilement, les poses de deux
+Chaque section du site est un **chapitre** ; chaque chapitre a une **pose** de scène (caméra, trou
+noir, disque, particules, anneau…) décrite dans `src/config/choregraphie.js`. Au défilement, les poses de deux
 chapitres voisins sont fondues en continu.
 
 ```jsx
@@ -305,7 +339,7 @@ et `bas` (une colonne sur un écran large et bas : téléphone tenu à l'horizon
 - Le préchargeur suit la progression réelle (interface, polices, aperçus, module 3D, première
   image). Les shaders de la scène sont compilés à ce moment-là, y compris ceux des calques encore
   cachés (`Prechauffage.jsx`) : pas d'à-coup de compilation au fil du défilement.
-- Le bac à sable est chargé à la demande, et préchargé dès que la supernova est allumée.
+- Le bac à sable est chargé à la demande, et préchargé dès que le trou noir est allumé.
 - Les bibliothèques sont rangées dans leurs propres fichiers (`react`, `motion`, `three`) : elles
   restent en cache quand le site est mis à jour.
 
@@ -316,13 +350,23 @@ Trois paliers règlent le coût de la scène (`src/lib/qualite.js`) :
 | | `haute` | `moyenne` | `basse` |
 |---|---|---|---|
 | Résolution (plafond de densité de pixels) | 1,75 | 1,3 | 1 |
-| Particules | 72 000 | 38 000 | 16 000 |
+| Trou noir : résolution de la marche de rayons (part des pixels CSS) | 0,8 | 0,62 | 0,48 |
+| Trou noir : pas au plus par rayon | 120 | 80 | 54 |
+| Trou noir : longueur d'un pas (part de la distance à l'horizon) | 0,075 | 0,1 | 0,14 |
+| Filets de matière (particules) | 30 000 | 18 000 | 9 000 |
 | Grille du fluide (vitesse / teinture) | 160 / 512 | 112 / 320 | 72 / 192 |
 | Itérations de pression / de viscosité | 22 / 10 | 14 / 6 | 8 / 3 |
 | Lueur (niveaux) | 7 | 6 | 5 |
 | Aberration chromatique | oui | non | non |
 | Grain | oui | oui | non |
-| Ondes de choc sphériques | 2 | 1 | 0 |
+
+La marche de rayons est le poste le plus coûteux. Elle est rendue dans une texture à résolution
+réduite, puis étirée sur l'écran : à 1440 × 900, cela fait 1152 × 720 rayons en `haute`, 893 × 558
+en `moyenne` et 691 × 432 en `basse`. Seuls les rayons qui entrent dans la sphère d'influence du
+trou noir sont suivis pas à pas ; les autres (et la fin de chaque trajet) sont déviés d'un coup,
+par une formule exacte. Les pas sont longs loin du trou noir et courts près de l'horizon : un rayon
+qui passe au large en fait une vingtaine, un rayon qui frôle l'anneau de photons quelques dizaines,
+toujours sous le plafond du palier.
 
 - **Palier de départ**, estimé sans mesure : `basse` sur mobile et en rendu logiciel ; `haute` avec
   au moins 8 cœurs et 8 Go de mémoire ; `moyenne` sinon.
@@ -331,17 +375,19 @@ Trois paliers règlent le coût de la scène (`src/lib/qualite.js`) :
   celui que l'on quitte. Quatre fenêtres de suite au-dessus de 57 images/s : on remonte d'un
   palier, au plus un cran au-dessus de l'estimation de départ. Trois secondes de repos suivent
   chaque changement.
-- **Mobile** : particules réduites de 40 %, densité de pixels plafonnée à 1,5, pas d'aberration.
+- **Mobile** : particules réduites de 40 %, densité de pixels plafonnée à 1,5, marche de rayons
+  à 0,6 des pixels CSS au plus et 20 % de pas en moins, pas d'aberration.
 - **Pause** : le rendu 3D s'arrête quand l'onglet est masqué et quand une démo est ouverte dans
   le bac à sable. La boucle d'interface (`src/lib/boucle.js`) s'endort elle aussi quand rien ne
   bouge (bac à sable ouvert, mouvement réduit, fond sans WebGL) ; le moindre geste la réveille.
 - **Mouvement réduit** : une image composée fixe, défilement natif, pas d'adaptation.
-- **Sans WebGL** (ou si le contexte est perdu) : un fond CSS évoque la supernova.
+- **Sans WebGL** (ou si le contexte est perdu) : un fond CSS évoque le trou noir (ombre ronde,
+  anneau, disque en ellipse, arc au-dessus de l'ombre).
 
 Pour vérifier sur une machine, dans la console du navigateur :
 
 ```js
-__vitrine.diagnostic            // palier, particules, densité de pixels, grille du fluide, shaders compilés
+__vitrine.diagnostic            // palier, particules, densité de pixels, grille du fluide, rayons du trou noir, shaders compilés
 __vitrine.ips                   // images par seconde mesurées
 __vitrine.forcerPalier('haute') // impose un palier ; forcerPalier(null) rend la main à l'adaptation
 ```

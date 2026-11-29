@@ -1,9 +1,9 @@
 // Préchargeur : l'anneau se trace à mesure que le site se charge (progression
 // réelle : polices, aperçus, module 3D, première image), le compteur va de
-// 0 % à 100 %, puis l'anneau s'ouvre et la supernova s'allume.
+// 0 % à 100 %, puis l'anneau s'ouvre et le trou noir s'allume.
 //
 // Lien direct vers une démo (`#demo=…`) : le bac à sable passe devant, le
-// préchargeur ne s'affiche pas. Le site se charge derrière et la supernova
+// préchargeur ne s'affiche pas. Le site se charge derrière et le trou noir
 // s'allume quand le visiteur referme la démo.
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -77,7 +77,7 @@ export default function Prechargeur() {
         retirer?.();
         retirer = null;
         if (scene.pause) {
-          // Une démo est ouverte par-dessus : la supernova s'allumera à sa fermeture.
+          // Une démo est ouverte par-dessus : le trou noir s'allumera à sa fermeture.
           setTermine(true);
           desabonner = abonner('pause', () => {
             if (scene.pause) return;

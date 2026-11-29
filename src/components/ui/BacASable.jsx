@@ -1,6 +1,6 @@
 // Porte d'entrée du bac à sable. Le simulateur (DemoSandboxModal.jsx, avec ses
 // mesures et son QR code) est chargé à la demande : il n'alourdit pas
-// l'ouverture du site. Il est préchargé dès que la supernova est allumée, pour
+// l'ouverture du site. Il est préchargé dès que le trou noir est allumé, pour
 // que le premier clic sur une démo l'ouvre sans attendre.
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { useAllumee } from '../../hooks/useChapitre.js';

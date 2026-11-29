@@ -6,9 +6,9 @@ import PiedDePage from './components/sections/PiedDePage.jsx';
 import Contact from './components/sections/Contact.jsx';
 import Equipe from './components/sections/Equipe.jsx';
 import Formules from './components/sections/Formules.jsx';
+import FormulesHalo from './components/sections/FormulesHalo.jsx';
 import Manifeste from './components/sections/Manifeste.jsx';
 import Methode from './components/sections/Methode.jsx';
-import Pourquoi from './components/sections/Pourquoi.jsx';
 import Showroom from './components/sections/Showroom.jsx';
 import Curseur from './components/ui/Curseur.jsx';
 import BacASable from './components/ui/BacASable.jsx';
@@ -73,8 +73,8 @@ export default function App() {
           <Hero />
           <Manifeste />
           <Showroom />
-          {marque.sections.pourquoi ? <Pourquoi /> : null}
-          {marque.sections.formules ? <Formules /> : null}
+          {/* Une seule section « Formules » : Éco et Premium, ou la grille interne du préréglage halo. */}
+          {marque.sections.formules === 'halo' ? <FormulesHalo /> : marque.sections.formules ? <Formules /> : null}
           <Methode />
           <Equipe />
           <Contact />

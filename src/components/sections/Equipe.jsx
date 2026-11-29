@@ -1,7 +1,8 @@
-// G. Équipe — l'étoile double. Deux étoiles (une par associé) tournent l'une
-// autour de l'autre, reliées par un trait de constellation, puis fusionnent :
-// la supernova renaît de leur rencontre (pose « equipe »). Le bloc est épinglé,
-// le texte suit les trois temps de la scène.
+// G. Équipe — deux trous noirs (un par associé) tournent l'un autour de
+// l'autre avec leurs disques, se rapprochent puis fusionnent en faisant
+// onduler l'espace : il reste un trou noir plus grand (pose « equipe »). Le
+// bloc est épinglé, le texte suit les temps de la scène. Le texte final quitte
+// l'écran avant la fin du bloc : il ne glisse jamais sur le trou noir.
 import { useEffect, useRef } from 'react';
 import { motion, useTransform } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
@@ -24,22 +25,35 @@ function Medaillon({ personne, className = '' }) {
   );
 }
 
-/** Les prénoms suivent les deux étoiles à l'écran (positions publiées par la scène 3D). */
+/**
+ * Les prénoms suivent les deux trous noirs à l'écran (positions publiées par la
+ * scène 3D). Sur grand écran, chaque étiquette se tient à l'extérieur du couple,
+ * au-delà du mini-disque ; sur téléphone, au-dessus du premier et sous le second.
+ */
 function Etiquettes() {
   const elements = useRef([]);
-  const textes = useRef([]);
   useEffect(
     () =>
       surImage(() => {
-        scene.ecran.trous.forEach((etoile, indice) => {
+        const [a, b] = scene.ecran.trous;
+        const etroit = scene.largeur < 640;
+        [a, b].forEach((corps, indice) => {
           const element = elements.current[indice];
-          const texte = textes.current[indice];
-          if (!element || !texte) return;
-          element.style.opacity = etoile.visible ? '1' : '0';
-          element.style.transform = `translate3d(${etoile.x.toFixed(1)}px, ${etoile.y.toFixed(1)}px, 0)`;
-          // Si l'étiquette dépasse du bord droit, elle passe à gauche de l'étoile.
-          const depasse = etoile.x + 44 + texte.offsetWidth > scene.largeur - 12;
-          element.dataset.cote = depasse && etoile.x > scene.largeur * 0.5 ? 'gauche' : 'droite';
+          if (!element) return;
+          const autre = indice ? a : b;
+          element.style.opacity = corps.visible ? '1' : '0';
+          let x = corps.x;
+          let y = corps.y;
+          let cote;
+          if (etroit) {
+            cote = corps.y <= autre.y ? 'haut' : 'bas';
+            y += (cote === 'haut' ? -1 : 1) * (corps.ombre * 1.9 + 14);
+          } else {
+            cote = corps.x <= autre.x ? 'gauche' : 'droite';
+            x += (cote === 'gauche' ? -1 : 1) * (corps.disque + 16);
+          }
+          element.dataset.cote = cote;
+          element.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
         });
       }, 45),
     [],
@@ -47,13 +61,13 @@ function Etiquettes() {
   return (
     <div className="pointer-events-none fixed inset-0 z-10" aria-hidden="true">
       {marque.equipe.slice(0, 2).map((personne, indice) => (
-        <div key={personne.prenom} ref={(element) => (elements.current[indice] = element)} className="etiquette-etoile absolute left-0 top-0 opacity-0 transition-opacity duration-500">
-          <div ref={(element) => (textes.current[indice] = element)} className="etiquette-etoile__texte">
+        <div key={personne.prenom} ref={(element) => (elements.current[indice] = element)} className="etiquette-trou absolute left-0 top-0 opacity-0 transition-opacity duration-500">
+          <div className="etiquette-trou__texte">
             <Medaillon personne={personne} className="hidden sm:flex" />
             <div>
-              <p className="titre text-xl sm:text-2xl">{personne.prenom}</p>
+              <p className="titre text-lg sm:text-2xl">{personne.prenom}</p>
               <p className="meta mt-1 text-ambre">{personne.ville}</p>
-              <p className="etiquette-etoile__role meta mt-1 hidden text-gris sm:block">{personne.role}</p>
+              <p className="meta mt-1 hidden text-encre/70 sm:block">{personne.role}</p>
             </div>
           </div>
         </div>
@@ -86,12 +100,14 @@ export default function Equipe() {
   const e = useEpingleChapitre('equipe');
   const [debutFusion, finFusion] = TEMPS_EQUIPE.fusion;
   const [debutRenaissance, finRenaissance] = TEMPS_EQUIPE.renaissance;
+  const [debutSortie, finSortie] = TEMPS_EQUIPE.sortie;
 
   // Trois temps : la rencontre, la fusion, la renaissance.
   const orbite = useTransform(e, [0, debutFusion - 0.06, debutFusion + 0.04], [1, 1, 0]);
   const fusion = useTransform(e, [debutFusion, debutFusion + 0.08, finFusion - 0.06, finFusion + 0.02], [0, 1, 1, 0]);
   const tete = useTransform(e, [0, debutRenaissance, finRenaissance - 0.04], [1, 1, 0]);
-  const final = useTransform(e, [debutRenaissance + 0.04, finRenaissance + 0.04], [0, 1]);
+  // « Ils rêvaient grand. » apparaît après la fusion, puis s'efface avant la sortie du bloc.
+  const final = useTransform(e, [debutRenaissance + 0.04, finRenaissance + 0.04, debutSortie, finSortie], [0, 1, 1, 0]);
   const montee = useTransform(e, [debutRenaissance + 0.04, finRenaissance + 0.04], [36, 0]);
   const cliquable = useTransform(final, (valeur) => (valeur > 0.5 ? 'auto' : 'none'));
   const fige = MOUVEMENT_REDUIT;

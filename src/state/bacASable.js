@@ -22,9 +22,9 @@ let longueurOuverture = 0;
 // retrouve à la fermeture (voir revenir()).
 let ouverture = null;
 const ecouteurs = new Set();
-// Démo à préremplir dans le formulaire. Un nouvel objet à chaque demande : le
-// formulaire réagit même si l'on redemande la même démo.
-let souhait = { id: null, jeton: 0 };
+// Démo ou formule à préremplir dans le formulaire. Un nouvel objet à chaque
+// demande : le formulaire réagit même si l'on redemande la même chose.
+let souhait = { id: null, formule: null, jeton: 0 };
 
 const publier = () => ecouteurs.forEach((ecouteur) => ecouteur());
 
@@ -135,13 +135,19 @@ export function lienDirect(id) {
 
 /** « Commander une architecture similaire » : mémorise la démo pour le formulaire de contact. */
 export function souhaiterDemo(id) {
-  souhait = { id: id && demoParId(id) ? id : null, jeton: souhait.jeton + 1 };
+  souhait = { id: id && demoParId(id) ? id : null, formule: null, jeton: souhait.jeton + 1 };
+  publier();
+}
+
+/** « Choisir cette formule » (section Formules) : mémorise la formule pour le formulaire de contact. */
+export function souhaiterFormule(nom) {
+  souhait = { id: null, formule: nom || null, jeton: souhait.jeton + 1 };
   publier();
 }
 
 /**
- * Dernière demande de préremplissage : `{ id, jeton }`. `jeton` change à chaque
- * appel de souhaiterDemo(), même pour une démo identique.
+ * Dernière demande de préremplissage : `{ id, formule, jeton }`. `jeton` change
+ * à chaque appel de souhaiterDemo() ou souhaiterFormule(), même pour une demande identique.
  */
 export function useSouhait() {
   return useSyncExternalStore(

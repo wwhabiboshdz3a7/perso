@@ -138,6 +138,11 @@ export default function Regie() {
     versEcran(systeme.mondeB, camera, taille, corps[1]);
     const lisibles = systeme.binaire > 0.95 && pose.binaire > 0.9 && pose.separation > 3.2;
     corps[0].visible = corps[1].visible = lisibles;
+    // Rayon de l'ombre et du mini-disque de chaque corps, en pixels (place des étiquettes).
+    corps[0].ombre = pixelsParUnite * OMBRE * systeme.echelle * systeme.a.w;
+    corps[1].ombre = pixelsParUnite * OMBRE * systeme.echelle * systeme.b.w;
+    corps[0].disque = pixelsParUnite * systeme.echelle * systeme.a.w * systeme.rayonA;
+    corps[1].disque = pixelsParUnite * systeme.echelle * systeme.b.w * systeme.rayonB;
 
     // Témoin « image stable » (attendu par les captures et le mode mouvement réduit).
     scene.images += 1;

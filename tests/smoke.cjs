@@ -13,8 +13,10 @@
 // Scénarios : préchargeur puis héros · défilement de bout en bout · bac à sable
 // (gabarits, rotation, QR code, piège à focus, historique, commande, formulaire
 // prérempli) · lien direct #demo= · adresse mal encodée et ancre de section au
-// chargement · mobile 390 px · mouvement réduit · préréglage halo · repli sans WebGL. Dans tous les cas : aucune erreur dans la console, aucune
-// requête en échec, aucune requête externe au chargement.
+// chargement · mobile 390 px · mouvement réduit · formules Éco et Premium
+// (filtre du showroom, formulaire prérempli, aucun montant inventé) ·
+// préréglage halo · repli sans WebGL. Dans tous les cas : aucune erreur dans la
+// console, aucune requête en échec, aucune requête externe au chargement.
 //
 // Variables d'environnement (toutes facultatives) :
 //   SMOKE_SEULEMENT=bac,mobile   ne lance que certains scénarios
@@ -190,7 +192,7 @@ const etat = (page) =>
     };
   });
 
-/** Attend la fin du préchargement : supernova allumée, préchargeur retiré, titre révélé. */
+/** Attend la fin du préchargement : trou noir allumé, préchargeur retiré, titre révélé. */
 async function attendreHeros(page) {
   await page.waitForFunction(() => window.__vitrine?.allumee === true, null, { timeout: DELAI, polling: 200 });
   await page.waitForFunction(() => !document.querySelector('.prechargeur'), null, { timeout: DELAI, polling: 200 });
@@ -245,7 +247,7 @@ const SCENARIOS = {
     await capturer(page, 'parcours-1-prechargeur');
     await attendreHeros(page);
     const depart = await etat(page);
-    verifier('la supernova est allumée, le préchargeur retiré', depart.allumee);
+    verifier('le trou noir est allumé, le préchargeur retiré', depart.allumee);
     verifier('le titre du héros est révélé', /\S/.test((await page.textContent('h1')) || ''));
     verifier('le fond 3D (WebGL) est actif', depart.fond === 'webgl', `fond : ${depart.fond}`);
     verifier('la scène 3D rend des images', depart.images > 0, `${depart.images} image(s)`);
@@ -426,7 +428,7 @@ const SCENARIOS = {
     await fenetre.waitFor({ state: 'detached', timeout: DELAI });
     await attendreHeros(page);
     verifier('fermer une démo ouverte par lien direct n’ajoute pas d’entrée à l’historique', (await page.evaluate(() => history.length)) === longueurAvant && (await page.evaluate(() => window.location.hash)) === '');
-    verifier('à la fermeture, le site est là : supernova allumée, héros révélé', (await etat(page)).allumee);
+    verifier('à la fermeture, le site est là : trou noir allumé, héros révélé', (await etat(page)).allumee);
     await capturer(page, 'direct-2-site');
     await page.evaluate(() => {
       window.location.hash = '#demo=identifiant-inconnu';
@@ -539,6 +541,53 @@ const SCENARIOS = {
     await contexte.close();
   },
 
+  /** Section Formules (Éco et Premium) : contenus, filtre du showroom, formulaire prérempli, aucun prix inventé. */
+  async formules(navigateur, base) {
+    const { page, contexte, journal } = await ouvrir(navigateur, base);
+    await attendreHeros(page);
+    journal.interaction = true;
+    const infos = await page.evaluate(() => {
+      const section = document.getElementById('formules');
+      const texte = (section?.textContent || '').replace(/[\u00a0\u202f]/g, ' ');
+      const tete = [document.title, ...[...document.querySelectorAll('meta[content]')].map((meta) => meta.content), ...[...document.querySelectorAll('script[type="application/ld+json"]')].map((script) => script.textContent)].join(' ');
+      return {
+        texte,
+        offres: [...document.querySelectorAll('#formules .offre')].map((offre) => offre.dataset.offre),
+        page: (document.body.textContent + ' ' + tete).replace(/[\u00a0\u202f]/g, ' '),
+        sections: document.querySelectorAll('[data-chapitre="formules"]').length,
+        options: [...document.querySelectorAll('#formulaire select[name="formule"] option')].map((option) => option.value).filter(Boolean),
+      };
+    });
+    verifier('une seule section Formules, avec les cartes Éco et Premium', infos.sections === 1 && infos.offres.join(',') === 'eco,premium', infos.offres.join(','));
+    verifier('la formule Éco annonce une mise en ligne en 24 h, garantie', /24 h, garanti/.test(infos.texte));
+    verifier('la formule Premium détaille le film, la 3D et l’assistant', ['Tout ce que contient la formule Éco', 'défilement', '3D', 'assistant'].every((mot) => infos.texte.includes(mot)));
+    verifier('aucun prix affiché : les champs « prix » sont vides, rien n’est inventé (page et en-tête)', !/€/.test(infos.page));
+    verifier('le formulaire propose « Formule : Éco / Premium / Je ne sais pas encore »', infos.options.join(',') === 'Éco,Premium,Je ne sais pas encore', infos.options.join(','));
+    await page.evaluate(() => document.getElementById('formules').scrollIntoView());
+    await page.waitForTimeout(1500);
+    await capturer(page, 'formules-1-section');
+
+    // « Voir les démos Éco » : la collection du showroom ne montre que l'Éco.
+    await page.locator('#formules .offre[data-offre="eco"] button.bouton-ligne').click();
+    await page.waitForFunction(() => window.__vitrine.chapitre === 'showroom' && document.querySelector('.segments__choix[aria-pressed="true"]')?.textContent.includes('Éco'), null, { timeout: DELAI, polling: 200 });
+    // Les cartes retirées s'effacent en fondu avant de quitter la page.
+    await page.waitForFunction(() => [...document.querySelectorAll('.collection .carte-demo')].every((carte) => carte.dataset.formule === 'eco'), null, { timeout: 15000, polling: 200 }).catch(() => {});
+    const cartes = await page.evaluate(() => [...document.querySelectorAll('.collection .carte-demo')].map((carte) => carte.dataset.formule));
+    verifier('« Voir les démos Éco » filtre la collection sur l’Éco', cartes.length > 0 && cartes.every((formule) => formule === 'eco'), `${cartes.length} carte(s) : ${[...new Set(cartes)].join(',')}`);
+    await capturer(page, 'formules-2-filtre');
+
+    // « Choisir la formule Premium » : le formulaire de contact est prérempli.
+    await page.evaluate(() => document.getElementById('formules').scrollIntoView());
+    await page.waitForTimeout(800);
+    await page.locator('#formules .offre[data-offre="premium"] a[href="#contact"]').click();
+    await page.waitForFunction(() => window.__vitrine.chapitre === 'contact', null, { timeout: DELAI, polling: 200 });
+    verifier('« Choisir la formule Premium » préremplit la formule', (await page.locator('#formulaire select[name="formule"]').inputValue()) === 'Premium');
+    verifier('le message est amorcé avec la formule', ((await page.locator('#formulaire textarea[name="message"]').inputValue()) || '').includes('Premium'));
+    await capturer(page, 'formules-3-contact');
+    bilan(journal);
+    await contexte.close();
+  },
+
   /** Préréglage de marque « halo » : identité, couleurs et section Formules. */
   async halo(navigateur, base) {
     const { page, contexte, journal } = await ouvrir(navigateur, base, { params: 'qualite=basse&marque=halo' });
@@ -548,14 +597,15 @@ const SCENARIOS = {
       titre: document.title,
       fond: getComputedStyle(document.documentElement).getPropertyValue('--fond').trim().toLowerCase(),
       formules: document.getElementById('formules')?.textContent || '',
-      pourquoi: !!document.getElementById('pourquoi'),
+      sectionsFormules: document.querySelectorAll('[data-chapitre="formules"]').length,
+      offres: document.querySelectorAll('#formules .offre').length,
       logo: document.querySelector('.entete__logo [role="img"]')?.getAttribute('aria-label'),
     }));
     verifier('la marque « halo » est appliquée', infos.marque === 'halo' && /halo/i.test(infos.titre), `${infos.marque} · ${infos.titre}`);
     verifier('la palette Nuit remplace le noir abyssal', infos.fond === '#0e1017', infos.fond);
     verifier('le logo porte le nom Halo', infos.logo === 'Halo', infos.logo);
     verifier('la section Formules existe (Lueur, Éclat, Aura, Orbite)', ['Lueur', 'Éclat', 'Aura', 'Orbite', '349', '690', '1 290', '49'].every((mot) => infos.formules.replace(/ | /g, ' ').includes(mot)));
-    verifier('la section « Pourquoi 10 000 € ? » n’existe pas dans ce préréglage', !infos.pourquoi);
+    verifier('une seule section Formules : la grille interne du préréglage, pas Éco / Premium', infos.sectionsFormules === 1 && infos.offres === 0, `${infos.sectionsFormules} section(s), ${infos.offres} carte(s) Éco / Premium`);
     await capturer(page, 'halo-1-heros');
     await page.evaluate(() => document.getElementById('formules').scrollIntoView());
     await page.waitForTimeout(1500);
@@ -589,6 +639,7 @@ const TITRES = {
   adresse: 'Adresses abîmées et ancres de section',
   mobile: 'Mobile 390 px',
   reduit: 'Mouvement réduit',
+  formules: 'Formules Éco et Premium',
   halo: 'Préréglage halo',
   sanswebgl: 'Repli sans WebGL',
 };

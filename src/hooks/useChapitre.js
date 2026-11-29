@@ -40,7 +40,7 @@ export function usePoidsChapitre(id) {
   return valeur;
 }
 
-/** La supernova est-elle allumée ? (fin du préchargement) */
+/** Le trou noir est-il allumé ? (fin du préchargement) */
 export function useAllumee() {
   return useSyncExternalStore(
     (ecouteur) => abonner('allumage', ecouteur),

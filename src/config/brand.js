@@ -42,9 +42,9 @@ const FORMULAIRE = {
   netlify: true,
 };
 
-// Tranches proposées dans le champ « Budget » du formulaire (propres à chaque marque).
-const BUDGETS_NEXORA = ['Moins de 5 000 €', '5 000 à 10 000 €', '10 000 à 20 000 €', 'Plus de 20 000 €', 'Je ne sais pas encore'];
-const BUDGETS_HALO = ['Lueur — 349 €', 'Éclat — 690 €', 'Aura — 1 290 €', 'Je ne sais pas encore'];
+// Choix proposés dans le champ « Formule » du formulaire. Aucun prix ici :
+// les prix ne s'affichent que dans la section des formules, s'ils sont renseignés.
+const INDECIS = 'Je ne sais pas encore';
 
 // Liens sociaux : vides tant qu'ils n'existent pas (un lien vide n'est pas affiché).
 const SOCIAUX = {
@@ -65,7 +65,8 @@ const MENTIONS = {
 
 export const MARQUES = {
   // ---------------------------------------------------------------------------
-  // NEXORA — identité « Orange Supernova & Deep Void »
+  // NEXORA — palette « Orange Supernova & Deep Void » (noir abyssal, lumière
+  // incandescente), mise en scène par un trou noir et son disque d'accrétion
   // ---------------------------------------------------------------------------
   nexora: {
     cle: 'nexora',
@@ -94,7 +95,7 @@ export const MARQUES = {
         'Nexora conçoit et code des sites sur mesure pour les marques d’exception : design, 3D temps réel, vitesse, référencement. Testez nos démos en direct.',
       // Image de partage (dans public/, 1200 × 630) et son texte alternatif.
       image: 'og.jpg',
-      imageAlt: 'le titre « L’ingénierie digitale au service des marques d’exception » devant une supernova orange',
+      imageAlt: 'le titre « L’ingénierie digitale au service des marques d’exception » sous un trou noir et son disque de matière incandescente',
     },
     couleurs: {
       fond: '#030305', // noir abyssal
@@ -105,22 +106,56 @@ export const MARQUES = {
       ambre: '#FF8A00', // ambre brûlant
       coeur: '#FFD699', // cœur blanc doré
       anneau: '#FFA030', // l'anneau halo
-      rouge: '#7A1400', // rouge profond (bord froid de la supernova)
+      rouge: '#7A1400', // rouge profond (bord froid du disque d'accrétion)
     },
-    sections: { pourquoi: true, formules: false },
-    // Section « Pourquoi 10 000 € ? ». Le prix est le budget moyen d'un site de
-    // l'agence : à modifier ici s'il évolue (titre et texte).
-    pourquoi: {
-      titre: 'Pourquoi 10\u00a0000\u00a0€\u00a0?',
-      chante: ['10\u00a0000\u00a0€\u00a0?'],
+    // Section « Formules » : `offres` (Éco et Premium) ou `halo` (grille interne du préréglage halo).
+    sections: { formules: 'offres' },
+    // Les deux formules, telles que les décrit le catalogue de démos.
+    //  - `prix` : à renseigner (par exemple « à partir de … € HT ») ; vide, il n'est pas affiché.
+    //  - `delai` : délai de mise en ligne ; vide, il n'est pas affiché.
+    // Aucun prix ne doit être inventé : ne remplir `prix` qu'avec un tarif décidé.
+    formules: {
+      titre: 'Deux formules, un même soin.',
+      chante: ['soin.'],
       texte:
-        'C’est le budget moyen d’un site Nexora. Voici, sans détour, ce qui le sépare d’un site monté sur un gabarit : ce que vous voyez, et surtout ce que vos clients en font.',
+        'Un site net et rapide, en ligne dès demain, ou votre métier raconté comme une marque. Dans les deux cas, il est dessiné pour vous, et vous pouvez tout tester avant de choisir.',
+      offres: [
+        {
+          cle: 'eco',
+          nom: 'Éco',
+          etiquette: 'La plus accessible',
+          accroche: 'Net, rapide, à votre image.',
+          resume: 'Un site vitrine net, rapide, à l’image de votre métier, avec la fonction qui vous fait gagner du temps : réservation, devis, commande.',
+          contenu: [
+            'Identité sur mesure : couleurs, typographie, ton',
+            'Une fonction métier qui marche vraiment',
+            'Mobile, référencement local, formulaires',
+            'Hébergement sans abonnement',
+          ],
+          delai: 'En ligne en 24 h, garanti',
+          prix: '',
+        },
+        {
+          cle: 'premium',
+          nom: 'Premium',
+          etiquette: 'Le métier mis en scène',
+          accroche: 'Votre métier, raconté comme une marque.',
+          resume: 'Le même métier, mis en scène : un film qui avance au défilement, un objet en 3D que l’on manipule, un assistant qui répond.',
+          contenu: [
+            'Tout ce que contient la formule Éco',
+            'Un film piloté par le défilement',
+            'Un module 3D interactif : configurer, choisir, comprendre',
+            'Un assistant conversationnel aux couleurs de la maison',
+          ],
+          delai: '',
+          prix: '',
+        },
+      ],
     },
-    formules: null,
     equipe: EQUIPE,
     origine: ORIGINE,
     contact: CONTACT,
-    formulaire: { ...FORMULAIRE, budgets: BUDGETS_NEXORA },
+    formulaire: { ...FORMULAIRE, formules: ['Éco', 'Premium', INDECIS] },
     sociaux: SOCIAUX,
     mentions: MENTIONS,
   },
@@ -151,7 +186,7 @@ export const MARQUES = {
       description:
         'Halo conçoit des sites sur mesure qui font briller votre commerce : sur Google, sur téléphone et dans les réponses des assistants. Testez nos démos en direct.',
       image: 'og-halo.jpg',
-      imageAlt: 'le titre « Votre commerce, dans toutes les réponses. » devant un astre ambre',
+      imageAlt: 'le titre « Votre commerce, dans toutes les réponses. » sous un trou noir cerclé d’un anneau ambre',
     },
     couleurs: {
       fond: '#0E1017', // Nuit
@@ -164,9 +199,9 @@ export const MARQUES = {
       anneau: '#FFB547',
       rouge: '#7E2414',
     },
-    sections: { pourquoi: false, formules: true },
-    pourquoi: null,
-    // Formules et prix repris du document interne (page 6). Prix HT, non validés.
+    sections: { formules: 'halo' },
+    // Formules et prix repris du document interne (page 6). Prix HT, NON VALIDÉS :
+    // cette grille est interne au préréglage halo, à ne pas publier telle quelle.
     formules: {
       titre: 'Des formules qui brillent plus ou moins fort.',
       conditions:
@@ -232,7 +267,7 @@ export const MARQUES = {
     equipe: EQUIPE,
     origine: ORIGINE,
     contact: CONTACT,
-    formulaire: { ...FORMULAIRE, budgets: BUDGETS_HALO },
+    formulaire: { ...FORMULAIRE, formules: ['Lueur', 'Éclat', 'Aura', INDECIS] },
     sociaux: SOCIAUX,
     mentions: MENTIONS,
   },

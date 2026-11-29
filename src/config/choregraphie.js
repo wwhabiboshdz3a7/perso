@@ -78,7 +78,7 @@ export const REGLAGES = {
   // Viscosité cinématique du fluide (unités d'écran² par seconde).
   // 0.0005 : presque de l'eau · 0.004 : huile · 0.02 : miel · 0.08 : lave épaisse.
   viscosite: 0.02,
-  dissipationTeinture: 0.16, // vitesse à laquelle la matière refroidit et s'éteint
+  dissipationTeinture: 0.22, // vitesse à laquelle la matière refroidit et s'éteint
   dissipationVitesse: 0.45, // frottement du fluide
   dureeAllumage: 2.8, // secondes
 };
@@ -112,7 +112,7 @@ const hero = (l, { aspect }) => ({
   inclinaison: 0.19,
   roulis: 0.1,
   // En une colonne, il se tient au-dessus du titre.
-  portrait: { camZ: 25, ecranY: 0.6, masse: 1.05, roulis: 0.06 },
+  portrait: { camZ: 25, ecranY: 0.68, masse: 0.95, roulis: 0.06 },
   // Téléphone à l'horizontale : il se range à droite, le titre garde la gauche.
   bas: { camZ: 17, ecranX: 0.5, ecranY: 0.3, masse: 1 },
 });
@@ -126,21 +126,23 @@ export const POSES = {
   manifeste: (l, { portrait }) => {
     const plongee = seuilDoux(0.0, 0.9, l);
     return {
-      camX: melanger(0, 1.1, plongee),
-      camY: melanger(0, -0.2, plongee),
-      camZ: melanger(portrait ? 22 : 11.5, portrait ? 13 : 6.4, plongee),
-      ecranX: melanger(portrait ? 0 : 0.3, portrait ? 0 : 0.5, plongee),
-      ecranY: melanger(portrait ? 0.4 : 0.25, portrait ? -0.5 : -0.06, plongee),
-      masse: melanger(0.9, 1.05, plongee),
-      inclinaison: melanger(0.19, 0.075, plongee),
-      roulis: melanger(0.1, 0.16, plongee),
-      disque: melanger(1, 0.85, plongee),
-      rayonDisque: melanger(11, 13, plongee),
+      camX: melanger(0, 0.9, plongee),
+      camY: melanger(0, -0.1, plongee),
+      camZ: melanger(portrait ? 24 : 12.5, portrait ? 15 : 8.2, plongee),
+      ecranX: melanger(portrait ? 0 : 0.5, portrait ? 0 : 0.66, plongee),
+      // En une colonne, il se tient dans le bas du cadre : chaque phrase, centrée, reste au-dessus.
+      ecranY: portrait ? -0.55 : melanger(0.24, 0.04, plongee),
+      masse: melanger(0.85, 0.95, plongee),
+      inclinaison: melanger(0.19, 0.085, plongee),
+      roulis: melanger(0.1, -0.06, plongee),
+      disque: melanger(1, 0.8, plongee),
+      rayonDisque: melanger(11, 9, plongee),
       partOpacite: melanger(0.8, 0.55, plongee),
       agitation: 1.2,
       fluide: 0.7,
       bloom: melanger(1, 0.85, plongee),
       parallaxe: 0.7,
+      portrait: { masse: melanger(0.85, 0.9, plongee) },
     };
   },
 
@@ -150,7 +152,7 @@ export const POSES = {
     const retrait = seuilDoux(0.0, 0.12, l);
     return {
       camZ: 16,
-      ecranX: melanger(portrait ? 1.1 : 1.05, portrait ? 1.9 : 1.62, retrait),
+      ecranX: melanger(portrait ? 1.1 : 1.02, portrait ? 1.9 : 1.5, retrait),
       ecranY: melanger(0.35, 0.2, retrait),
       masse: 1,
       inclinaison: 0.24,
@@ -171,24 +173,25 @@ export const POSES = {
   //    Le trou noir tient entre les deux cartes ; les cartes, en verre sombre,
   //    restent lisibles par-dessus.
   formules: (l, { portrait }) => {
-    const entree = seuilDoux(0.05, 0.35, l);
+    // D'abord à droite du titre, de trois quarts ; puis, quand les cartes
+    // arrivent, au centre et vu de face, entre les deux cartes.
+    const entree = seuilDoux(0.3, 0.52, l);
     return {
-      camY: 0,
       camZ: 14,
-      ecranX: portrait ? 0 : 0.0,
-      ecranY: portrait ? melanger(0.5, 0.05, entree) : melanger(0.35, -0.12, entree),
-      masse: portrait ? 0.7 : 0.62,
-      inclinaison: melanger(0.9, 1.45, entree),
-      roulis: 0,
-      disque: melanger(0.6, 0.85, entree),
-      rayonDisque: 12,
+      ecranX: portrait ? 0 : melanger(0.46, 0, entree),
+      ecranY: portrait ? melanger(0.55, 0.05, entree) : melanger(0.22, -0.02, entree),
+      masse: portrait ? melanger(0.8, 0.7, entree) : melanger(0.8, 0.6, entree),
+      inclinaison: melanger(0.45, 1.5, entree),
+      roulis: melanger(0.12, 0, entree),
+      disque: melanger(0.9, 0.32, entree),
+      rayonDisque: melanger(10, 8, entree),
       anneau: 1,
       orbites: entree,
-      partOpacite: 0.9,
+      partOpacite: melanger(0.6, 1.4, entree),
       agitation: 0.3,
       rotation: 0.7,
       attraction: 0.4,
-      fluide: 0.35,
+      fluide: melanger(0.5, 0.15, entree),
       bloom: 0.8,
       parallaxe: 0.5,
     };
@@ -258,12 +261,12 @@ export const POSES = {
   contact: (l, { aspect }) => ({
     camZ: 12,
     ecranX: -0.474,
-    masse: melanger(0.74, 0.96, seuilDoux(1.05, 1.5, aspect)),
+    masse: melanger(2.0, 2.55, seuilDoux(1.05, 1.5, aspect)),
     inclinaison: 1.5,
     roulis: 0,
-    disque: 0.32,
-    rayonDisque: 7,
-    anneau: 1,
+    disque: 0.12,
+    rayonDisque: 5,
+    anneau: 0.55,
     etoiles: 0.7,
     partOpacite: 0.25,
     dispersion: 1.3,
@@ -271,22 +274,22 @@ export const POSES = {
     rotation: 0.3,
     attraction: 0.6,
     haloEchelle: 1.02,
-    haloEpaisseur: 0.01,
-    haloOpacite: 0.7,
-    haloLueur: 0.5,
+    haloEpaisseur: 0.008,
+    haloOpacite: 0.32,
+    haloLueur: 0.35,
     haloInterne: 1,
     fluide: 0.25,
-    bloom: 0.6,
+    bloom: 0.5,
     parallaxe: 0.3,
     // En une colonne, l'anneau suit la largeur de l'écran : le titre doit toujours y tenir.
     portrait: {
       camZ: 19,
       ecranX: 0,
       ecranY: 0.08,
-      masse: Math.max(melanger(0.84, 1.25, seuilDoux(0.5, 1.2, aspect)), Math.min(1.08, 1.9 * aspect)),
+      masse: Math.max(melanger(2.2, 3.28, seuilDoux(0.5, 1.2, aspect)), Math.min(2.83, 4.98 * aspect)),
     },
     // Téléphone à l'horizontale : l'anneau dépasse du cadre et entoure le texte de deux arcs.
-    bas: { masse: 2.6 },
+    bas: { masse: 7 },
   }),
 };
 

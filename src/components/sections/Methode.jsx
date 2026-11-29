@@ -1,6 +1,7 @@
-// F. Méthode — quatre étapes. Le bloc est épinglé : l'anneau halo reste à
-// gauche (pose « methode »), sa perle avance d'une graduation par étape, et le
-// texte de l'étape en cours se remplace à droite.
+// F. Méthode — quatre étapes. Le bloc est épinglé : le trou noir reste à
+// gauche (pose « methode »), l'anneau halo posé sur son anneau de photons
+// avance d'une graduation par étape, et le texte de l'étape en cours se
+// remplace à droite.
 import { useEffect, useRef, useState } from 'react';
 import { INTRO_METHODE, avanceeMethode } from '../../config/choregraphie.js';
 import { useMedia } from '../../hooks/useMedia.js';
@@ -55,8 +56,9 @@ function Etape({ etape, indice, active = true }) {
 }
 
 function Titre({ className = '' }) {
+  // Interligne plus ouvert : la queue du « Q » ne touche pas l'accent du « é » de la ligne suivante.
   return (
-    <h2 className={`titre-geant text-[clamp(2.2rem,4.6vw,4.75rem)] ${className}`}>
+    <h2 className={`titre-geant text-[clamp(2.2rem,4.6vw,4.75rem)] ${className}`} style={{ lineHeight: 1.06 }}>
       Quatre étapes, aucune <span className="chante texte-incandescent text-[1.1em] font-normal">surprise.</span>
     </h2>
   );

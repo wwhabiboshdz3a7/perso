@@ -265,6 +265,7 @@ html.mouvement-reduit .bac__temoin,
 html.mouvement-reduit .squelette__voile,
 html.mouvement-reduit .squelette__anneau,
 html.mouvement-reduit .orbite__trace,
+html.mouvement-reduit .offre__orbite span,
 html.mouvement-reduit .curseur__forme {
   animation: none;
 }
@@ -275,71 +276,92 @@ html.sans-webgl [data-chapitre]:not([data-chapitre='hero']) {
 }
 
 /* ---------------------------------------------------------------------------
-   Fond de secours (sans WebGL) : la supernova évoquée en CSS.
+   Fond de secours (sans WebGL) : le trou noir évoqué en CSS. Une ombre ronde
+   cerclée de l'anneau de photons, le disque vu de biais (une ellipse dont la
+   moitié avant passe devant l'ombre) et l'arc de l'arrière du disque, rabattu
+   au-dessus de l'ombre par la gravité.
    --------------------------------------------------------------------------- */
 .fond-secours {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background:
-    radial-gradient(ellipse 60% 50% at 50% 42%, color-mix(in srgb, var(--rouge) 22%, transparent), transparent 70%),
-    var(--fond);
+  background: var(--fond);
 }
-.fond-secours__poussiere {
+.fond-secours__etoiles {
   position: absolute;
   inset: -10%;
   background-image:
-    radial-gradient(1px 1px at 12% 22%, var(--coeur) 50%, transparent 52%),
-    radial-gradient(1px 1px at 28% 68%, var(--ambre) 50%, transparent 52%),
-    radial-gradient(1.5px 1.5px at 43% 12%, var(--coeur) 50%, transparent 52%),
-    radial-gradient(1px 1px at 58% 81%, var(--accent) 50%, transparent 52%),
-    radial-gradient(1px 1px at 67% 33%, var(--coeur) 50%, transparent 52%),
-    radial-gradient(1.5px 1.5px at 79% 59%, var(--ambre) 50%, transparent 52%),
-    radial-gradient(1px 1px at 88% 17%, var(--accent) 50%, transparent 52%),
-    radial-gradient(1px 1px at 93% 76%, var(--coeur) 50%, transparent 52%),
-    radial-gradient(1px 1px at 6% 88%, var(--ambre) 50%, transparent 52%),
-    radial-gradient(1px 1px at 36% 43%, var(--accent) 50%, transparent 52%);
+    radial-gradient(1px 1px at 12% 22%, var(--encre) 50%, transparent 52%),
+    radial-gradient(1px 1px at 28% 68%, var(--gris) 50%, transparent 52%),
+    radial-gradient(1.5px 1.5px at 43% 12%, var(--encre) 50%, transparent 52%),
+    radial-gradient(1px 1px at 58% 81%, var(--gris) 50%, transparent 52%),
+    radial-gradient(1px 1px at 67% 33%, var(--encre) 50%, transparent 52%),
+    radial-gradient(1.5px 1.5px at 79% 59%, var(--gris) 50%, transparent 52%),
+    radial-gradient(1px 1px at 88% 17%, var(--gris) 50%, transparent 52%),
+    radial-gradient(1px 1px at 93% 76%, var(--encre) 50%, transparent 52%),
+    radial-gradient(1px 1px at 6% 88%, var(--gris) 50%, transparent 52%),
+    radial-gradient(1px 1px at 36% 43%, var(--encre) 50%, transparent 52%);
   background-size: 37rem 31rem, 29rem 41rem, 43rem 23rem, 31rem 37rem, 47rem 29rem, 23rem 43rem, 41rem 31rem, 33rem 47rem, 39rem 27rem, 27rem 39rem;
-  opacity: 0.7;
+  opacity: 0.55;
 }
-.fond-secours__astre {
+.fond-secours__trou {
+  --taille: min(21vh, 26vw);
   position: absolute;
   left: 50%;
   top: 27%;
-  width: min(27vh, 40vw);
-  aspect-ratio: 1;
-  transform: translate(-50%, -50%);
+  width: var(--taille);
+  height: var(--taille);
+  transform: translate(-50%, -50%) rotate(-5deg);
 }
-/* En une colonne, l'astre se tient au-dessus du titre, comme dans la scène 3D. */
+/* En une colonne, le trou noir se tient au-dessus du titre, comme dans la scène 3D. */
 @media (max-width: 40rem) {
-  .fond-secours__astre {
-    top: 16%;
+  .fond-secours__trou {
+    --taille: 34vw;
+    top: 17%;
   }
 }
-.fond-secours__noyau {
+.fond-secours__disque,
+.fond-secours__avant {
   position: absolute;
-  inset: 16%;
-  border-radius: 46% 54% 51% 49% / 52% 47% 53% 48%;
-  background:
-    radial-gradient(circle at 42% 40%, #fff 0%, var(--coeur) 18%, var(--ambre) 44%, var(--accent) 68%, var(--rouge) 100%);
-  box-shadow:
-    0 0 3vh 0.6vh color-mix(in srgb, var(--ambre) 70%, transparent),
-    0 0 12vh 2vh color-mix(in srgb, var(--accent) 45%, transparent);
-}
-.fond-secours__lueur {
-  position: absolute;
-  inset: -90%;
-  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 26%, transparent) 0%, color-mix(in srgb, var(--rouge) 14%, transparent) 30%, transparent 62%);
-}
-.fond-secours__anneau {
-  position: absolute;
-  inset: -34%;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--taille) * 3.4);
+  height: calc(var(--taille) * 0.42);
   border-radius: 50%;
-  border: 0.45vh solid var(--anneau);
+  transform: translate(-50%, -38%);
+  /* Du bord intérieur blanc doré vers le rouge profond, qui se perd dans le vide ;
+     le côté droit, qui vient vers nous, est plus vif. */
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--fond) 55%, transparent), transparent 45%, transparent 70%, color-mix(in srgb, var(--coeur) 18%, transparent)),
+    radial-gradient(closest-side, transparent 22%, var(--coeur) 27%, var(--ambre) 38%, var(--accent) 55%, color-mix(in srgb, var(--rouge) 70%, transparent) 75%, transparent 100%);
+}
+/* La moitié avant du disque passe devant l'ombre. */
+.fond-secours__avant {
+  z-index: 2;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 47%, #000 53%);
+  mask-image: linear-gradient(to bottom, transparent 47%, #000 53%);
+}
+/* L'arrière du disque, rabattu au-dessus (et un peu au-dessous) de l'ombre. */
+.fond-secours__arc {
+  position: absolute;
+  inset: -26% -24% -22%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, transparent 64%, var(--coeur) 67%, var(--ambre) 73%, var(--accent) 82%, color-mix(in srgb, var(--rouge) 55%, transparent) 91%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent 56%, transparent 74%, rgba(0, 0, 0, 0.5) 84%);
+  mask-image: linear-gradient(to bottom, #000 40%, transparent 56%, transparent 74%, rgba(0, 0, 0, 0.5) 84%);
+  opacity: 0.85;
+}
+/* L'ombre, d'un noir absolu, cerclée de l'anneau de photons. */
+.fond-secours__ombre {
+  position: absolute;
+  inset: 22%;
+  z-index: 1;
+  border-radius: 50%;
+  background: #000;
   box-shadow:
-    0 0 2.4vh 0.2vh color-mix(in srgb, var(--anneau) 75%, transparent),
-    inset 0 0 2.4vh 0.2vh color-mix(in srgb, var(--anneau) 55%, transparent);
-  transform: rotate(-17deg) scaleY(0.4);
+    0 0 0 0.18vh var(--coeur),
+    0 0 1.2vh 0.3vh color-mix(in srgb, var(--anneau) 80%, transparent),
+    0 0 5vh 1vh color-mix(in srgb, var(--anneau) 22%, transparent);
 }
 
 /* ---------------------------------------------------------------------------
@@ -612,14 +634,14 @@ html.sans-webgl [data-chapitre]:not([data-chapitre='hero']) {
 .curseur[data-mode='libelle'] .curseur__point::after {
   transform: scale(0);
 }
-/* Sur la supernova : un viseur large, qui signale l'attraction. */
+/* Sur le trou noir : un viseur large, qui signale l'attraction. */
 .curseur[data-mode='astre'] .curseur__forme {
   width: 96px;
   height: 96px;
   margin: -48px 0 0 -48px;
   border-color: var(--coeur);
   border-style: dashed;
-  /* Une lentille sombre : l'anneau reste lisible même devant le noyau incandescent. */
+  /* Une lentille sombre : l'anneau reste lisible même devant le disque incandescent. */
   background: color-mix(in srgb, var(--fond) 46%, transparent);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--fond) 55%, transparent), 0 0 24px -4px color-mix(in srgb, var(--ambre) 70%, transparent);
   animation: viseur 14s linear infinite;
@@ -783,6 +805,19 @@ li[data-fait='true'] .prechargeur__coche {
   z-index: 40;
   transition: background-color 0.5s ease, border-color 0.5s ease, backdrop-filter 0.5s ease;
   border-bottom: 1px solid transparent;
+}
+/* Même en haut de page, un voile en dégradé sépare la navigation de la 3D. */
+.entete::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -2.5rem;
+  z-index: -1;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--fond) 78%, transparent), color-mix(in srgb, var(--fond) 40%, transparent) 55%, transparent);
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+.entete[data-detache='true']::before {
+  opacity: 0;
 }
 .entete[data-detache='true'] {
   background: color-mix(in srgb, var(--fond) 62%, transparent);
@@ -1058,28 +1093,28 @@ html.capture .rail__lien[aria-current='true'] .rail__nom {
   .hero__titre {
     font-size: clamp(1.9rem, 12vh, 5rem);
   }
-  /* Étiquettes des deux étoiles : prénom et ville seulement, pour tenir à côté du titre. */
-  .etiquette-etoile__role,
-  .etiquette-etoile .medaillon {
+  /* Étiquettes des deux trous noirs : prénom et ville seulement, pour tenir à côté du titre. */
+  .etiquette-trou .medaillon,
+  .etiquette-trou p + p + p {
     display: none;
   }
 }
 
-/* L'étiquette du héros croise parfois l'anneau : un halo sombre la garde lisible.
-   Sur un petit téléphone, elle laisse toute la place à la supernova. */
+/* L'étiquette du héros peut frôler la lueur du disque : un halo sombre la garde lisible.
+   Sur un petit téléphone, elle laisse toute la place au trou noir. */
 .hero__etiquette {
   text-shadow:
     0 0 0.4em var(--fond),
     0 0 1em var(--fond),
     0 0 1.6em var(--fond);
 }
-@media (max-width: 40rem) and (max-height: 45rem) {
+@media (max-width: 40rem) {
   .hero__etiquette {
     display: none;
   }
 }
 
-/* Voile sombre derrière le titre du héros : il reste lisible quand il croise la supernova. */
+/* Voile sombre derrière le titre du héros : il reste lisible s'il croise la lueur du disque. */
 .hero__titre {
   position: relative;
   isolation: isolate;
