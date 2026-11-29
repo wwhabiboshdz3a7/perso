@@ -1,7 +1,9 @@
-// Fluide visqueux : la matière épaisse qui entoure la supernova.
-// Le pointeur, la vitesse de défilement et les astres y injectent de la force
-// et de la chaleur ; le résultat est composé avec la scène en lumière additive
-// et son champ de vitesse emporte aussi les particules.
+// Fluide visqueux : la matière épaisse qui tombe dans le trou noir.
+// Le pointeur et le défilement y injectent de la force et de la chaleur ; un
+// tourbillon calé sur le disque (vu de biais : une ellipse) l'enroule, et
+// l'horizon l'avale. Le résultat est composé avec la scène en lumière
+// additive : de longues coulées lumineuses, comme du miel ou de la lave.
+// Son champ de vitesse emporte aussi les particules.
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -11,23 +13,67 @@ import { borner } from '../../lib/maths.js';
 import { scene } from '../../state/scene.js';
 import { compositionFragment, compositionVertex } from '../../shaders/fluide.js';
 import { SimulationFluide } from './fluide/simulation.js';
-import { TEXTURE_VIDE, etoiles, partage, rampe } from './partage.js';
+import { TEXTURE_VIDE, partage, rampe, systeme } from './partage.js';
 
 const PAS_FIXE = 1 / 60;
 const PAS_DE_CHAUFFE = 150; // pas simulés avant une capture déterministe
+const HAUT = new THREE.Vector3(0, 1, 0);
+const normale = new THREE.Vector3();
+const versCamera = new THREE.Vector3();
+const axe = new THREE.Vector3();
 const projete = new THREE.Vector3();
+const centreEcran = new THREE.Vector3();
 
-// Plan de l'anneau, vu à l'écran : une ellipse aplatie et basculée.
-const APLATI = 0.42;
-const COS_PLAN = Math.cos(0.3);
-const SIN_PLAN = Math.sin(0.3);
-// Bras de matière autour du noyau : rayon (en rayons de noyau), allure (rad/s),
-// élan communiqué au fluide, chaleur déposée par seconde, taille de la tache.
-const BRAS = [
-  { rayon: 1.5, allure: 0.46, phase: 0, elan: 17, chaleur: 4.2, taille: 0.13 },
-  { rayon: 1.5, allure: 0.46, phase: Math.PI, elan: 17, chaleur: 4.2, taille: 0.13 },
-  { rayon: 2.3, allure: -0.3, phase: 1.9, elan: 11, chaleur: 2.6, taille: 0.11 },
+// Coulées d'ambiance : deux sources lentes au bord du disque.
+const SOURCES = [
+  { rayon: 9.5, allure: 0.32, phase: 0.4, chaleur: 0.75 },
+  { rayon: 8.0, allure: 0.32, phase: 3.5, chaleur: 0.6 },
 ];
+
+/** Géométrie du disque à l'écran : centre, échelle, aplatissement, grand axe. */
+function disqueAEcran(camera, size, trou) {
+  const t = scene.ecran.trou;
+  const aspect = size.width / size.height;
+  normale.copy(HAUT).applyMatrix3(systeme.rotation);
+  versCamera.setFromMatrixPosition(camera.matrixWorld).sub(systeme.centre).normalize();
+  const cote = normale.dot(versCamera);
+  // Grand axe : la droite du plan du disque perpendiculaire à la ligne de visée.
+  axe.crossVectors(normale, versCamera);
+  if (axe.lengthSq() < 1e-6) axe.set(1, 0, 0).applyMatrix3(systeme.rotation);
+  axe.normalize();
+  centreEcran.copy(systeme.centre).project(camera);
+  projete.copy(axe).multiplyScalar(systeme.echelle * 4).add(systeme.centre).project(camera);
+  let ax = (projete.x - centreEcran.x) * aspect;
+  let ay = projete.y - centreEcran.y;
+  const l = Math.hypot(ax, ay) || 1;
+  ax /= l;
+  ay /= l;
+  trou.x = t.x / size.width;
+  trou.y = 1 - t.y / size.height;
+  trou.rs = (t.unite * systeme.echelle * Math.max(systeme.masse, 0.05)) / size.height;
+  trou.ombre = systeme.masse > 0.05 ? t.rayon / size.height : 0;
+  trou.aplati = Math.max(Math.abs(cote), 0.08);
+  trou.axeX = ax;
+  trou.axeY = ay;
+  trou.sens = cote >= 0 ? 1 : -1; // vu d'en dessous, la rotation s'inverse
+  return trou;
+}
+
+/** Point du disque à l'écran (0 → 1) et direction de la rotation, pour un rayon en Rs et un angle. */
+function pointDuDisque(trou, aspect, rayon, angle, sortie) {
+  const nx = -trou.axeY;
+  const ny = trou.axeX;
+  const qx = Math.cos(angle) * rayon * trou.rs;
+  const qy = Math.sin(angle) * rayon * trou.rs * trou.aplati;
+  sortie.x = trou.x + (qx * trou.axeX + qy * nx) / aspect;
+  sortie.y = trou.y + qx * trou.axeY + qy * ny;
+  // Tangente (sens horaire dans le disque déplié).
+  const tx = Math.sin(angle) * trou.sens;
+  const ty = -Math.cos(angle) * trou.aplati * trou.sens;
+  sortie.tx = tx * trou.axeX + ty * nx;
+  sortie.ty = tx * trou.axeY + ty * ny;
+  return sortie;
+}
 
 export default function Fluide() {
   const reglages = usePalier();
@@ -52,7 +98,7 @@ export default function Fluide() {
       }),
     [],
   );
-  const memoire = useRef({ px: 0, py: 0, connu: false, horloge: 0, chauffe: 0, signature: '' });
+  const memoire = useRef({ px: 0, py: 0, connu: false, horloge: 0, chauffe: 0, signature: '', trou: {}, point: {} });
 
   useEffect(
     () => () => {
@@ -69,63 +115,36 @@ export default function Fluide() {
     simulation.dimensionner(aspect);
     const pose = scene.pose;
     const m = memoire.current;
+    const trou = disqueAEcran(camera, size, m.trou);
+    const actif = scene.ecran.trou.visible ? 1 : 0;
+    // Le tourbillon : rotation et chute, proportionnées à la taille du trou noir à l'écran.
+    trou.tourbillon = 2.6 * trou.rs * trou.sens * (0.6 + 0.4 * pose.rotation) * (1 + 0.6 * Math.min(Math.abs(scene.vitesse), 2));
+    trou.chute = 0.9 * trou.rs;
+    trou.portee = Math.max(18, pose.rayonDisque * 2);
+    trou.force = actif * scene.allumage * Math.min(1, 0.4 + pose.fluide);
     const parametres = {
       viscosite: REGLAGES.viscosite * pose.viscosite,
       dissipationVitesse: REGLAGES.dissipationVitesse,
       // Là où le chapitre demande une scène calme, la matière s'éteint plus vite.
-      dissipationTeinture: REGLAGES.dissipationTeinture * (1 + 3.5 * (1 - Math.min(1, pose.fluide))),
+      dissipationTeinture: REGLAGES.dissipationTeinture * (1 + 3 * (1 - Math.min(1, pose.fluide))),
+      trou,
     };
 
-    // Injections communes : les astres, pour l'instant `t` et un pas `pas`.
+    // Injections communes : coulées d'ambiance et défilement, pour l'instant `t` et un pas `pas`.
     const nourrir = (t, pas) => {
-      const nova = scene.ecran.nova;
-      const debit = pose.fluide * scene.allumage;
-      const cx = nova.x / size.width;
-      const cy = 1 - nova.y / size.height;
-      const rayon = (nova.unite * Math.max(pose.noyau, 0.25)) / size.height; // rayon du noyau, en hauteurs d'écran
-      if (nova.visible && debit > 0.15 && pose.noyau > 0.05) {
-        // Des bras de matière tournent dans le plan de l'anneau : la matière chaude
-        // est lâchée le long de l'orbite, puis s'étire et refroidit en longs rubans.
-        for (const bras of BRAS) {
-          const angle = t * bras.allure + bras.phase;
-          const cos = Math.cos(angle);
-          const sin = Math.sin(angle);
-          // Ellipse (orbite vue de trois quarts), basculée comme l'anneau.
-          const ex = cos * COS_PLAN - sin * APLATI * SIN_PLAN;
-          const ey = cos * SIN_PLAN + sin * APLATI * COS_PLAN;
-          const tx = (-sin * COS_PLAN - cos * APLATI * SIN_PLAN) * Math.sign(bras.allure);
-          const ty = (-sin * SIN_PLAN + cos * APLATI * COS_PLAN) * Math.sign(bras.allure);
-          const portee = rayon * bras.rayon;
-          const elan = rayon * bras.elan * debit * pas;
-          simulation.eclabousser(
-            cx + (ex * portee) / aspect,
-            cy + ey * portee,
-            (tx * 1.0 + ex * 0.35) * elan,
-            (ty * 1.0 + ey * 0.35) * elan,
-            bras.chaleur * debit * pas,
-            rayon * bras.taille,
-          );
-        }
+      const debit = pose.fluide * scene.allumage * actif;
+      if (debit <= 0.02 || trou.rs <= 0) return;
+      const p = m.point;
+      for (const source of SOURCES) {
+        pointDuDisque(trou, aspect, source.rayon, t * source.allure + source.phase, p);
+        simulation.eclabousser(p.x, p.y, p.tx * trou.rs * 18 * pas, p.ty * trou.rs * 18 * pas, source.chaleur * debit * pas, trou.rs * 0.7);
       }
-      // Le défilement tire la matière : une colonne s'étire derrière le noyau.
-      const tirage = scene.capture ? 0 : scene.vitesse;
-      if (Math.abs(tirage) > 0.02) {
-        simulation.eclabousser(cx, cy, 0, tirage * 2.6 * pas, 0, Math.max(rayon * 1.6, 0.14));
-        if (nova.visible && debit > 0.15) simulation.eclabousser(cx, cy, 0, 0, Math.min(Math.abs(tirage), 2) * 1.6 * pas * debit, rayon * 0.5);
-      }
-      // Étoile double : chaque étoile laisse un sillage qui s'enroule autour de l'autre.
-      if (etoiles.presence > 0.05) {
-        const points = [etoiles.a, etoiles.b];
-        for (let i = 0; i < 2; i += 1) {
-          projete.copy(points[i]).project(camera);
-          const x = projete.x * 0.5 + 0.5;
-          const y = projete.y * 0.5 + 0.5;
-          // Direction du mouvement : perpendiculaire au segment qui relie les deux étoiles.
-          projete.copy(points[1 - i]).project(camera);
-          const dx = (projete.x * 0.5 + 0.5 - x) * aspect;
-          const dy = projete.y * 0.5 + 0.5 - y;
-          const longueur = Math.hypot(dx, dy) || 1;
-          simulation.eclabousser(x, y, (-dy / longueur) * 1.8 * pas, (dx / longueur) * 1.8 * pas, 2.4 * etoiles.presence * pas, 0.015);
+      // Le défilement nourrit le disque : la matière entre par les deux bouts du grand axe.
+      const tirage = scene.capture ? 0 : Math.min(Math.abs(scene.vitesse), 3);
+      if (tirage > 0.04) {
+        for (const angle of [0, Math.PI]) {
+          pointDuDisque(trou, aspect, 8.5, angle + t * 0.2, p);
+          simulation.eclabousser(p.x, p.y, p.tx * tirage * trou.rs * 9 * pas, p.ty * tirage * trou.rs * 9 * pas, tirage * 2.2 * debit * pas, trou.rs * 1.1);
         }
       }
     };
@@ -166,12 +185,12 @@ export default function Fluide() {
           if (distance > 0.0006) {
             const rapidite = distance / pas;
             const force = borner(rapidite, 0, 3) / Math.max(rapidite, 1e-4);
-            // Chaleur déposée par seconde de geste : un fil incandescent, pas une coulée.
-            const chaleur = Math.min(9, rapidite * 14) * pas * (0.35 + 0.65 * pose.fluide);
+            // Chaleur déposée par seconde de geste : une coulée épaisse et lumineuse.
+            const chaleur = Math.min(14, rapidite * 22) * pas * (0.45 + 0.55 * pose.fluide);
             const etapes = Math.min(4, Math.ceil(distance / 0.02)); // geste rapide : plusieurs taches, pas de pointillés
             for (let i = 1; i <= etapes; i += 1) {
               const k = i / etapes;
-              simulation.eclabousser(m.px + (x - m.px) * k, m.py + (y - m.py) * k, ((dx / pas) * force * 0.7) / etapes, ((dy / pas) * force * 0.7) / etapes, chaleur / etapes, 0.021);
+              simulation.eclabousser(m.px + (x - m.px) * k, m.py + (y - m.py) * k, ((dx / pas) * force * 0.8) / etapes, ((dy / pas) * force * 0.8) / etapes, chaleur / etapes, 0.03);
             }
           }
         }
@@ -186,7 +205,7 @@ export default function Fluide() {
 
     materiau.uniforms.uTeinture.value = simulation.textureTeinture;
     materiau.uniforms.uTexel.value.copy(simulation.texelTeinture);
-    materiau.uniforms.uIntensite.value = 0.7 * (0.4 + 0.6 * Math.min(1, pose.fluide));
+    materiau.uniforms.uIntensite.value = 1.15 * (0.4 + 0.6 * Math.min(1, pose.fluide));
     partage.uFluide.value = simulation.textureVitesse;
   });
 

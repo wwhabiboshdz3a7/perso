@@ -1,17 +1,19 @@
 // -----------------------------------------------------------------------------
 // CHORÉGRAPHIE — l'état de la scène 3D pour chaque chapitre du site.
 //
-// Une « pose » est un jeu de nombres (caméra, noyau, particules, anneau…).
-// Au défilement, les poses de deux chapitres voisins sont fondues en continu :
-// il n'y a jamais de coupure. Une pose peut dépendre de `l`, la progression
-// locale dans son chapitre (0 en haut de la section, 1 en bas), et du contexte :
+// Une « pose » est un jeu de nombres (caméra, trou noir, disque, particules,
+// anneau…). Au défilement, les poses de deux chapitres voisins sont fondues en
+// continu : il n'y a jamais de coupure. Une pose peut dépendre de `l`, la
+// progression locale dans son chapitre (0 en haut de la section, 1 en bas), et
+// du contexte :
 //   portrait : mise en page en une colonne (écran haut, ou moins de 1024 px de large)
 //   bas      : une colonne sur un écran large et bas (téléphone à l'horizontale)
 //   aspect   : largeur / hauteur de la fenêtre
 //   e        : progression du bloc épinglé de la section (0 → 1, voir scene.epingle)
 //
-// Unités : le noyau de la supernova a un rayon de 1 et se trouve à l'origine.
-// `ecranX` / `ecranY` déplacent la scène à l'écran sans la déformer
+// Unités : le trou noir est à l'origine. Son rayon de Schwarzschild (l'horizon)
+// vaut `masse × REGLAGES.rayon` unités de scène ; l'ombre visible fait 2,6 fois
+// ce rayon. `ecranX` / `ecranY` déplacent la scène à l'écran sans la déformer
 // (0 = centre, 1 = bord droit / haut du cadre).
 // -----------------------------------------------------------------------------
 
@@ -28,39 +30,37 @@ export const POSE_NEUTRE = {
   visZ: 0,
   ecranX: 0,
   ecranY: 0,
+  parallaxe: 1, // la vue suit le pointeur (0 = immobile)
 
-  // Noyau et couronne.
-  noyau: 1, // échelle (0 = éclipse : il ne reste que l'anneau)
-  energie: 1, // luminosité du noyau
-  couronne: 1, // luminosité de la couronne et des rayons
+  // Trou noir et disque d'accrétion.
+  masse: 1, // échelle de l'horizon (voir REGLAGES.rayon)
+  inclinaison: 0.2, // bascule du disque vers la caméra (rad) : 0 = par la tranche, π/2 = de face
+  roulis: 0.1, // rotation du disque dans le cadre (rad)
+  disque: 1, // luminosité du disque
+  rayonDisque: 11, // rayon extérieur du disque, en rayons de l'horizon
+  anneau: 1, // éclat de l'anneau de photons
+  etoiles: 1, // champ d'étoiles de fond
 
-  // Particules.
+  // Particules : la matière qui tombe dans le trou noir.
   partOpacite: 1,
-  partTaille: 1,
-  dispersion: 1, // rayon du nuage
-  treillis: 0, // 0 = nuage en orbite, 1 = treillis ordonné
-  disque: 0, // aplatissement en disque
+  dispersion: 1, // étendue du nuage
+  orbites: 0, // 0 = spirale vers l'horizon, 1 = deux orbites (chapitre « Formules »)
   agitation: 1, // turbulence
   rotation: 1, // vitesse de rotation
   attraction: 1, // sensibilité au pointeur
 
-  // Anneau halo.
-  haloRayon: 1.82,
-  haloEpaisseur: 0.03,
-  haloOpacite: 1,
-  haloInclX: -1.16, // inclinaison (radians) : 0 = de face, -π/2 = à plat
-  haloInclZ: 0.3,
+  // Anneau halo : repère posé sur l'anneau de photons.
+  haloEchelle: 1, // 1 = exactement sur l'anneau de photons
+  haloEpaisseur: 0.012, // en rayons de l'anneau
+  haloOpacite: 0,
   haloLueur: 1, // ampleur de la lueur autour de l'anneau
   haloInterne: 0, // lueur sombre à l'intérieur de l'anneau
   haloRepere: 0, // position de la perle-repère sur l'anneau (0 → 1 = un tour)
   haloGraduations: 0, // visibilité des quatre graduations
 
-  // Ondes de choc.
-  ondes: 1,
-
-  // Étoile double.
-  binaire: 0, // présence des deux étoiles
-  separation: 3.2, // distance qui les sépare
+  // Deux trous noirs (chapitre « Équipe »).
+  binaire: 0, // présence du couple
+  separation: 8.5, // distance qui les sépare, en rayons de l'horizon final
 
   // Fluide visqueux.
   fluide: 1, // quantité de matière injectée
@@ -73,13 +73,14 @@ export const POSE_NEUTRE = {
 /** Réglages généraux de la scène (indépendants des chapitres). */
 export const REGLAGES = {
   champ: 30, // angle de champ de la caméra, en degrés
+  rayon: 0.34, // rayon de l'horizon (masse 1), en unités de scène
+  vitesseDisque: 0.55, // rotation propre du disque (unités de temps du shader par seconde)
   // Viscosité cinématique du fluide (unités d'écran² par seconde).
   // 0.0005 : presque de l'eau · 0.004 : huile · 0.02 : miel · 0.08 : lave épaisse.
-  viscosite: 0.022,
-  dissipationTeinture: 0.36, // vitesse à laquelle la matière refroidit et s'éteint
-  dissipationVitesse: 0.5, // frottement du fluide
-  periodeOndes: 7.5, // secondes entre deux ondes de choc
-  dureeAllumage: 2.6, // secondes
+  viscosite: 0.02,
+  dissipationTeinture: 0.16, // vitesse à laquelle la matière refroidit et s'éteint
+  dissipationVitesse: 0.45, // frottement du fluide
+  dureeAllumage: 2.8, // secondes
 };
 
 // --- Temps des blocs épinglés (partagés avec les sections HTML) -------------------
@@ -91,216 +92,201 @@ export const REGLAGES = {
 export const INTRO_METHODE = 0.1;
 export const avanceeMethode = (e) => Math.min(1, Math.max(0, (e - INTRO_METHODE) / (1 - INTRO_METHODE)));
 
-/** Équipe : les deux étoiles tournent, fusionnent, puis la supernova renaît. */
+/**
+ * Équipe : les deux trous noirs tournent l'un autour de l'autre, se rapprochent,
+ * fusionnent, puis le trou noir né de la fusion grandit. Le texte final quitte
+ * l'écran avant la fin du bloc (`sortie`), pour ne jamais glisser sur l'astre.
+ */
 export const TEMPS_EQUIPE = {
-  fusion: [0.38, 0.7],
-  renaissance: [0.68, 0.82],
+  fusion: [0.3, 0.62],
+  renaissance: [0.6, 0.76],
+  sortie: [0.9, 0.985],
 };
 
-// Sur un écran très large et bas, la supernova monte pour laisser le titre respirer.
+// 1. Héros : le trou noir de trois quarts, l'arc lentillé au-dessus de l'ombre.
+//    Sur un écran très large et bas, il monte pour laisser le titre respirer.
 const hero = (l, { aspect }) => ({
   camZ: 13.5,
-  ecranY: melanger(0.46, 0.6, seuilDoux(1.65, 2.1, aspect)),
-  // En une colonne, elle se tient au-dessus du titre : l'anneau ne doit pas le couvrir.
-  portrait: { camZ: 26, ecranY: 0.7 },
-  // Téléphone à l'horizontale : elle se range à droite, le titre garde la gauche.
-  bas: { camZ: 17, ecranX: 0.56, ecranY: 0.36 },
+  ecranY: melanger(0.45, 0.53, seuilDoux(1.65, 2.1, aspect)),
+  masse: melanger(0.8, 0.7, seuilDoux(1.65, 2.1, aspect)),
+  inclinaison: 0.19,
+  roulis: 0.1,
+  // En une colonne, il se tient au-dessus du titre.
+  portrait: { camZ: 25, ecranY: 0.6, masse: 1.05, roulis: 0.06 },
+  // Téléphone à l'horizontale : il se range à droite, le titre garde la gauche.
+  bas: { camZ: 17, ecranX: 0.5, ecranY: 0.3, masse: 1 },
 });
 
-/**
- * Le treillis ordonné (chapitres « pourquoi » et « formules »).
- * `lecture` (0 → 1) : en une colonne, part du treillis déjà fondue en trame de fond.
- */
-function poseTreillis(l, lecture) {
-  return {
-    camX: melanger(-1.6, 1.6, l),
-    camY: 1.1,
-    camZ: 13.5,
-    ecranX: 0.54,
-    ecranY: 0.02,
-    noyau: 0.34,
-    energie: 0.55,
-    couronne: 0.35,
-    treillis: seuilDoux(-0.12, 0.3, l),
-    partOpacite: 0.9,
-    partTaille: 0.9,
-    agitation: 0.15,
-    rotation: 0.35,
-    attraction: 0.35,
-    haloOpacite: 0,
-    haloRayon: 1.1,
-    ondes: 0.12,
-    fluide: 0,
-    bloom: 0.7,
-    // Le noyau s'éclipse et le treillis devient une trame discrète : le texte
-    // passe devant lui sur toute la largeur, il doit rester lisible.
-    portrait: {
-      camZ: 22,
-      ecranX: 0,
-      ecranY: melanger(0.52, 0.3, lecture),
-      noyau: melanger(0.34, 0, lecture),
-      energie: melanger(0.55, 0.25, lecture),
-      couronne: melanger(0.35, 0, lecture),
-      partOpacite: melanger(0.9, 0.2, lecture),
-      partTaille: melanger(0.9, 0.75, lecture),
-      ondes: melanger(0.12, 0, lecture),
-      bloom: melanger(0.7, 0.4, lecture),
-    },
-  };
-}
-
 export const POSES = {
-  // 1. Héros : la supernova au centre, à pleine puissance.
   hero,
 
-  // 2. Manifeste : la caméra plonge à travers la coquille de particules et
-  //    dépasse le noyau, qui sort du cadre par la droite (le texte tient à gauche).
-  //    Le showroom le retrouvera du même côté : il ne traverse jamais le texte.
+  // 2. Manifeste : la caméra plonge vers le disque. Elle descend presque dans
+  //    son plan et s'approche : le disque devient un horizon de matière en feu,
+  //    le trou noir tient à droite, le texte à gauche.
   manifeste: (l, { portrait }) => {
-    const cote = seuilDoux(0.0, 0.38, l); // d'abord, la caméra se décale et regarde au-delà du noyau
-    const plongee = seuilDoux(0.08, 0.95, l); // puis elle avance à travers la coquille
+    const plongee = seuilDoux(0.0, 0.9, l);
     return {
-      camX: melanger(-0.2, -2.6, cote),
-      camY: melanger(0.0, 0.5, cote),
-      camZ: melanger(portrait ? 17 : 10.5, 0.4, plongee),
-      visX: melanger(0, -5.6, cote),
-      visY: melanger(0, 0.9, cote),
-      visZ: melanger(0, -9, cote),
-      ecranY: melanger(portrait ? 0.5 : 0.3, 0, cote),
-      energie: melanger(1, 0.75, plongee),
-      couronne: melanger(1, 0.3, plongee),
-      partTaille: melanger(1, 1.2, plongee),
-      agitation: 1.3,
-      haloOpacite: melanger(1, 0.2, plongee),
-      ondes: melanger(0.8, 0.4, plongee),
+      camX: melanger(0, 1.1, plongee),
+      camY: melanger(0, -0.2, plongee),
+      camZ: melanger(portrait ? 22 : 11.5, portrait ? 13 : 6.4, plongee),
+      ecranX: melanger(portrait ? 0 : 0.3, portrait ? 0 : 0.5, plongee),
+      ecranY: melanger(portrait ? 0.4 : 0.25, portrait ? -0.5 : -0.06, plongee),
+      masse: melanger(0.9, 1.05, plongee),
+      inclinaison: melanger(0.19, 0.075, plongee),
+      roulis: melanger(0.1, 0.16, plongee),
+      disque: melanger(1, 0.85, plongee),
+      rayonDisque: melanger(11, 13, plongee),
+      partOpacite: melanger(0.8, 0.55, plongee),
+      agitation: 1.2,
       fluide: 0.7,
-      bloom: melanger(1, 0.7, plongee),
+      bloom: melanger(1, 0.85, plongee),
+      parallaxe: 0.7,
     };
   },
 
-  // 3. Showroom : la supernova accompagne le titre, puis se retire au bord droit
-  //    du cadre et devient une lueur de fond calme, pour laisser lire les cartes.
-  showroom: (l) => {
-    const retrait = seuilDoux(0.02, 0.2, l);
+  // 3. Showroom : le trou noir se retire au-delà du bord droit. Il n'en reste
+  //    qu'une lueur calme qui ne passe derrière aucun texte ni aucune carte.
+  showroom: (l, { portrait }) => {
+    const retrait = seuilDoux(0.0, 0.12, l);
     return {
       camZ: 16,
-      ecranX: melanger(0.7, 0.98, retrait),
-      ecranY: melanger(0.42, 0.12, retrait),
-      noyau: 0.8,
-      energie: melanger(0.42, 0.3, retrait),
-      couronne: melanger(0.45, 0.3, retrait),
-      partOpacite: melanger(0.5, 0.38, retrait),
-      agitation: 0.6,
+      ecranX: melanger(portrait ? 1.1 : 1.05, portrait ? 1.9 : 1.62, retrait),
+      ecranY: melanger(0.35, 0.2, retrait),
+      masse: 1,
+      inclinaison: 0.24,
+      disque: melanger(0.7, 0.45, retrait),
+      anneau: 0.6,
+      etoiles: 0.8,
+      partOpacite: melanger(0.4, 0.15, retrait),
+      agitation: 0.5,
       rotation: 0.5,
-      attraction: 0.5,
-      haloOpacite: 0.35,
-      ondes: 0.2,
-      fluide: 0.2,
+      attraction: 0.3,
+      fluide: 0.15,
       bloom: 0.6,
-      // En une colonne, elle sort presque entièrement du cadre : il n'en reste qu'une lueur.
-      portrait: { camZ: 24, ecranX: melanger(0.62, 1.34, retrait), ecranY: melanger(0.76, 0.3, retrait) },
+      parallaxe: 0.4,
     };
   },
 
-  // 4. Pourquoi : le chaos s'ordonne, les particules s'alignent en treillis.
-  //    En une colonne, le treillis ouvre la section au-dessus du titre, puis
-  //    s'atténue derrière le texte.
-  pourquoi: (l) => poseTreillis(l, seuilDoux(0.08, 0.24, l)),
+  // 4. Formules : le disque vu de face, deux orbites, une rapide et une ample.
+  //    Le trou noir tient entre les deux cartes ; les cartes, en verre sombre,
+  //    restent lisibles par-dessus.
+  formules: (l, { portrait }) => {
+    const entree = seuilDoux(0.05, 0.35, l);
+    return {
+      camY: 0,
+      camZ: 14,
+      ecranX: portrait ? 0 : 0.0,
+      ecranY: portrait ? melanger(0.5, 0.05, entree) : melanger(0.35, -0.12, entree),
+      masse: portrait ? 0.7 : 0.62,
+      inclinaison: melanger(0.9, 1.45, entree),
+      roulis: 0,
+      disque: melanger(0.6, 0.85, entree),
+      rayonDisque: 12,
+      anneau: 1,
+      orbites: entree,
+      partOpacite: 0.9,
+      agitation: 0.3,
+      rotation: 0.7,
+      attraction: 0.4,
+      fluide: 0.35,
+      bloom: 0.8,
+      parallaxe: 0.5,
+    };
+  },
 
-  //    Formules (préréglage halo) : le même treillis. En une colonne, la section
-  //    s'ouvre sur son titre : la trame est discrète dès l'entrée.
-  formules: (l) => poseTreillis(l, seuilDoux(-0.3, -0.05, l)),
-
-  // 5. Méthode : l'anneau halo se resserre et sert de repère aux étapes. La perle
-  //    part du haut et franchit une graduation à chaque étape (voir ETAPES_METHODE).
+  // 5. Méthode : l'anneau de photons sert de repère aux quatre étapes. La perle
+  //    part du haut et franchit une graduation à chaque étape. Le trou noir
+  //    tient à gauche ; le disque, plus court, ne déborde pas sous le texte.
   methode: (l, { e }) => ({
-    camZ: 11,
+    camZ: 12,
     ecranX: -0.5,
-    ecranY: 0.04,
-    noyau: 0.6,
-    energie: 0.85,
-    couronne: 0.6,
-    partOpacite: 0.6,
-    dispersion: 0.85,
+    ecranY: 0.02,
+    masse: 1.05,
+    inclinaison: 0.34,
+    roulis: -0.12,
+    disque: 0.7,
+    rayonDisque: 6.5,
+    anneau: 1,
+    partOpacite: 0.35,
+    dispersion: 0.7,
     agitation: 0.5,
     rotation: 0.6,
-    haloRayon: 1.28,
-    haloEpaisseur: 0.036,
-    haloOpacite: 1.2,
-    haloInclX: -0.5,
-    haloInclZ: -0.16,
+    haloEchelle: 1.12,
+    haloEpaisseur: 0.012,
+    haloOpacite: 1,
     haloRepere: avanceeMethode(e),
     haloGraduations: 1,
-    ondes: 0.3,
-    fluide: 0.4,
-    bloom: 0.8,
-    portrait: { camZ: 20, ecranX: 0, ecranY: 0.52 },
-    bas: { camZ: 15, ecranX: 0.58, ecranY: 0.1 },
+    fluide: 0.35,
+    bloom: 0.85,
+    parallaxe: 0.5,
+    portrait: { camZ: 21, ecranX: 0, ecranY: 0.55, rayonDisque: 7 },
+    bas: { camZ: 15, ecranX: 0.55, ecranY: 0.08 },
   }),
 
-  // 6. Équipe : deux étoiles tournent l'une autour de l'autre, fusionnent, et la
-  //    supernova renaît de leur rencontre. Les temps sont ceux de TEMPS_EQUIPE.
+  // 6. Équipe : deux trous noirs tournent l'un autour de l'autre avec leurs
+  //    disques, se rapprochent puis fusionnent. Les ondes gravitationnelles font
+  //    onduler l'espace, et il reste un trou noir plus grand.
   equipe: (l, { e }) => {
     const fusion = seuilDoux(TEMPS_EQUIPE.fusion[0], TEMPS_EQUIPE.fusion[1], e);
     const renaissance = seuilDoux(TEMPS_EQUIPE.renaissance[0], TEMPS_EQUIPE.renaissance[1], e);
     return {
-      camY: 3.4,
+      camY: 0,
       camZ: 12.5,
-      ecranY: melanger(0.1, 0.4, renaissance), // la supernova renaît plus haut : le texte tient dessous
-      noyau: renaissance * 0.92,
-      energie: melanger(0.6, 1.25, renaissance),
-      couronne: renaissance,
-      partOpacite: 0.7,
-      dispersion: 1.25,
-      disque: melanger(0.85, 0.25, renaissance),
+      ecranY: melanger(0.06, 0.36, renaissance), // le trou noir né de la fusion monte : le texte tient dessous
+      masse: melanger(1.0, 1.25, renaissance),
+      inclinaison: melanger(0.42, 0.24, renaissance),
+      roulis: 0.08,
+      disque: melanger(1, 1.1, renaissance),
+      rayonDisque: melanger(8, 10, renaissance),
+      partOpacite: 0.45,
+      dispersion: 1.15,
       agitation: 0.6,
-      rotation: melanger(0.8, 1.6, fusion),
-      haloOpacite: renaissance * 0.9,
-      haloRayon: melanger(2.6, 1.82, renaissance),
-      ondes: renaissance,
+      rotation: melanger(0.8, 1.4, fusion),
       binaire: 1,
-      separation: melanger(3.3, 0, fusion),
-      fluide: 0.8,
-      bloom: melanger(0.85, 1.15, renaissance),
-      portrait: { camZ: 23, ecranY: melanger(0.06, 0.38, renaissance), separation: melanger(1.9, 0, fusion) },
-      bas: { camZ: 14, ecranX: melanger(0.22, 0, renaissance), ecranY: melanger(-0.25, 0.34, renaissance), separation: melanger(2.6, 0, fusion) },
+      separation: melanger(8.5, 0, fusion),
+      fluide: 0.7,
+      bloom: melanger(0.9, 1.1, renaissance),
+      parallaxe: 0.6,
+      portrait: { camZ: 22, ecranY: melanger(0.1, 0.38, renaissance) },
+      bas: { camZ: 14, ecranX: melanger(0.3, 0.45, renaissance), ecranY: melanger(-0.1, 0.2, renaissance) },
     };
   },
 
-  // 7. Contact : tout se calme. Le noyau s'efface, l'anneau encadre l'appel à
-  //    l'action : à gauche sur grand écran (le formulaire tient à droite), au
-  //    centre en une colonne.
+  // 7. Contact : tout se calme. Vu de face, le disque s'éteint presque ;
+  //    l'anneau de photons encadre l'appel à l'action, posé dans l'ombre. À
+  //    gauche sur grand écran (le formulaire tient à droite), au centre en une colonne.
   contact: (l, { aspect }) => ({
     camZ: 12,
     ecranX: -0.474,
-    noyau: 0,
-    energie: 0.5,
-    couronne: 0,
-    partOpacite: 0.3,
-    dispersion: 1.5,
+    masse: melanger(0.74, 0.96, seuilDoux(1.05, 1.5, aspect)),
+    inclinaison: 1.5,
+    roulis: 0,
+    disque: 0.32,
+    rayonDisque: 7,
+    anneau: 1,
+    etoiles: 0.7,
+    partOpacite: 0.25,
+    dispersion: 1.3,
     agitation: 0.3,
     rotation: 0.3,
     attraction: 0.6,
-    haloRayon: melanger(1.75, 2.28, seuilDoux(1.05, 1.5, aspect)),
-    haloEpaisseur: 0.07,
-    haloOpacite: 0.9,
-    haloLueur: 0.45,
-    haloInclX: 0,
-    haloInclZ: 0,
+    haloEchelle: 1.02,
+    haloEpaisseur: 0.01,
+    haloOpacite: 0.7,
+    haloLueur: 0.5,
     haloInterne: 1,
-    ondes: 0,
-    fluide: 0.3,
-    bloom: 0.5,
+    fluide: 0.25,
+    bloom: 0.6,
+    parallaxe: 0.3,
     // En une colonne, l'anneau suit la largeur de l'écran : le titre doit toujours y tenir.
     portrait: {
       camZ: 19,
       ecranX: 0,
-      ecranY: 0.1,
-      haloRayon: Math.max(melanger(1.95, 2.9, seuilDoux(0.5, 1.2, aspect)), Math.min(2.5, 4.4 * aspect)),
-      haloEpaisseur: 0.055,
+      ecranY: 0.08,
+      masse: Math.max(melanger(0.84, 1.25, seuilDoux(0.5, 1.2, aspect)), Math.min(1.08, 1.9 * aspect)),
     },
     // Téléphone à l'horizontale : l'anneau dépasse du cadre et entoure le texte de deux arcs.
-    bas: { haloRayon: 6.2, haloEpaisseur: 0.085 },
+    bas: { masse: 2.6 },
   }),
 };
 

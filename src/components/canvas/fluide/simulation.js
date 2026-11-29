@@ -5,7 +5,9 @@
 //   2. injection des forces (pointeur, défilement, astres) ;
 //   3. diffusion visqueuse (itérations de Jacobi) ;
 //   4. projection de pression : le champ redevient incompressible ;
-//   5. advection et injection de la teinture (la chaleur visible).
+//   5. tourbillon du trou noir (rotation et chute vers l'horizon) ;
+//   6. advection de la teinture (la chaleur visible), puits de l'horizon,
+//      puis injection.
 // Chaque champ vit dans deux textures qu'on échange après chaque passe.
 import * as THREE from 'three';
 import {
@@ -18,6 +20,8 @@ import {
   pleinEcranVertex,
   pressionFragment,
   projectionFragment,
+  puitsFragment,
+  tourbillonFragment,
 } from '../../../shaders/fluide.js';
 
 function cible(largeur, hauteur, filtre) {
@@ -109,6 +113,25 @@ export class SimulationFluide {
         uPersistance: { value: 1 },
       }),
       effacement: materiau(effacementFragment, { uSource: { value: null }, uFacteur: { value: 0 } }),
+      tourbillon: materiau(tourbillonFragment, {
+        uVitesse: { value: null },
+        uCentre: { value: new THREE.Vector2(0.5, 0.5) },
+        uAspect: { value: 1 },
+        uRs: { value: 0.02 },
+        uAplati: { value: 1 },
+        uAxe: { value: new THREE.Vector2(1, 0) },
+        uTourbillon: { value: 0 },
+        uChute: { value: 0 },
+        uPortee: { value: 20 },
+        uPrise: { value: 0 },
+      }),
+      puits: materiau(puitsFragment, {
+        uSource: { value: null },
+        uCentre: { value: new THREE.Vector2(0.5, 0.5) },
+        uAspect: { value: 1 },
+        uOmbre: { value: 0.05 },
+        uAvale: { value: 0 },
+      }),
     };
   }
 
@@ -207,8 +230,12 @@ export class SimulationFluide {
     echanger(champ);
   }
 
-  /** Avance la simulation d'un pas de temps. */
-  pas(dt, { viscosite, dissipationVitesse, dissipationTeinture }) {
+  /**
+   * Avance la simulation d'un pas de temps. `trou` (facultatif) décrit le trou
+   * noir à l'écran : { x, y (0 → 1), rs, ombre (hauteurs d'écran), aplati,
+   * axeX, axeY, tourbillon, chute, portee, force }.
+   */
+  pas(dt, { viscosite, dissipationVitesse, dissipationTeinture, trou = null }) {
     if (!this.vitesse) return;
     const gl = this.gl;
     const cibleInitiale = gl.getRenderTarget();
@@ -270,12 +297,41 @@ export class SimulationFluide {
     this.rendre(projection, vitesse.ecriture);
     echanger(vitesse);
 
-    // 5. Teinture : transportée par le courant, puis réalimentée.
+    // 5. Tourbillon du trou noir. Appliqué après la projection : la chute vers
+    //    l'horizon (un puits, donc une divergence) est conservée.
+    const { tourbillon, puits } = this.passes;
+    if (trou && trou.force > 0.001) {
+      const u = tourbillon.uniforms;
+      u.uVitesse.value = vitesse.lecture.texture;
+      u.uCentre.value.set(trou.x, trou.y);
+      u.uAspect.value = this.aspect;
+      u.uRs.value = trou.rs;
+      u.uAplati.value = trou.aplati;
+      u.uAxe.value.set(trou.axeX, trou.axeY);
+      u.uTourbillon.value = trou.tourbillon;
+      u.uChute.value = trou.chute;
+      u.uPortee.value = trou.portee;
+      u.uPrise.value = (1 - Math.exp(-dt * 3.2)) * Math.min(1, trou.force);
+      this.rendre(tourbillon, vitesse.ecriture);
+      echanger(vitesse);
+    }
+
+    // 6. Teinture : transportée par le courant, avalée par l'horizon, puis réalimentée.
     advection.uniforms.uVitesse.value = vitesse.lecture.texture;
     advection.uniforms.uSource.value = teinture.lecture.texture;
     advection.uniforms.uPersistance.value = Math.exp(-dissipationTeinture * dt);
     this.rendre(advection, teinture.ecriture);
     echanger(teinture);
+    if (trou && trou.ombre > 0.002) {
+      const u = puits.uniforms;
+      u.uSource.value = teinture.lecture.texture;
+      u.uCentre.value.set(trou.x, trou.y);
+      u.uAspect.value = this.aspect;
+      u.uOmbre.value = trou.ombre;
+      u.uAvale.value = 1 - Math.exp(-dt * 9);
+      this.rendre(puits, teinture.ecriture);
+      echanger(teinture);
+    }
     this.injecter(teinture, (e) => (e.chaleur ? [e.chaleur, 0, 0] : null), 1.3);
 
     this.eclats.length = 0;

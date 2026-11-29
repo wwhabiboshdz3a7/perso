@@ -31,7 +31,7 @@ function Etiquettes() {
   useEffect(
     () =>
       surImage(() => {
-        scene.ecran.etoiles.forEach((etoile, indice) => {
+        scene.ecran.trous.forEach((etoile, indice) => {
           const element = elements.current[indice];
           const texte = textes.current[indice];
           if (!element || !texte) return;

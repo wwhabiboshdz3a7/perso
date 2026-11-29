@@ -1,74 +1,64 @@
-// Anneau halo : le « o » qui brille. Il entoure le noyau, se resserre pour
-// servir de repère aux étapes, puis encadre l'appel à l'action.
-// Il suit légèrement le pointeur.
+// Anneau halo : le « o » qui brille. Il se pose sur l'anneau de photons du trou
+// noir (toujours face à la caméra, comme lui), sert de repère aux étapes de la
+// méthode (perle et graduations), puis encadre l'appel à l'action.
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { amortir, borner } from '../../lib/maths.js';
+import { borner } from '../../lib/maths.js';
 import { scene } from '../../state/scene.js';
 import { haloFragment, haloVertex } from '../../shaders/halo.js';
-import { partage } from './partage.js';
+import { OMBRE, partage, systeme } from './partage.js';
 
 const RAYON_PLAN = 0.62; // rayon de l'anneau, en fraction du demi-plan
 
-export function creerMateriauHalo() {
-  return new THREE.ShaderMaterial({
-    vertexShader: haloVertex,
-    fragmentShader: haloFragment,
-    uniforms: {
-      uCouleur: partage.uAnneau,
-      uCoeur: partage.uCoeur,
-      uRouge: partage.uRouge,
-      uTemps: partage.uTemps,
-      uRayon: { value: RAYON_PLAN },
-      uEpaisseur: { value: 0.01 },
-      uOpacite: { value: 1 },
-      uInterne: { value: 0 },
-      uRepere: { value: 0 },
-      uGraduations: { value: 0 },
-      uTirets: { value: 0 },
-      uLueur: { value: 1 },
-    },
-    side: THREE.DoubleSide,
-    transparent: true,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-    toneMapped: false,
-  });
-}
-
-/** Règle la taille du plan pour un anneau de rayon et d'épaisseur donnés (unités de scène). */
-export function dimensionnerHalo(maille, materiau, rayon, epaisseur) {
-  const demiPlan = Math.max(rayon, 0.01) / RAYON_PLAN;
-  maille.scale.setScalar(demiPlan);
-  materiau.uniforms.uEpaisseur.value = epaisseur / demiPlan;
-}
-
 export default function AnneauHalo() {
   const maille = useRef();
-  const suivi = useRef({ x: 0, y: 0 });
-  const materiau = useMemo(creerMateriauHalo, []);
+  const materiau = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        vertexShader: haloVertex,
+        fragmentShader: haloFragment,
+        uniforms: {
+          uCouleur: partage.uAnneau,
+          uCoeur: partage.uCoeur,
+          uRouge: partage.uRouge,
+          uTemps: partage.uTemps,
+          uRayon: { value: RAYON_PLAN },
+          uEpaisseur: { value: 0.01 },
+          uOpacite: { value: 1 },
+          uInterne: { value: 0 },
+          uRepere: { value: 0 },
+          uGraduations: { value: 0 },
+          uLueur: { value: 1 },
+        },
+        side: THREE.DoubleSide,
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthTest: false,
+        depthWrite: false,
+        toneMapped: false,
+      }),
+    [],
+  );
   useEffect(() => () => materiau.dispose(), [materiau]);
 
-  useFrame((_, dt) => {
+  useFrame(({ camera }) => {
     const pose = scene.pose;
-    // L'anneau s'allume après le noyau, en s'ouvrant.
-    const a = borner((scene.allumage - 0.35) / 0.65);
-    const ouverture = 1 - Math.pow(1 - a, 3);
-    const opacite = pose.haloOpacite * ouverture;
-    maille.current.visible = opacite > 0.004;
+    // L'anneau s'allume après le trou noir.
+    const ouverture = borner((scene.allumage - 0.4) / 0.6);
+    const opacite = pose.haloOpacite * ouverture * (1 - systeme.binaire);
+    maille.current.visible = opacite > 0.004 && systeme.masse > 0.05;
     if (!maille.current.visible) return;
 
-    dimensionnerHalo(maille.current, materiau, pose.haloRayon * (0.55 + 0.45 * ouverture), pose.haloEpaisseur);
-
-    // Il s'incline vers le pointeur, avec retard.
-    const s = suivi.current;
-    s.x = amortir(s.x, scene.pointeur.present ? scene.pointeurLent.x : 0, 2.4, dt);
-    s.y = amortir(s.y, scene.pointeur.present ? scene.pointeurLent.y : 0, 2.4, dt);
-    // Ordre ZXY : l'anneau bascule (X), puis pivote dans le cadre (Z), comme le nuage de particules.
-    maille.current.rotation.set(pose.haloInclX - s.y * 0.2, s.x * 0.24, pose.haloInclZ, 'ZXY');
+    // Face à la caméra, centré sur le trou noir, au rayon de l'anneau de photons.
+    const rayon = OMBRE * systeme.echelle * systeme.masse * pose.haloEchelle;
+    const demiPlan = Math.max(rayon, 0.01) / RAYON_PLAN;
+    maille.current.position.copy(systeme.centre);
+    maille.current.quaternion.copy(camera.quaternion);
+    maille.current.scale.setScalar(demiPlan);
 
     const u = materiau.uniforms;
+    u.uEpaisseur.value = pose.haloEpaisseur * RAYON_PLAN;
     u.uOpacite.value = opacite;
     u.uInterne.value = pose.haloInterne;
     u.uLueur.value = pose.haloLueur;

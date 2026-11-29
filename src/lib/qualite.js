@@ -8,32 +8,29 @@ export const PALIERS = {
   haute: {
     cle: 'haute',
     dpr: 1.75, // résolution plafonnée
-    particules: 72000,
-    noyau: [160, 120], // finesse de la sphère du noyau
-    octaves: 4, // détail du bruit du noyau
+    // Marche de rayons du trou noir : résolution (fraction des pixels CSS de
+    // l'écran), nombre de pas au plus, longueur d'un pas (fraction de la
+    // distance à l'horizon le plus proche : plus petit = plus précis).
+    lentille: { echelle: 0.8, pas: 120, finesse: 0.075 },
+    particules: 30000, // filets de matière (deux sommets chacun)
     fluide: { grille: 160, teinture: 512, pression: 22, diffusion: 10 },
     post: { bloom: 7, aberration: true, grain: true, vignette: true },
-    bulles: 2, // ondes de choc sphériques
   },
   moyenne: {
     cle: 'moyenne',
     dpr: 1.3,
-    particules: 38000,
-    noyau: [112, 84],
-    octaves: 3,
+    lentille: { echelle: 0.62, pas: 80, finesse: 0.1 },
+    particules: 18000,
     fluide: { grille: 112, teinture: 320, pression: 14, diffusion: 6 },
     post: { bloom: 6, aberration: false, grain: true, vignette: true },
-    bulles: 1,
   },
   basse: {
     cle: 'basse',
     dpr: 1,
-    particules: 16000,
-    noyau: [72, 54],
-    octaves: 2,
+    lentille: { echelle: 0.48, pas: 54, finesse: 0.14 },
+    particules: 9000,
     fluide: { grille: 72, teinture: 192, pression: 8, diffusion: 3 },
     post: { bloom: 5, aberration: false, grain: false, vignette: true },
-    bulles: 0,
   },
 };
 
@@ -64,10 +61,12 @@ export function palier() {
 function composer(cle) {
   const base = PALIERS[cle];
   if (!MOBILE) return base;
-  // Version allégée sur mobile : moins de particules, résolution contenue.
+  // Version allégée sur mobile : moins de particules, résolution contenue,
+  // marche de rayons plus courte.
   return {
     ...base,
     dpr: Math.min(base.dpr, 1.5),
+    lentille: { ...base.lentille, echelle: Math.min(base.lentille.echelle, 0.6), pas: Math.round(base.lentille.pas * 0.8) },
     particules: Math.round(base.particules * 0.6),
     post: { ...base.post, aberration: false },
   };

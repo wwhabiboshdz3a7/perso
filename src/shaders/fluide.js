@@ -1,12 +1,13 @@
-// Fluide visqueux : passes de la simulation (méthode des fluides stables) et
-// passe de composition qui lui donne son aspect de matière épaisse.
+// Fluide visqueux : passes de la simulation (méthode des fluides stables), le
+// tourbillon du trou noir qui enroule la matière et l'avale, et la passe de
+// composition qui lui donne son aspect de matière épaisse (miel, lave).
 //
 // Conventions :
 //   - la vitesse est stockée en « hauteurs d'écran par seconde » (canaux rg) ;
 //   - la teinture est une chaleur scalaire (canal r), colorée à la composition ;
 //   - `uTexel` est la taille d'une cellule en coordonnées de texture ;
 //   - la grille a des cellules carrées à l'écran (largeur = hauteur × format).
-import { RAMPE } from './bruit.js';
+import { RAMPE } from './rampe.js';
 
 export const NB_ECLATS = 8; // injections traitées par passe
 
@@ -132,6 +133,57 @@ void main() {
 }
 `;
 
+// Tourbillon du trou noir : autour de son centre à l'écran, la vitesse est
+// ramenée vers une rotation dans le plan du disque (vu de biais : une ellipse),
+// avec une lente chute vers l'horizon. La matière injectée s'y enroule.
+export const tourbillonFragment = /* glsl */ `
+precision highp float;
+uniform sampler2D uVitesse;
+uniform vec2 uCentre;      // centre du trou noir (0 → 1)
+uniform float uAspect;
+uniform float uRs;         // rayon de l'horizon, en hauteurs d'écran
+uniform float uAplati;     // aplatissement du disque vu de biais (1 = de face)
+uniform vec2 uAxe;         // grand axe de l'ellipse à l'écran (cos, sin)
+uniform float uTourbillon; // vitesse de rotation à 3 rayons de l'horizon (hauteurs d'écran / s)
+uniform float uChute;      // vitesse de chute, même unité
+uniform float uPortee;     // rayon d'influence, en rayons de l'horizon
+uniform float uPrise;      // part de la vitesse remplacée à chaque pas (0 → 1)
+varying vec2 vUv;
+void main() {
+  vec2 v = texture2D(uVitesse, vUv).xy;
+  vec2 e = (vUv - uCentre) * vec2(uAspect, 1.0);
+  vec2 normale = vec2(-uAxe.y, uAxe.x);
+  // Repère du disque « déplié » : l'ellipse redevient un cercle.
+  vec2 q = vec2(dot(e, uAxe), dot(e, normale) / max(uAplati, 0.08));
+  float l = max(length(q), 1e-5);
+  float r = l / uRs;
+  vec2 radial = q / l;
+  vec2 tangente = vec2(radial.y, -radial.x);
+  float loi = pow(max(r, 2.0) / 3.0, -0.5);
+  vec2 cibleQ = tangente * uTourbillon * loi - radial * uChute * loi;
+  cibleQ.y *= max(uAplati, 0.08);
+  vec2 cible = cibleQ.x * uAxe + cibleQ.y * normale;
+  float zone = (1.0 - smoothstep(uPortee * 0.55, uPortee, r)) * smoothstep(0.6, 2.2, r);
+  gl_FragColor = vec4(mix(v, cible, uPrise * zone), 0.0, 1.0);
+}
+`;
+
+// Puits : la matière qui atteint l'ombre du trou noir disparaît.
+export const puitsFragment = /* glsl */ `
+precision highp float;
+uniform sampler2D uSource;
+uniform vec2 uCentre;
+uniform float uAspect;
+uniform float uOmbre;      // rayon de l'ombre, en hauteurs d'écran
+uniform float uAvale;      // part avalée à chaque pas, au centre
+varying vec2 vUv;
+void main() {
+  vec2 e = (vUv - uCentre) * vec2(uAspect, 1.0);
+  float dedans = 1.0 - smoothstep(uOmbre * 0.7, uOmbre * 1.05, length(e));
+  gl_FragColor = texture2D(uSource, vUv) * (1.0 - uAvale * dedans);
+}
+`;
+
 export const effacementFragment = /* glsl */ `
 precision highp float;
 uniform sampler2D uSource;
@@ -144,7 +196,8 @@ void main() {
 
 // Composition : la chaleur devient une matière incandescente. Un seuil doux lui
 // donne des bords de goutte, le relief de sa densité accroche un reflet :
-// on lit une lave ou un miel en apesanteur, pas une fumée.
+// on lit une lave ou un miel qui coule, pas une fumée. Les cœurs les plus
+// chauds tirent vers le blanc doré, les bords refroidis vers le rouge profond.
 export const compositionVertex = /* glsl */ `
 varying vec2 vUv;
 void main() {
@@ -174,25 +227,24 @@ void main() {
   float haut = chaleur(vUv + vec2(0.0, uTexel.y));
 
   // Matière : en dessous du seuil, rien ; au-dessus, un volume plein.
-  float matiere = smoothstep(0.07, 0.2, centre);
+  float matiere = smoothstep(0.05, 0.22, centre);
 
   // Relief : la densité sert de hauteur, sa pente donne une normale.
-  vec3 normale = normalize(vec3((gauche - droite) * 7.0, (bas - haut) * 7.0, 1.0));
+  vec3 normale = normalize(vec3((gauche - droite) * 6.0, (bas - haut) * 6.0, 1.0));
   vec3 lumiere = normalize(vec3(-0.4, 0.6, 0.7));
   float diffus = clamp(dot(normale, lumiere), 0.0, 1.0);
-  float reflet = pow(clamp(dot(reflect(-lumiere, normale), vec3(0.0, 0.0, 1.0)), 0.0, 1.0), 22.0);
+  float reflet = pow(clamp(dot(reflect(-lumiere, normale), vec3(0.0, 0.0, 1.0)), 0.0, 1.0), 18.0);
 
-  // La matière sort blanche du noyau et rougit en refroidissant.
-  float temperature = clamp(centre * 0.66, 0.0, 1.0);
-  vec3 couleur = rampe(temperature * (0.62 + 0.38 * diffus)) * (0.3 + 1.5 * temperature * temperature);
-  // En refroidissant, la matière devient translucide avant de disparaître.
-  float presence = matiere * (0.22 + 0.78 * smoothstep(0.08, 0.42, temperature));
+  // La matière est chaude au cœur de la coulée, plus froide sur ses bords.
+  float temperature = clamp(centre * 0.75, 0.0, 1.0);
+  vec3 couleur = rampe(temperature * (0.7 + 0.3 * diffus)) * (0.35 + 2.2 * temperature * temperature);
+  float presence = matiere * (0.3 + 0.7 * smoothstep(0.06, 0.4, temperature));
   couleur *= presence;
 
   // Liseré : le bord de la goutte est plus vif, comme une tension de surface.
   float bord = matiere * (1.0 - matiere) * 4.0;
-  couleur += uOrange * bord * 0.3 * (0.3 + 0.7 * temperature);
-  couleur += uCoeur * reflet * presence * (0.2 + 0.7 * temperature);
+  couleur += uOrange * bord * 0.25 * (0.3 + 0.7 * temperature);
+  couleur += uCoeur * reflet * presence * (0.35 + 0.9 * temperature);
 
   gl_FragColor = vec4(couleur * uIntensite, 1.0);
 }

@@ -1,5 +1,5 @@
 // Curseur personnalisé : un point précis et un anneau qui le suit avec retard.
-// L'anneau change d'état au survol des éléments interactifs et de la supernova.
+// L'anneau change d'état au survol des éléments interactifs et du trou noir.
 // Désactivé sur écran tactile.
 //
 // Attributs reconnus sur n'importe quel élément :
@@ -80,12 +80,12 @@ export default function Curseur() {
       point.current.style.transform = `translate3d(${p.px}px, ${p.py}px, 0)`;
       cercle.current.style.transform = `translate3d(${etat.x.toFixed(2)}px, ${etat.y.toFixed(2)}px, 0)`;
 
-      // État : élément survolé, sinon la supernova si le pointeur passe dessus.
+      // État : élément survolé, sinon le trou noir si le pointeur passe dessus.
       let { mode } = etat.survol;
       if (mode === 'defaut') {
-        const nova = scene.ecran.nova;
-        const portee = Math.max(nova.rayon * 1.15, 56);
-        if (nova.visible && scene.allumage > 0.9 && scene.pose.noyau > 0.3 && Math.hypot(p.px - nova.x, p.py - nova.y) < portee) mode = 'astre';
+        const trou = scene.ecran.trou;
+        const portee = Math.max(trou.rayon * 1.6, 56);
+        if (trou.visible && scene.allumage > 0.9 && Math.hypot(p.px - trou.x, p.py - trou.y) < portee) mode = 'astre';
       }
       if (mode !== etat.mode) {
         etat.mode = mode;

@@ -59,9 +59,9 @@ export const scene = {
 
   // Écrit par la 3D pour l'interface : positions à l'écran, en pixels.
   ecran: {
-    nova: { x: 0, y: 0, rayon: 0, unite: 100, visible: false },
-    etoiles: [
-      { x: 0, y: 0, visible: false },
+    trou: { x: 0, y: 0, rayon: 0, unite: 100, visible: false }, // centre et rayon de l'ombre
+    trous: [
+      { x: 0, y: 0, visible: false }, // les deux trous noirs du chapitre « Équipe »
       { x: 0, y: 0, visible: false },
     ],
   },

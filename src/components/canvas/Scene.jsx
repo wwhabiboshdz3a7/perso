@@ -10,7 +10,7 @@ import { forcerPalier, palierForce } from '../../lib/qualite.js';
 import { abonner, scene } from '../../state/scene.js';
 import PostTraitement from './PostTraitement.jsx';
 import Regie from './Regie.jsx';
-import Supernova from './Supernova.jsx';
+import TrouNoir from './TrouNoir.jsx';
 
 // Essais depuis la console du navigateur : `__vitrine.forcerPalier('haute')`.
 scene.forcerPalier = (cle) => {
@@ -92,7 +92,7 @@ export default function Scene({ surPremiereImage, surErreur }) {
     >
       <color attach="background" args={[marque.couleurs.fond]} />
       <Regie />
-      <Supernova key={reglages.cle} />
+      <TrouNoir key={reglages.cle} />
       <PostTraitement />
       <Temoin surPremiereImage={surPremiereImage} surImageStable={() => setFige(true)} />
       <Garde surErreur={surErreur} />

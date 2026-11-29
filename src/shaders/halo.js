@@ -1,7 +1,7 @@
 // Anneau halo : le motif de signature (le « o » qui brille). Un anneau plat,
 // dessiné dans le shader d'un plan : corps net, lueur douce, énergie qui circule.
-// Il sert aussi de repère aux étapes (perle et graduations) et, en tirets,
-// de tracé d'orbite pour l'étoile double.
+// Posé sur l'anneau de photons du trou noir, il sert aussi de repère aux étapes
+// (perle et graduations).
 
 export const haloVertex = /* glsl */ `
 varying vec2 vUv;
@@ -23,7 +23,6 @@ uniform float uOpacite;
 uniform float uInterne;     // lueur sombre à l'intérieur (façon éclipse)
 uniform float uRepere;      // angle de la perle-repère (tours)
 uniform float uGraduations; // visibilité des quatre graduations
-uniform float uTirets;      // 0 : anneau plein ; sinon nombre de tirets
 uniform float uLueur;       // ampleur du halo lumineux
 
 varying vec2 vUv;
@@ -34,7 +33,6 @@ void main() {
   float r = length(vUv);
   float d = abs(r - uRayon);
   float angle = atan(vUv.y, vUv.x);
-  float tour = angle / TAU + 0.5; // 0 → 1 autour de l'anneau
 
   // Corps de l'anneau, bords adoucis sur un pixel.
   float flou = fwidth(r) * 1.5;
@@ -46,15 +44,9 @@ void main() {
   // L'énergie circule lentement le long de l'anneau.
   float flux = 0.82 + 0.18 * sin(angle * 2.0 - uTemps * 0.5) * sin(angle * 5.0 + uTemps * 0.23);
 
-  float tirets = 1.0;
-  if (uTirets > 0.5) {
-    float motif = fract(tour * uTirets + uTemps * 0.01);
-    tirets = smoothstep(0.0, 0.06, motif) * (1.0 - smoothstep(0.5, 0.56, motif));
-  }
-
   // Un anneau fin doit briller fort pour exister ; un anneau épais garde sa couleur ambre.
   float eclat = mix(2.3, 1.05, smoothstep(0.008, 0.03, uEpaisseur));
-  vec3 couleur = uCouleur * (corps * eclat * flux * tirets + lueur * tirets);
+  vec3 couleur = uCouleur * (corps * eclat * flux + lueur);
 
   if (uGraduations > 0.001) {
     // Graduations : quatre traits fins à cheval sur l'anneau (haut, droite, bas, gauche).

@@ -38,8 +38,13 @@ test('les trois paliers sont ordonnés du plus léger au plus riche', () => {
     assert.ok(leger.fluide.grille < riche.fluide.grille, 'grille du fluide');
     assert.ok(leger.fluide.pression <= riche.fluide.pression, 'itérations de pression');
     assert.ok(leger.post.bloom <= riche.post.bloom, 'niveaux de lueur');
+    // Marche de rayons du trou noir : plus de pas, plus fins, et plus de pixels.
+    assert.ok(leger.lentille.pas < riche.lentille.pas, 'pas de la marche de rayons');
+    assert.ok(leger.lentille.finesse > riche.lentille.finesse, 'longueur des pas');
+    assert.ok(leger.lentille.echelle < riche.lentille.echelle, 'résolution de la lentille');
   }
-  assert.equal(PALIERS.haute.particules, 72000);
+  // Le palier le plus riche reste raisonnable pour un portable (60 images/s visées).
+  assert.ok(PALIERS.haute.lentille.pas <= 140 && PALIERS.haute.lentille.echelle <= 0.85);
 });
 
 test('à 60 images/s, le palier remonte d’un cran après quatre fenêtres', () => {

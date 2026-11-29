@@ -1,132 +1,164 @@
-// Particules : des dizaines de milliers de grains en orbite autour du noyau,
-// entièrement animés sur le GPU (aucun calcul par particule côté processeur).
-//
-// Chaque grain a une orbite (rayon, inclinaison, nœud, phase), une place dans
-// le treillis (attribut `position`) et quatre nombres aléatoires.
-import { RAMPE } from './bruit.js';
-import { NB_ONDES } from './ondes.js';
+// Particules : la matière qui tombe dans le trou noir. Chaque grain est un
+// filet de lumière (un segment : sa position et celle d'un instant plus tôt),
+// entièrement animé sur le GPU. Trois familles :
+//   - la matière accrétée, qui spirale dans le plan du disque jusqu'à l'horizon,
+//     de plus en plus vite et de plus en plus chaude ;
+//   - une poussière lointaine, ivoire et gris lune, qui tourne lentement ;
+//   - au chapitre « Formules », deux orbites : une serrée et rapide, une ample et lente.
+// Les positions sont exprimées dans le repère du disque (unité : rayon de l'horizon).
+import { RAMPE } from './rampe.js';
 
 export const particulesVertex = /* glsl */ `
-#define NB ${NB_ONDES}
-attribute vec4 aOrbite; // rayon, inclinaison, nœud, phase
 attribute vec4 aGraine;
+attribute float aBout; // 0 : queue du filet, 1 : tête
 
 uniform float uTemps;
 uniform float uRotation;   // angle accumulé, accéléré par le défilement
-uniform float uEchelle;    // pixels par unité de scène à une unité de distance
-uniform float uTailleMax;
-uniform float uTaille;
-uniform float uOpacite;
 uniform float uDispersion;
-uniform float uTreillis;
-uniform float uAngleTreillis;
-uniform float uDisque;
 uniform float uAgitation;
+uniform float uOrbites;
 uniform float uAllumage;
+uniform float uOpacite;
+uniform float uTaille;
 uniform float uAttraction;
 uniform float uAspect;
+uniform vec4 uCorpsA;      // position locale, masse
+uniform vec4 uCorpsB;
+uniform float uRayonA;
+uniform float uRayonB;
 uniform vec2 uPointeurLent;
 uniform vec2 uPointeurTresLent;
 uniform vec2 uElan;
-uniform float uOndes[NB];
-uniform float uOndeForces[NB];
+uniform vec2 uOnde;        // onde d'événement : rayon (unités locales), intensité
 uniform sampler2D uFluide; // champ de vitesse du fluide visqueux
 uniform float uCouplage;
-uniform float uGainTreillis; // compense les grains superposés sur un même point du treillis
+uniform vec4 uOmbreA;      // centre de l'ombre (repère de la caméra), rayon (unités de scène)
+uniform vec4 uOmbreB;
+uniform vec3 uEncre;
+uniform vec3 uGris;
+uniform vec3 uAnneau;
 
 varying vec3 vCouleur;
 varying float vAlpha;
 
 ${RAMPE}
 
-mat2 tourner(float a) {
-  float c = cos(a);
-  float s = sin(a);
-  return mat2(c, -s, s, c);
+const float TAU = 6.2831853;
+
+// Matière accrétée : position au moment s (0 → 1) de sa chute.
+vec3 chute(float s, vec4 g, vec4 corps, float rayonExt) {
+  float m = max(corps.w, 1e-3);
+  float depart = mix(4.5, max(rayonExt, 5.0), pow(g.z, 0.7)) * uDispersion;
+  // Lente dérive vers l'intérieur, puis plongée rapide après la dernière orbite stable.
+  float r = depart * pow(1.0 - s, 0.62) + 0.9 * s;
+  float theta = g.y * TAU + 11.0 * (1.0 / r - 1.0 / depart) + uRotation * 0.9 * pow(r / 3.0, -1.5);
+  float epaisseur = (g.w - 0.5) * 0.09 * r * (1.0 + uAgitation * 0.6);
+  vec3 p = vec3(cos(theta) * r, epaisseur, sin(theta) * r);
+  // Turbulence lente.
+  p.xz += uAgitation * 0.06 * r * vec2(sin(uTemps * 0.37 + g.x * 40.0), cos(uTemps * 0.31 + g.z * 40.0));
+  return corps.xyz + p * m;
+}
+
+// Deux orbites : la première serrée et rapide, la seconde ample et lente.
+vec3 orbite(float decalage, vec4 g) {
+  bool serree = g.y < 0.42;
+  float r = serree ? 4.6 + (g.z - 0.5) * 0.5 : 10.0 + (g.z - 0.5) * 1.1;
+  float allure = serree ? 1.15 : 0.24;
+  float theta = g.x * TAU + (uTemps + uRotation * 2.0) * allure - decalage * allure;
+  return vec3(cos(theta) * r, (g.w - 0.5) * 0.12, sin(theta) * r);
+}
+
+// Masque : un grain situé derrière l'ombre d'un trou noir est caché par elle.
+float cache(vec3 p, vec4 ombre) {
+  if (ombre.w <= 0.0) return 1.0;
+  float dp = length(p);
+  if (dp < length(ombre.xyz)) return 1.0;
+  vec3 dir = p / dp;
+  float ecart = length(ombre.xyz - dir * dot(ombre.xyz, dir));
+  return smoothstep(ombre.w * 0.9, ombre.w * 1.15, ecart);
 }
 
 void main() {
-  float rayon0 = aOrbite.x;
+  vec4 g = aGraine;
+  float famille = g.w; // < 0.78 : matière accrétée ; au-delà : poussière lointaine
+  vec3 p;
+  float chaleur;
+  float alpha;
+  vec3 couleur;
 
-  // Orbite képlérienne : plus on est près du noyau, plus on tourne vite.
-  float allure = 0.6 / pow(max(rayon0, 0.6), 1.5);
-  float sens = aGraine.w < 0.07 ? -1.0 : 1.0;
-  float angle = aOrbite.w + (uTemps * 0.22 + uRotation * 3.2) * allure * sens;
-  vec3 p = vec3(cos(angle), 0.0, sin(angle)) * rayon0 * uDispersion;
+  if (famille < 0.78) {
+    // Chaque grain fait une chute complète en 20 à 45 secondes, puis recommence.
+    float allure = 0.022 + 0.028 * fract(g.x * 7.31);
+    float s = fract(g.x + uTemps * allure + uRotation * allure * 0.6);
+    float queue = max(s - 0.0055 - 0.006 * fract(g.z * 13.7), 0.0);
+    bool versB = uCorpsB.w > 0.0 && fract(g.y * 3.7) < 0.5;
+    vec4 corps = versB ? uCorpsB : uCorpsA;
+    float rayonExt = versB ? uRayonB : uRayonA;
+    vec3 tete = chute(s, vec4(g.xyz, fract(g.w * 5.3)), corps, rayonExt);
+    vec3 avant = chute(queue, vec4(g.xyz, fract(g.w * 5.3)), corps, rayonExt);
+    vec3 spirale = mix(avant, tete, aBout);
+    vec3 cercle = orbite(1.0 - aBout, g) * max(uCorpsA.w + uCorpsB.w, 0.05);
+    p = mix(spirale, cercle, uOrbites);
 
-  // Pulsation subtile.
-  p *= 1.0 + 0.022 * sin(uTemps * 0.7 + aGraine.x * 6.2831);
-
-  p.yz = tourner(aOrbite.y * (1.0 - 0.9 * uDisque)) * p.yz; // inclinaison du plan
-  p.xz = tourner(aOrbite.z) * p.xz;                          // orientation du nœud
-
-  // Turbulence lente.
-  vec3 q = p * 0.8 + aGraine.xyz * 6.2831;
-  p += uAgitation * 0.11 * vec3(sin(q.y + uTemps * 0.31), sin(q.z + uTemps * 0.27), sin(q.x + uTemps * 0.23));
-
-  // Ondes de choc : le front pousse les grains et les fait briller.
-  float distance0 = length(p);
-  float eclat = 0.0;
-  for (int i = 0; i < NB; i++) {
-    float largeur = 0.2 + 0.07 * uOndes[i];
-    float ecart = (distance0 - uOndes[i]) / largeur;
-    eclat += exp(-ecart * ecart) * uOndeForces[i];
+    float r = length(tete.xz - corps.xz) / max(corps.w, 1e-3);
+    chaleur = clamp(pow(3.0 / max(r, 0.5), 1.05), 0.0, 1.0);
+    // Elle apparaît doucement au bord du disque et s'éteint en passant l'horizon.
+    alpha = smoothstep(0.0, 0.08, s) * smoothstep(1.4, 2.6, r) * (0.3 + 0.5 * chaleur);
+    couleur = rampe(chaleur * 0.85) * (0.45 + 0.7 * chaleur * chaleur);
+    // Aux orbites : des filets d'ambre, plus vifs sur l'orbite rapide.
+    vec3 couleurOrbite = mix(uAnneau, uCoeur, g.y < 0.42 ? 0.45 : 0.1) * (g.y < 0.42 ? 1.5 : 0.9);
+    couleur = mix(couleur, couleurOrbite, uOrbites);
+    alpha = mix(alpha, 0.55 + 0.45 * g.z, uOrbites);
+  } else {
+    // Poussière lointaine : une coquille large, qui tourne lentement.
+    float r = (9.0 + 13.0 * pow(g.z, 0.8)) * uDispersion;
+    float inclinaison = acos(1.0 - 2.0 * fract(g.y * 5.1));
+    // Un point à peine étiré dans le sens de sa course.
+    float theta = g.x * TAU + uTemps * 0.02 + uRotation * 0.08 - 0.0025 * (1.0 - aBout);
+    p = vec3(cos(theta) * sin(inclinaison), cos(inclinaison) * 0.6, sin(theta) * sin(inclinaison)) * r;
+    p *= max(uCorpsA.w + uCorpsB.w, 0.05);
+    chaleur = 0.0;
+    couleur = mix(uGris, uEncre, fract(g.y * 9.1)) * 0.55;
+    alpha = 0.35 + 0.65 * fract(g.z * 3.3);
   }
-  p += normalize(p + 1e-4) * eclat * 0.26;
 
-  // Allumage : les grains jaillissent du centre, chacun avec son retard.
-  float ouverture = clamp(uAllumage * 1.5 - aGraine.y * 0.5, 0.0, 1.0);
-  ouverture = 1.0 - pow(1.0 - ouverture, 4.0);
-  p *= mix(0.04, 1.0, ouverture);
+  // Onde d'événement : le front pousse les grains et les fait briller.
+  float distance0 = length(p);
+  float e = (distance0 - uOnde.x) / 1.4;
+  float eclat = exp(-e * e) * uOnde.y;
+  p += normalize(p + 1e-4) * eclat * 0.5;
+  alpha *= 1.0 + eclat * 1.5;
 
-  // Treillis : le nuage s'ordonne, grain après grain.
-  float ordre = clamp(uTreillis * 1.75 - aGraine.x * 0.75, 0.0, 1.0);
-  ordre = ordre * ordre * (3.0 - 2.0 * ordre);
-  vec3 place = position;
-  place.xz = tourner(uAngleTreillis) * place.xz;
-  place.yz = tourner(0.3) * place.yz;
-  p = mix(p, place, ordre);
+  // Allumage : la matière apparaît avec le disque.
+  alpha *= smoothstep(0.25, 0.9, uAllumage);
 
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
+  alpha *= cache(mv.xyz, uOmbreA) * cache(mv.xyz, uOmbreB);
   vec4 clip = projectionMatrix * mv;
   vec2 ndc = clip.xy / clip.w;
   vec2 format = vec2(uAspect, 1.0);
 
   // Pointeur : chaque grain vise une traîne plus ou moins retardée du pointeur.
   // Les grains suivent donc le geste avec inertie, comme brassés dans un liquide épais.
-  vec2 cible = mix(uPointeurLent, uPointeurTresLent, aGraine.z);
+  vec2 cible = mix(uPointeurLent, uPointeurTresLent, g.z);
   vec2 versCible = (cible - ndc) * format;
   float proximite = dot(versCible, versCible);
-  vec2 deplacement = versCible * exp(-proximite / 0.085) * 0.4;
-  deplacement += uElan * format * exp(-proximite / 0.2) * 0.055 * (0.35 + aGraine.z);
-  deplacement *= uAttraction;
+  vec2 deplacement = versCible * exp(-proximite / 0.06) * 0.22;
+  deplacement += uElan * format * exp(-proximite / 0.16) * 0.04 * (0.35 + g.z);
+  deplacement *= uAttraction * (1.0 - uOrbites * 0.7);
 
   // Fluide visqueux : les grains sont emportés par le courant simulé.
   vec2 courant = texture2D(uFluide, ndc * 0.5 + 0.5).xy;
-  deplacement += courant * uCouplage;
+  deplacement += courant * uCouplage * (1.0 - uOrbites * 0.8);
 
   deplacement.x /= uAspect;
-  clip.xy += deplacement * clip.w * (1.0 - 0.75 * ordre);
+  clip.xy += deplacement * clip.w;
   gl_Position = clip;
 
-  // Taille : perspective, plafonnée ; un grain plus petit qu'un pixel pâlit au lieu de scintiller.
-  float profondeur = max(-mv.z, 0.01);
-  float taille = uTaille * mix(0.5 + 1.9 * pow(aGraine.w, 4.0), 1.15, ordre);
-  float pixels = taille * uEchelle / profondeur;
-  float alpha = uOpacite * ouverture * mix(0.18 + 0.82 * aGraine.x * aGraine.x, uGainTreillis, ordre);
-  alpha *= smoothstep(0.12, 1.5, profondeur); // les grains qui frôlent la caméra s'effacent
-  alpha *= 0.78 + 0.22 * sin(uTemps * (0.8 + aGraine.y * 2.6) + aGraine.z * 40.0);
-  if (pixels < 1.2) {
-    alpha *= pixels / 1.2;
-    pixels = 1.2;
-  }
-  gl_PointSize = min(pixels, uTailleMax);
-  vAlpha = alpha;
-
-  // Couleur : chaude près du noyau, plus froide au loin ; claire et précise dans le treillis.
-  float chaleur = clamp(1.08 - (rayon0 - 1.3) / 5.2, 0.0, 1.0) * (0.5 + 0.5 * aGraine.y) + eclat * 0.45;
-  vec3 couleur = rampe(chaleur) * (0.5 + 0.75 * chaleur) * (1.0 + eclat * 1.6);
-  vCouleur = mix(couleur, mix(uAmbre, uCoeur, 0.35 + 0.65 * aGraine.y) * 0.9, ordre * 0.85);
+  // Les grains qui frôlent la caméra s'effacent.
+  alpha *= smoothstep(0.15, 1.6, -mv.z);
+  vAlpha = alpha * uOpacite * mix(0.15, 1.0, aBout);
+  vCouleur = couleur * (1.0 + eclat * 1.2);
 }
 `;
 
@@ -135,10 +167,6 @@ precision highp float;
 varying vec3 vCouleur;
 varying float vAlpha;
 void main() {
-  vec2 c = gl_PointCoord - 0.5;
-  float d = dot(c, c) * 4.0; // 0 au centre, 1 au bord
-  float disque = exp(-d * 4.2) - 0.015;
-  if (disque <= 0.0) discard;
-  gl_FragColor = vec4(vCouleur * disque * vAlpha, 1.0);
+  gl_FragColor = vec4(vCouleur * vAlpha, 1.0);
 }
 `;
