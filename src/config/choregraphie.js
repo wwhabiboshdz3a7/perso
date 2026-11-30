@@ -175,7 +175,7 @@ export const POSES = {
   formules: (l, { portrait }) => {
     // D'abord à droite du titre, de trois quarts ; puis, quand les cartes
     // arrivent, au centre et vu de face, entre les deux cartes.
-    const entree = seuilDoux(0.3, 0.52, l);
+    const entree = seuilDoux(0.26, 0.58, l);
     return {
       camZ: 14,
       ecranX: portrait ? 0 : melanger(0.46, 0, entree),
@@ -232,14 +232,19 @@ export const POSES = {
   equipe: (l, { e }) => {
     const fusion = seuilDoux(TEMPS_EQUIPE.fusion[0], TEMPS_EQUIPE.fusion[1], e);
     const renaissance = seuilDoux(TEMPS_EQUIPE.renaissance[0], TEMPS_EQUIPE.renaissance[1], e);
+    // À la sortie du bloc, le disque s'apaise déjà : le contact suit.
+    const apaisement = seuilDoux(TEMPS_EQUIPE.sortie[0] - 0.02, 1, e);
     return {
       camY: 0,
       camZ: 12.5,
-      ecranY: melanger(0.06, 0.36, renaissance), // le trou noir né de la fusion monte : le texte tient dessous
+      // Le couple tient sous le titre et à droite de son début ; le trou noir né
+      // de la fusion monte ensuite : le texte final tient dessous.
+      ecranX: melanger(0.1, 0, renaissance),
+      ecranY: melanger(-0.1, 0.36, renaissance),
       masse: melanger(1.0, 1.25, renaissance),
       inclinaison: melanger(0.42, 0.24, renaissance),
       roulis: 0.08,
-      disque: melanger(1, 1.1, renaissance),
+      disque: melanger(1, 1.1, renaissance) * (1 - 0.6 * apaisement),
       rayonDisque: melanger(8, 10, renaissance),
       partOpacite: 0.45,
       dispersion: 1.15,
@@ -250,7 +255,7 @@ export const POSES = {
       fluide: 0.7,
       bloom: melanger(0.9, 1.1, renaissance),
       parallaxe: 0.6,
-      portrait: { camZ: 22, ecranY: melanger(0.1, 0.38, renaissance) },
+      portrait: { camZ: 22, ecranX: 0, ecranY: melanger(0.1, 0.38, renaissance) },
       bas: { camZ: 14, ecranX: melanger(0.3, 0.45, renaissance), ecranY: melanger(-0.1, 0.2, renaissance) },
     };
   },

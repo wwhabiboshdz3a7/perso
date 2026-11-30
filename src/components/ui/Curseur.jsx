@@ -83,9 +83,10 @@ export default function Curseur() {
       // État : élément survolé, sinon le trou noir si le pointeur passe dessus.
       let { mode } = etat.survol;
       if (mode === 'defaut') {
+        // Seulement quand le trou noir est un astre à l'écran, pas le grand cadre du contact.
         const trou = scene.ecran.trou;
-        const portee = Math.max(trou.rayon * 1.6, 56);
-        if (trou.visible && scene.allumage > 0.9 && Math.hypot(p.px - trou.x, p.py - trou.y) < portee) mode = 'astre';
+        const portee = Math.max(trou.rayon * 1.3, 56);
+        if (trou.visible && trou.rayon < 170 && scene.allumage > 0.9 && Math.hypot(p.px - trou.x, p.py - trou.y) < portee) mode = 'astre';
       }
       if (mode !== etat.mode) {
         etat.mode = mode;

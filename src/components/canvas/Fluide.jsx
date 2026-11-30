@@ -142,11 +142,14 @@ export default function Fluide() {
         simulation.eclabousser(p.x, p.y, p.tx * trou.rs * 18 * pas, p.ty * trou.rs * 18 * pas, source.chaleur * debit * ambiance * pas, trou.rs * 0.6);
       }
       // Le défilement nourrit le disque : la matière entre par les deux bouts du grand axe.
-      const tirage = scene.capture ? 0 : Math.min(Math.abs(scene.vitesse), 3);
-      if (tirage > 0.04) {
+      // Un saut rapide (lien du menu) ne dépose rien : la matière jaillirait en gouttes
+      // éparses pendant que le trou noir traverse l'écran.
+      const vitesse = Math.abs(scene.vitesse);
+      const tirage = scene.capture || vitesse > 2.2 ? 0 : Math.min(vitesse, 1.2);
+      if (tirage > 0.04 && systeme.binaire < 0.05) {
         for (const angle of [0, Math.PI]) {
           pointDuDisque(trou, aspect, 8.5, angle + t * 0.2, p);
-          simulation.eclabousser(p.x, p.y, p.tx * tirage * trou.rs * 9 * pas, p.ty * tirage * trou.rs * 9 * pas, tirage * 2.2 * debit * pas, trou.rs * 1.1);
+          simulation.eclabousser(p.x, p.y, p.tx * tirage * trou.rs * 9 * pas, p.ty * tirage * trou.rs * 9 * pas, tirage * 1.1 * debit * pas, trou.rs * 0.8);
         }
       }
     };

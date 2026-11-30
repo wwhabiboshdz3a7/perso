@@ -46,37 +46,37 @@ function calculerSysteme(pose, dt) {
   echelle4.makeScale(systeme.echelle, systeme.echelle, systeme.echelle);
   systeme.repere.multiplyMatrices(rotation4, echelle4).setPosition(systeme.centre);
 
-  // Un trou noir, ou deux. `fusion` vaut 1 quand le couple n'en forme plus qu'un :
-  // le trou noir né de la fusion est alors le même que celui des autres chapitres.
+  // Un trou noir, ou deux. En entrant dans le chapitre « Équipe », le trou noir
+  // se dédouble : les deux corps s'écartent (`ecart`), tournent l'un autour de
+  // l'autre, puis se rapprochent et fusionnent. La masse totale reste 1 : il n'y
+  // a jamais d'instant sans trou noir, ni de trou noir qui rétrécit d'un coup.
   const b = borner(pose.binaire);
   const separation = Math.max(0, pose.separation);
-  const fusion = 1 - seuilDoux(0.0, 0.5, separation);
-  const seul = fusion + (1 - fusion) * (1 - seuilDoux(0.0, 0.5, b));
-  const couple = (1 - fusion) * 0.5 * seuilDoux(0.5, 1.0, b);
-  systeme.binaire = couple > 0 ? 1 - fusion : 0;
-  systeme.approche = couple > 0 ? (1 - borner(separation / POSE_NEUTRE.separation)) * b : 0;
+  const ecart = separation * seuilDoux(0.0, 1.0, b);
+  const fusion = 1 - seuilDoux(0.0, 0.5, ecart);
+  systeme.binaire = ecart > 0.02 ? 1 - fusion : 0;
+  systeme.approche = systeme.binaire > 0 ? (1 - borner(separation / POSE_NEUTRE.separation)) * seuilDoux(0.85, 1, b) : 0;
 
   // Les deux corps tournent d'autant plus vite qu'ils sont proches (loi de Kepler).
   if (scene.capture || scene.mouvementReduit) {
     systeme.phaseOrbitale = scene.temps * 0.45 + systeme.approche * systeme.approche * 9;
   } else {
-    const vitesse = 0.45 * Math.min(9, Math.pow(POSE_NEUTRE.separation / Math.max(separation, 0.8), 1.5));
+    const vitesse = 0.45 * Math.min(9, Math.pow(POSE_NEUTRE.separation / Math.max(ecart, 0.8), 1.5));
     systeme.phaseOrbitale += dt * (vitesse * pose.rotation + Math.abs(scene.vitesse) * 0.8);
   }
 
-  if (couple > 0) {
-    // Le couple : deux masses égales. Pendant la fusion, la masse totale reste 1.
-    const total = seul + 2 * couple;
-    const demi = separation / 2;
+  if (systeme.binaire > 0) {
+    // Le couple : deux masses égales, une moitié chacune.
+    const demi = ecart / 2;
     const angle = systeme.phaseOrbitale;
-    systeme.a.set(Math.cos(angle) * demi, 0, Math.sin(angle) * demi, (total / 2) * apparition);
-    systeme.b.set(-Math.cos(angle) * demi, 0, -Math.sin(angle) * demi, (total / 2) * apparition);
+    systeme.a.set(Math.cos(angle) * demi, 0, Math.sin(angle) * demi, 0.5 * apparition);
+    systeme.b.set(-Math.cos(angle) * demi, 0, -Math.sin(angle) * demi, 0.5 * apparition);
     // Mini-disques : chacun s'arrête avant la moitié du chemin vers l'autre,
     // puis ils se fondent en un seul disque au moment de la fusion.
-    const mini = Math.min(pose.rayonDisque, (0.42 * separation) / Math.max(total / 2, 0.05));
+    const mini = Math.min(pose.rayonDisque, (0.42 * ecart) / 0.5);
     systeme.rayonA = systeme.rayonB = mini + (pose.rayonDisque - mini) * fusion;
   } else {
-    systeme.a.set(0, 0, 0, seul * apparition);
+    systeme.a.set(0, 0, 0, apparition);
     systeme.b.set(0, 0, 0, 0);
     systeme.rayonA = pose.rayonDisque;
     systeme.rayonB = 0;
@@ -136,7 +136,7 @@ export default function Regie() {
     const corps = scene.ecran.trous;
     versEcran(systeme.mondeA, camera, taille, corps[0]);
     versEcran(systeme.mondeB, camera, taille, corps[1]);
-    const lisibles = systeme.binaire > 0.95 && pose.binaire > 0.9 && pose.separation > 3.2;
+    const lisibles = systeme.binaire > 0.95 && pose.binaire > 0.95 && pose.separation > 3.2;
     corps[0].visible = corps[1].visible = lisibles;
     // Rayon de l'ombre et du mini-disque de chaque corps, en pixels (place des étiquettes).
     corps[0].ombre = pixelsParUnite * OMBRE * systeme.echelle * systeme.a.w;

@@ -104,6 +104,9 @@ function demanderMesure() {
   mesureDemandee = true;
 }
 
+// Endroit lu avant un changement de largeur (voir initialiserScene).
+let ancrage = null;
+
 /** Mesure la position des chapitres dans la page. */
 export function mesurerChapitres() {
   mesureDemandee = false;
@@ -115,6 +118,11 @@ export function mesurerChapitres() {
   }
   scene.chapitres.sort((a, b) => a.haut - b.haut);
   scene.hauteurPage = document.documentElement.scrollHeight;
+  if (ancrage) {
+    const { chapitre, part } = ancrage;
+    ancrage = null;
+    if (scene.chapitres.includes(chapitre) && !scene.pause) allerVers(chapitre.haut + part * chapitre.hauteur, { immediat: true });
+  }
 }
 
 /**
@@ -158,6 +166,9 @@ export function brancherDefilement(instance) {
  */
 export function allerVers(cible, options = {}) {
   const decalage = options.decalage ?? 0;
+  // Saut immédiat : la scène prend aussitôt la pose d'arrivée, sans traverser
+  // en accéléré tous les chapitres intermédiaires.
+  if (options.immediat) premierePose = true;
   if (lenis) {
     const saut = options.immediat ? { immediate: true, force: true } : null;
     lenis.scrollTo(cible, { offset: decalage, duration: options.duree ?? 1.6, easing: (t) => 1 - Math.pow(1 - t, 4), ...saut, ...options.lenis });
@@ -248,7 +259,8 @@ export function allumer() {
 const contexte = { portrait: false, bas: false, aspect: 1, e: 0 };
 let defilementPrecedent = 0;
 let premierePose = true;
-let fusionPrecedente = 0;
+let separationRetenue = POSE_NEUTRE.separation;
+let separationPrecedente = POSE_NEUTRE.separation;
 const pointeurPrecedent = { x: 0, y: 0 };
 
 function actualiserFenetre() {
@@ -313,7 +325,10 @@ function actualiserChapitres() {
   }
   // La distance entre les deux trous noirs n'a de sens que là où ils existent :
   // on ne la fond pas avec les chapitres où le couple de trous noirs est absent.
-  if (binaire > 1e-3) scene.cible.separation = separation / binaire;
+  // Hors du chapitre « Équipe », on garde la dernière distance connue : en le
+  // quittant par le bas, les deux trous noirs restent fondus en un seul.
+  if (binaire > 1e-3) separationRetenue = separation / binaire;
+  scene.cible.separation = separationRetenue;
 
   if (dominant.id !== scene.chapitre) {
     scene.chapitre = dominant.id;
@@ -371,9 +386,10 @@ function actualiser(dt) {
   }
 
   // Fusion des deux trous noirs : les ondes gravitationnelles partent au moment du contact.
-  const fusion = scene.pose.binaire > 0.5 ? 1 - borner(scene.pose.separation / 0.5) : 0;
-  if (fusion >= 0.98 && fusionPrecedente < 0.98 && !scene.capture) declencherOnde(1.4);
-  fusionPrecedente = fusion;
+  //    (Seulement quand la distance passe sous le seuil dans le chapitre, pas en y revenant par le bas.)
+  const separation = scene.pose.separation;
+  if (scene.pose.binaire > 0.9 && separation < 0.02 && separationPrecedente >= 0.02 && !scene.capture) declencherOnde(1.4);
+  separationPrecedente = separation;
 }
 
 let initialisee = false;
@@ -384,6 +400,14 @@ export function initialiserScene() {
   initialisee = true;
   actualiserFenetre();
   window.addEventListener('resize', () => {
+    // Quand la largeur change, la page se recompose et sa hauteur aussi : on
+    // retient l'endroit lu (chapitre et progression) pour y revenir après la
+    // nouvelle mesure. Un simple changement de hauteur (barre d'adresse d'un
+    // téléphone) ne déplace rien.
+    if (window.innerWidth !== scene.largeur && !ancrage && scene.chapitres.length) {
+      const chapitre = scene.chapitres.find((c) => c.id === scene.chapitre);
+      if (chapitre) ancrage = { chapitre, part: (scene.defilement - chapitre.haut) / chapitre.hauteur };
+    }
     actualiserFenetre();
     demanderMesure();
   });

@@ -203,7 +203,8 @@ void main() {
   // Les crêtes de l'onde s'éclairent à peine : on voit l'espace onduler.
   vec3 perp0 = (o - cm) - dot(o - cm, d) * d;
   float b0 = length(perp0);
-  float vague = 0.0;
+  float vague = 0.0;   // crêtes de l'onde de fusion
+  float spirale = 0.0; // crêtes de la spirale de l'approche
   if (b0 > 1e-4 && (uOnde.y > 0.001 || uSpirale.x > 0.0001)) {
     vec3 u = perp0 / b0;
     // Onde d'événement (allumage, fusion) : un train de fronts qui s'éloigne.
@@ -218,7 +219,7 @@ void main() {
     float bras = sin(b0 * 1.1 + 2.0 * (angle - uSpirale.y));
     float portee = smoothstep(1.0, 4.0, b0) * exp(-b0 * 0.04);
     decalage += uSpirale.x * bras * portee;
-    vague += uSpirale.x * 1.6 * pow(max(bras, 0.0), 6.0) * portee;
+    spirale += uSpirale.x * pow(max(bras, 0.0), 8.0) * portee;
     o += u * decalage;
   }
 
@@ -306,7 +307,7 @@ void main() {
 
   vec3 ciel = englouti ? vec3(0.0) : uFond + champEtoiles(uVersMonde * dirFinale) * uEtoiles;
   vec3 anneau = (anneauPhotons(o, d, uCorpsA) + anneauPhotons(o, d, uCorpsB)) * uAnneauEclat;
-  gl_FragColor = vec4(couleur + trans * (ciel + anneau + uAnneau * vague * 0.16), 1.0);
+  gl_FragColor = vec4(couleur + trans * (ciel + anneau + uAnneau * (vague * 0.14 + spirale * 0.035)), 1.0);
 }
 `;
 
