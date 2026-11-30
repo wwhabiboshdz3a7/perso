@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Journal — Interior Moderna (concept 3D)</title>
+<meta name="description" content="Unofficial concept redesign of the Interior Moderna Journal, with a scroll-driven 3D product story.">
+<meta name="theme-color" content="#ecebe7">
+<link rel="preload" href="fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="vendor/three.module.min.js">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314130f'/%3E%3Ctext x='32' y='45' font-family='Georgia' font-size='38' text-anchor='middle' fill='%23ecebe7'%3EM%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+
+<div class="loader" id="loader" aria-hidden="true">
+  <span class="loader__mark">Interior <i>M</i>oderna</span>
+  <span class="loader__bar"><span id="loaderBar"></span></span>
+</div>
+
+<a class="skip" href="#essays">Skip to essays</a>
+
+<div class="announce" role="note">
+  <div class="announce__track">
+    <span>November 23–30 · The Annual Event · 20% off lighting, mirrors and art · 10% off furniture · Applied automatically at checkout</span>
+    <span aria-hidden="true">November 23–30 · The Annual Event · 20% off lighting, mirrors and art · 10% off furniture · Applied automatically at checkout</span>
+  </div>
+</div>
+
+<header class="nav" id="nav">
+  <a class="nav__logo" href="#top" aria-label="Interior Moderna, back to top">Interior <i>M</i>oderna</a>
+  <nav class="nav__links" aria-label="Main">
+    <a href="#collection">The Catalog</a>
+    <a href="#studio">IM Studio</a>
+    <a href="#trade">Trade</a>
+    <a href="#essays" class="is-active">Journal</a>
+  </nav>
+  <a class="nav__cta" href="#subscribe">Subscribe</a>
+</header>
+
+<main id="top">
+
+  <!-- ===== 3D SCROLL STORY ===== -->
+  <section class="story" id="story" aria-label="Gourd Chrome floor lamp, a 3D story">
+    <div class="story__sticky">
+      <canvas id="gl" aria-hidden="true"></canvas>
+      <img class="story__fallback" src="img/gourd.webp" alt="Gourd Chrome floor lamp: stacked chrome forms crowned by an opal globe" width="1254" height="1254">
+
+      <div class="story__hud" aria-hidden="true">
+        <span class="hud__num" id="hudNum">01</span>
+        <span class="hud__line"><span id="hudFill"></span></span>
+        <span class="hud__num">05</span>
+      </div>
+
+      <div class="chapter is-on" data-chapter="0">
+        <p class="eyebrow">The Journal · Nº 14 · November 2026</p>
+        <h1 class="display">Objects of<br><em>presence.</em></h1>
+        <p class="lede">Essays on objects and rooms, read through one piece: the Gourd Chrome floor lamp. Scroll to take it apart.</p>
+        <span class="scrollcue">Scroll</span>
+      </div>
+
+      <div class="chapter chapter--right" data-chapter="1">
+        <p class="eyebrow">I · Silhouette</p>
+        <h2 class="display display--md">One continuous form,<br><em>worked until it earns the room.</em></h2>
+        <p class="lede">Six turned volumes, stacked on a single axis. From across the room it reads as one gesture, not as a lamp.</p>
+      </div>
+
+      <div class="chapter" data-chapter="2">
+        <p class="eyebrow">II · Anatomy</p>
+        <h2 class="display display--md">Every part,<br><em>in its own light.</em></h2>
+        <ul class="parts" id="parts">
+          <li><b>01</b> Opal glass globe, mouth-blown</li>
+          <li><b>02</b> Six spun-steel gourds, mirror-polished</li>
+          <li><b>03</b> Weighted plinth, Ø 34 cm</li>
+        </ul>
+      </div>
+
+      <div class="chapter chapter--right" data-chapter="3">
+        <p class="eyebrow">III · Materiality</p>
+        <h2 class="display display--md">Decoration is added to a room.<br><em>Material is what the room is made of.</em></h2>
+        <div class="swatches" role="group" aria-label="Finish">
+          <button type="button" class="swatch is-on" data-finish="chrome"><span style="--c:linear-gradient(135deg,#fff,#8d9196 45%,#f4f4f4 60%,#5b5f63)"></span>Chrome</button>
+          <button type="button" class="swatch" data-finish="brass"><span style="--c:linear-gradient(135deg,#fff3c4,#b58a35 45%,#f7dc8b 60%,#6d4f18)"></span>Brass</button>
+          <button type="button" class="swatch" data-finish="black"><span style="--c:linear-gradient(135deg,#6b6b6b,#141414 45%,#3a3a3a 60%,#050505)"></span>Gunmetal</button>
+        </div>
+      </div>
+
+      <div class="chapter" data-chapter="4">
+        <p class="eyebrow">IV · Light as object</p>
+        <h2 class="display display--md">When the sun goes,<br><em>the object stays.</em></h2>
+        <p class="lede">Gourd Chrome Floor Lamp. 20% off lighting, mirrors and art during the Annual Event, through November 30.</p>
+        <a class="btn" href="#collection">Shop the collection</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FEATURED ESSAYS ===== -->
+  <section class="essays" id="essays" aria-labelledby="essaysTitle">
+    <div class="essays__head">
+      <p class="eyebrow">Featured</p>
+      <h2 class="h2" id="essaysTitle">The <em>Journal</em></h2>
+      <p class="muted">Drag, or keep scrolling.</p>
+    </div>
+    <div class="rail" id="rail">
+      <div class="rail__track" id="railTrack"></div>
+    </div>
+  </section>
+
+  <!-- ===== LIBRARY ===== -->
+  <section class="library" aria-labelledby="libTitle">
+    <div class="library__head">
+      <h2 class="h2" id="libTitle">The <em>library</em></h2>
+      <div class="filters" id="filters" role="group" aria-label="Filter essays"></div>
+    </div>
+    <ol class="library__list" id="libList"></ol>
+    <div class="peek" id="peek" aria-hidden="true"><img alt=""></div>
+  </section>
+
+  <!-- ===== QUOTE ===== -->
+  <section class="quote">
+    <img src="img/process.webp" alt="The founder in the workshop" loading="lazy" width="1350" height="1800">
+    <blockquote>
+      <p>“Every piece begins with a material. We learn how it bends, reflects, and wears, and then ask what else it could become. One finish, carried through a mirror, a shelf, a bed.”</p>
+      <footer>Cole — Founder</footer>
+    </blockquote>
+  </section>
+
+  <!-- ===== COLLECTION ===== -->
+  <section class="collection" id="collection" aria-labelledby="colTitle">
+    <div class="collection__head">
+      <h2 class="h2" id="colTitle">The Chrome <em>Collection</em></h2>
+      <a class="link" href="https://interiormoderna.com/" target="_blank" rel="noopener">View all →</a>
+    </div>
+    <div class="products" id="products"></div>
+  </section>
+
+  <!-- ===== STUDIO + TRADE ===== -->
+  <section class="duo">
+    <article class="duo__card" id="studio">
+      <img src="img/mirage-desk.webp" alt="Chrome Mirage Desk" loading="lazy" width="1400" height="1400">
+      <div>
+        <p class="eyebrow">IM Studio · Chrome Mirage Desk · Ready to Incubate</p>
+        <h3 class="h3">Concepts, <em>before they're built.</em></h3>
+        <p class="muted">IM Studio is our laboratory, where new pieces are incubated and shared before they're built.</p>
+        <a class="link" href="#studio">Explore the studio →</a>
+      </div>
+    </article>
+    <article class="duo__card" id="trade">
+      <img src="img/astra.webp" alt="Astra Credenza" loading="lazy" width="1254" height="1254">
+      <div>
+        <p class="eyebrow">Trade Program</p>
+        <h3 class="h3">For those who <em>buy for clients.</em></h3>
+        <p class="muted">For interior designers, architects, and developers. Trade pricing, first access to new collections, and a dedicated advisor from inquiry to delivery.</p>
+        <a class="link" href="#trade">Learn more →</a>
+      </div>
+    </article>
+  </section>
+
+  <!-- ===== SUBSCRIBE ===== -->
+  <section class="subscribe" id="subscribe" aria-labelledby="subTitle">
+    <p class="eyebrow">Subscribe to the Journal</p>
+    <h2 class="display display--md" id="subTitle">Read our <em>point of view.</em></h2>
+    <p class="muted">Essays on objects and rooms, new pieces before they go public, and what IM Studio is building. A few notes a month.</p>
+    <form class="form" id="form" novalidate>
+      <label class="sr" for="email">Email address</label>
+      <input id="email" type="email" placeholder="Email address" autocomplete="email" required>
+      <button class="btn" type="submit">Subscribe</button>
+      <p class="form__msg" id="formMsg" role="status"></p>
+    </form>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="foot__brand">
+    <span class="nav__logo">Interior <i>M</i>oderna</span>
+    <p class="muted">Sculptural furniture, lighting, mirrors, and wall art. Objects of presence: designed to anchor a room, not fill it.</p>
+  </div>
+  <div class="foot__cols">
+    <div><h4>Catalog</h4><a href="#collection">Mirrors</a><a href="#collection">Lighting</a><a href="#collection">Wall Art</a><a href="#collection">Furniture</a></div>
+    <div><h4>Studio</h4><a href="#studio">About</a><a href="#studio">IM Studio</a><a href="#trade">Trade Program</a><a href="#essays">The Journal</a></div>
+  </div>
+  <p class="foot__legal">© 2026 Interior Moderna · New York — Unofficial concept redesign built as a coding exercise. Photography and text belong to Interior Moderna.</p>
+</footer>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>
