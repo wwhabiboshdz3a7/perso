@@ -409,7 +409,7 @@ export function villa(night = 0) {
 /** Moteur de rendu. `live` : page web (anticrénelage, densité de pixels bornée) ; sinon : image fixe hors ligne. */
 export function renderer(canvas, w, h, live = false) {
   const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: !live, preserveDrawingBuffer: !live, powerPreference: 'high-performance' });
-  r.setPixelRatio(live ? Math.min(window.devicePixelRatio || 1, 1.75) : 1);
+  r.setPixelRatio(live ? Math.min(window.devicePixelRatio || 1, 1.5) : 1);
   r.setSize(w, h, false);
   r.toneMapping = THREE.ACESFilmicToneMapping;
   r.outputColorSpace = THREE.SRGBColorSpace;

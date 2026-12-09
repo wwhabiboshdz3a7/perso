@@ -155,7 +155,7 @@ export function buildNight(r, quality = 'high') {
   let mirror = null;
   if (hi) {
     house.traverse((o) => { if (o.isMesh && o.geometry.type === 'PlaneGeometry' && o.material.color?.getHex() === 0x0d2a2e) o.visible = false; });
-    mirror = new Reflector(new THREE.PlaneGeometry(pw, pd), { textureWidth: 1024, textureHeight: 512, color: 0x6f9fae, clipBias: 0.003 });
+    mirror = new Reflector(new THREE.PlaneGeometry(pw, pd), { textureWidth: 512, textureHeight: 256, color: 0x6f9fae, clipBias: 0.003 });
     mirror.rotation.x = -Math.PI / 2; mirror.position.set(px, 0.04, pz);
     scene.add(mirror);
   }
