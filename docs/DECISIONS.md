@@ -12,9 +12,9 @@ Les choix qui engagent, et pourquoi. Chacun peut être revu ; les conséquences 
 
 **Prix vides plutôt qu'inventés.** Aucun prix, chiffre, avis ou adresse n'est inventé : la base est livrée vide, et un champ vide n'est pas affiché. Les images sont des rendus de la maquette, signalés « Image de synthèse ».
 
-**Rendus précalculés, pas de 3D en direct.** La maquette est rendue une fois (three.js sans écran) en séquences d'images ; le site les fait défiler. Résultat : fluide sur un téléphone modeste, rien à télécharger de lourd au démarrage, aucune dépendance 3D en production.
+**Visite 3D en direct, avec repli.** Décision révisée à la demande du propriétaire : l'accueil est une scène three.js (WebGL) de nuit, bleu et or, où la caméra suit le défilement, du jardin jusqu'au séjour par la baie ouverte. La 3D (environ 150 ko compressés) ne se charge qu'après la page. Trois niveaux de qualité selon l'appareil (miroir d'eau et halo seulement sur les appareils puissants) ; si les premières images sont trop lentes, la définition baisse, puis la scène cède la place à une image fixe. Sans WebGL ou en mouvement réduit : image fixe et textes à la suite. Les mêmes modules produisent les images fixes (`npm run renders`), si bien que la scène en direct et les images ne divergent jamais.
 
-**Vite sans framework, DOM construit sans `innerHTML`.** Deux sites statiques légers, aucune injection HTML possible depuis une donnée. GSAP + ScrollTrigger pour les univers, Lenis pour le défilement.
+**Vite sans framework, DOM construit sans `innerHTML`.** Deux sites statiques légers, aucune injection HTML possible depuis une donnée. GSAP + ScrollTrigger pour piloter la visite, Lenis pour le défilement.
 
 **CSP stricte, styles posés par script.** `script-src 'self'` et `style-src 'self'` sans `unsafe-inline`. Les positions calculées (calendrier, barres de prix) passent par le CSSOM, que la CSP autorise, et non par des attributs `style`. Conséquence : la CSP est générée à la construction avec l'adresse Supabase ; il faut reconstruire si elle change.
 

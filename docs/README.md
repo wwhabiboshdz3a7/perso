@@ -4,7 +4,7 @@ Deux sites et une base :
 
 | Dossier | Rôle | Adresse en production |
 |---|---|---|
-| `apps/vitrine` | Le site public : cinq univers, fiches logement, réservation, suivi, espace séjour, pages légales, FR/EN. | domaine principal |
+| `apps/vitrine` | Le site public : visite 3D de la villa au défilement, fiches logement, réservation, suivi, espace séjour, pages légales, FR/EN. | domaine principal |
 | `apps/backoffice` | La console du propriétaire et du personnel : calendrier, réservations, paiements, prix, iCal, ménage, messages, comptes, journal. PWA, double authentification obligatoire. | **sous-domaine séparé**, aucun lien depuis la vitrine |
 | `supabase/` | Base Postgres (RLS partout), fonctions Edge (Deno), tâches planifiées, tests d'attaque. | projet Supabase |
 
