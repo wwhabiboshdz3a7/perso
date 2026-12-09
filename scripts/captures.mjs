@@ -53,7 +53,7 @@ async function vitrine(name, opts, fractions) {
 async function console_(name, opts, mobile) {
   const { ctx, page, shot } = await session(name, opts);
   // Une demande de séjour pour que les écrans ne soient pas vides (saisie par ce script, en démo).
-  await page.goto(BASE + 'logement/?id=appartement'); await page.locator('#reserver').scrollIntoViewIfNeeded();
+  await page.goto(BASE + 'logement/?id=villa'); await page.locator('#reserver').scrollIntoViewIfNeeded();
   const days = page.locator('#reserver .days button');
   await days.nth(6).click(); await days.nth(9).click();
   await page.fill('[name=guest_name]', 'Louis Exemple'); await page.fill('[name=guest_email]', 'louis@example.com');

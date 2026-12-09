@@ -1,4 +1,4 @@
-# La Duranne : réservation en direct, villa et appartement
+# La Duranne : réservation en direct, la villa
 
 Deux sites et une base :
 

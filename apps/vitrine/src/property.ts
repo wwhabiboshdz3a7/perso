@@ -38,7 +38,7 @@ function render(p: Property, cat: Catalog) {
   const img = cover ? api.photoUrl(cover.path) : isVilla ? `${root}renders/nuit/facade.webp` : null;
   const title = h('h1', { class: 'title' }, h('span', { class: 'l' }));
   fancyTitle(title.firstElementChild as HTMLElement, name(p));
-  const line = field(p, 'line') || (isVilla ? t.villa_line : p.id === 'appartement' ? t.apt_line : '');
+  const line = field(p, 'line') || (isVilla ? t.villa_line : '');
   const head = h('section', { class: `p-head${img ? '' : ' plain'}` },
     img && h('img', { class: 'p-cover', src: img, alt: '', width: 2400, height: 1350, fetchpriority: 'high' }),
     h('div', { class: 'p-veil', 'aria-hidden': 'true' }),

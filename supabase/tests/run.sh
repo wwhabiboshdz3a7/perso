@@ -30,7 +30,7 @@ grep -oE "(ok : .*|--- .* ---)" "$OUT"; rm -f "$OUT"
 # ---- 50 clics simultanés sur « Payer » avec la même clé : 1 seule réservation, 1 seule session
 echo "50 réservations simultanées avec la même clé d'idempotence…"
 for i in $(seq 1 50); do
-  psql -qXtA -c "set role service_role; select create_booking_tx('{\"ref\":\"ZZ$(printf %06d $i)\",\"property_id\":\"appartement\",\"check_in\":\"2027-06-01\",\"check_out\":\"2027-06-05\",\"adults\":2,\"children\":0,\"kind\":\"payment\",\"idempotency_key\":\"cinquante-clics-0000000001\",\"request_hash\":\"h50\"}'::jsonb)->>'ref';" &
+  psql -qXtA -c "set role service_role; select create_booking_tx('{\"ref\":\"ZZ$(printf %06d $i)\",\"property_id\":\"villa\",\"check_in\":\"2027-06-01\",\"check_out\":\"2027-06-05\",\"adults\":2,\"children\":0,\"kind\":\"payment\",\"idempotency_key\":\"cinquante-clics-0000000001\",\"request_hash\":\"h50\"}'::jsonb)->>'ref';" &
 done > /tmp/villas_refs_$$ 2>&1
 wait
 N=$(psql -qXtA -c "select count(*) from bookings where idempotency_key = 'cinquante-clics-0000000001'")
@@ -40,7 +40,7 @@ echo "ok : 50 clics -> 1 réservation, la même référence renvoyée 50 fois"
 
 # ---- 50 clics simultanés avec des clés différentes sur les mêmes dates : 1 seule gagne
 for i in $(seq 1 50); do
-  psql -qXtA -c "set role service_role; select coalesce(create_booking_tx('{\"ref\":\"YY$(printf %06d $i)\",\"property_id\":\"appartement\",\"check_in\":\"2027-07-01\",\"check_out\":\"2027-07-05\",\"adults\":2,\"children\":0,\"kind\":\"payment\",\"idempotency_key\":\"course-aux-dates-$(printf %010d $i)\",\"request_hash\":\"h\"}'::jsonb)->>'error','ok');" &
+  psql -qXtA -c "set role service_role; select coalesce(create_booking_tx('{\"ref\":\"YY$(printf %06d $i)\",\"property_id\":\"villa\",\"check_in\":\"2027-07-01\",\"check_out\":\"2027-07-05\",\"adults\":2,\"children\":0,\"kind\":\"payment\",\"idempotency_key\":\"course-aux-dates-$(printf %010d $i)\",\"request_hash\":\"h\"}'::jsonb)->>'error','ok');" &
 done > /tmp/villas_race_$$ 2>&1
 wait
 WIN=$(grep -c '^ok$' /tmp/villas_race_$$ || true); rm -f /tmp/villas_race_$$

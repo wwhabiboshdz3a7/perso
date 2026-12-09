@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { CONSOLE, requestStay, watchErrors } from './helpers.ts';
 
-const PAGES = ['', 'logement/?id=villa', 'logement/?id=appartement', 'mentions-legales/', 'confidentialite/', 'conditions/', 'en/booking/', 'reservation/'];
+const PAGES = ['', 'logement/?id=villa', 'mentions-legales/', 'confidentialite/', 'conditions/', 'en/booking/', 'reservation/'];
 
 test('chaque page se charge sans erreur ni débordement horizontal', async ({ page }) => {
   const errors = watchErrors(page);
@@ -54,8 +54,8 @@ test('cinquante clics : une seule demande enregistrée', async ({ page }, info) 
 
 test('dates déjà prises : refusées', async ({ page }, info) => {
   test.skip(info.project.name !== 'ordinateur');
-  await requestStay(page, 'appartement', 5, 8, 'Premier Voyageur');
-  await page.goto('logement/?id=appartement');
+  await requestStay(page, 'villa', 5, 8, 'Premier Voyageur');
+  await page.goto('logement/?id=villa');
   await page.locator('#reserver').scrollIntoViewIfNeeded();
   // Les nuits prises sont marquées (le serveur refuse tout chevauchement ; l'arrivée un jour de départ reste possible).
   await expect(page.locator('#reserver .days .busy')).toHaveCount(3);

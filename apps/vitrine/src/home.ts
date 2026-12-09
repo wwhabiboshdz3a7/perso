@@ -68,7 +68,7 @@ function build(cat: Catalog | null) {
       h('div', { class: 'stay-text' },
         h('p', { class: 'kicker' }, h('span', { class: 'no' }, String(i + 1).padStart(2, '0')), ' ', p.district || t.place),
         title,
-        (field(p, 'line') || (p.id === 'villa' ? t.villa_line : p.id === 'appartement' ? t.apt_line : '')) && h('p', { class: 'line' }, field(p, 'line') || (p.id === 'villa' ? t.villa_line : t.apt_line)),
+        (field(p, 'line') || (p.id === 'villa' ? t.villa_line : '')) && h('p', { class: 'line' }, field(p, 'line') || t.villa_line),
         facts.length ? h('p', { class: 'facts-line' }, facts.join(' · ')) : null,
         p.price_from != null && h('p', { class: 'price' }, t.from, ' ', h('b', {}, eur(p.price_from)), ' ', t.per_night),
         h('div', { class: 'actions' },
