@@ -32,6 +32,13 @@ const Input = z.discriminatedUnion('action', [
   z.strictObject({ action: z.literal('create_user'), email: z.string().trim().toLowerCase().email().max(160), role: z.enum(['owner', 'staff', 'admin']),
     display_name: z.string().trim().min(1).max(120), property_ids: z.array(prop).max(20).default([]) }),
   z.strictObject({ action: z.literal('export_guest'), booking_id: uuid }),
+  // Réglages généraux : admin uniquement ; le secret des tâches planifiées n'est ni lu ni modifiable ici.
+  z.strictObject({ action: z.literal('save_settings'), settings: z.strictObject({
+    cancellation_fr: z.string().trim().max(3000), cancellation_en: z.string().trim().max(3000),
+    refund_full_days: z.number().int().min(0).max(365), refund_half_days: z.number().int().min(0).max(365),
+    photo_retention_days: z.number().int().min(7).max(730), guest_data_months: z.number().int().min(12).max(120),
+    notify_email: z.string().trim().toLowerCase().email().max(160).nullable(), mail_from: z.string().trim().max(160).nullable(),
+  }).refine((x) => x.refund_half_days <= x.refund_full_days, 'Le remboursement partiel doit commencer après le remboursement total.') }),
 ]);
 
 async function booking(id: string) {
@@ -191,6 +198,14 @@ serve(async (req) => {
       }
       await audit(c, 'create_user', 'user_roles', uid, null, { role: i.role, properties: i.property_ids });
       return { id: uid };
+    }
+
+    case 'save_settings': {
+      if (!c.roles.includes('admin')) throw new HttpError(403, 'Réservé à l’administrateur.');
+      const { error } = await admin.from('app_settings').update(i.settings).eq('id', 1);
+      if (error) throw new HttpError(400, 'Réglages refusés.');
+      await audit(c, 'save_settings', 'app_settings', '1', null, i.settings);   // en plus du déclencheur (avant / après)
+      return { ok: true };
     }
 
     case 'export_guest': {
