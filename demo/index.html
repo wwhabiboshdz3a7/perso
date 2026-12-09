@@ -8,80 +8,96 @@
   <title>La Duranne · villa et appartement à Aix-en-Provence</title>
   <meta name="description" content="Une villa et un appartement à la Duranne, Aix-en-Provence. Réservation directe.">
   <meta property="og:title" content="La Duranne · villa et appartement">
-  <meta property="og:image" content="renders/still/crepuscule.jpg">
-  <meta name="theme-color" content="#14181B">
+  <meta property="og:image" content="renders/nuit/large.jpg">
+  <meta name="theme-color" content="#0C1626">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="preload" as="image" href="renders/turn/00.webp" media="(min-width: 900px)">
-  <script type="module" crossorigin src="./assets/home-DJNLQRx7.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/chrome-9ypyMsMa.js">
+  <link rel="preload" as="image" href="renders/nuit/large.webp" media="(min-width: 760px)">
+  <script type="module" crossorigin src="./assets/home-BnpFxmAv.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/chrome-oaQWpQ2_.js">
   <link rel="modulepreload" crossorigin href="./assets/dates-CdVEZgPS.js">
-  <link rel="modulepreload" crossorigin href="./assets/calendar-BDSos0bb.js">
-  <link rel="stylesheet" crossorigin href="./assets/chrome-B5KY6880.css">
-  <link rel="stylesheet" crossorigin href="./assets/calendar-CZsFCCCO.css">
+  <link rel="modulepreload" crossorigin href="./assets/calendar-hOMnd5E1.js">
+  <link rel="stylesheet" crossorigin href="./assets/chrome-DAl0CGrD.css">
+  <link rel="stylesheet" crossorigin href="./assets/calendar-neA3Yfps.css">
 </head>
-<body class="home is-loading">
+<body class="home">
   <a class="skip" href="#main" data-t="skip">Aller au contenu</a>
 
-  <div class="loader" aria-hidden="true">
-    <div class="dial"><i class="needle"></i></div>
-  </div>
-
   <header class="top">
+    <a class="cell cell-l" href="#logements" data-t="stays">Les logements</a>
     <a class="mark" href="./"><em>La</em> Duranne</a>
     <nav class="top-nav">
-      <a href="#reserver" data-t="book_t">Réserver</a>
-      <button type="button" class="lang" data-lang></button>
+      <button type="button" class="cell lang" data-lang></button>
+      <a class="cell cell-book" href="#reserver" data-t="book_t">Réserver</a>
     </nav>
   </header>
 
   <main id="main">
-    <!-- 1. Ouverture — le matin, la chaux. La maquette tourne, son ombre fait l'aiguille. -->
-    <section class="u u-open" data-ink="#14181B" data-blend="multiply" aria-labelledby="t-open">
-      <div class="u-stage">
-        <h1 id="t-open" class="title">
-          <span class="l"><span class="serif" data-t="open_t1">À son</span></span>
-          <span class="l"><span class="sans" data-t="open_t2">heure.</span></span>
-        </h1>
-        <p class="line" data-t="open_line"></p>
-        <div class="object">
-          <canvas class="object-shadow" aria-hidden="true"></canvas>
-          <canvas class="object-model" role="img" aria-label=""></canvas>
-          <img class="object-still" src="renders/still/hero.png" alt="" width="1600" height="1200">
-          <small class="synth" data-t="synth"></small>
+    <!-- La visite : une scène 3D en direct, la caméra avance avec le défilement, du ciel jusqu'au séjour. -->
+    <section class="tour" aria-labelledby="t-open">
+      <div class="tour-stage">
+        <canvas class="scene" role="img" aria-label=""></canvas>
+        <picture class="scene-still">
+          <source media="(max-width: 759px)" srcset="renders/nuit/large-m.webp">
+          <img src="renders/nuit/large.webp" alt="" width="2400" height="1350">
+        </picture>
+        <div class="veil" aria-hidden="true"></div>
+
+        <div class="ch ch-open" data-from="0" data-to=".1">
+          <p class="kicker" data-t="place"></p>
+          <h1 id="t-open" class="title"><span class="l"><i>La</i> Duranne</span></h1>
+          <p class="line" data-t="open_line"></p>
         </div>
+        <div class="ch ch-l" data-from=".13" data-to=".27">
+          <p class="kicker"><span class="no">01</span> <span data-t="ch1_k"></span></p>
+          <h2 class="title title-m"><span class="l" data-t="ch1_t"></span></h2>
+          <p class="line" data-t="ch1_line"></p>
+        </div>
+        <div class="ch ch-r" data-from=".3" data-to=".44">
+          <p class="kicker"><span class="no">02</span> <span data-t="ch2_k"></span></p>
+          <h2 class="title title-m"><span class="l" data-t="ch2_t"></span></h2>
+          <p class="line" data-t="ch2_line"></p>
+        </div>
+        <div class="ch ch-l" data-from=".47" data-to=".6">
+          <p class="kicker"><span class="no">03</span> <span data-t="ch3_k"></span></p>
+          <h2 class="title title-m"><span class="l" data-t="ch3_t"></span></h2>
+          <p class="line" data-t="ch3_line"></p>
+        </div>
+        <div class="ch ch-r" data-from=".66" data-to=".86">
+          <p class="kicker"><span class="no">04</span> <span data-t="ch4_k"></span></p>
+          <h2 class="title title-m"><span class="l" data-t="ch4_t"></span></h2>
+          <p class="line" data-t="ch4_line"></p>
+        </div>
+        <div class="ch ch-end" data-from=".9" data-to="1.01">
+          <h2 class="title title-m"><span class="l" data-t="ch5_t"></span></h2>
+          <a class="btn btn-gold" href="#reserver" data-t="ch5_cta"></a>
+        </div>
+
         <p class="hint" aria-hidden="true"><span data-t="scroll"></span><i></i></p>
+        <div class="progress" aria-hidden="true"><i></i></div>
+        <small class="synth" data-t="synth_tour"></small>
       </div>
     </section>
 
-    <!-- Univers des logements : construits à partir de la base (un par logement publié). -->
-    <div class="universes"></div>
-
-    <!-- 5. Le lieu — le soir. Le jour tombe sur la maquette. -->
-    <section class="u u-lieu" data-ink="#E2A55B" data-blend="screen" aria-labelledby="t-lieu">
-      <div class="u-stage">
-        <canvas class="dusk" role="img" aria-label=""></canvas>
-        <img class="dusk-still" src="renders/still/crepuscule.webp" alt="" width="2400" height="1350">
-        <div class="shutter shutter-a" aria-hidden="true"></div>
-        <div class="shutter shutter-b" aria-hidden="true"></div>
-        <div class="lieu-text">
-          <h2 id="t-lieu" class="title title-s"><span class="l"><span class="serif" data-t="lieu_t">Le lieu</span></span></h2>
-          <p class="line" data-t="lieu_line"></p>
-        </div>
-        <small class="synth" data-t="synth"></small>
-      </div>
+    <!-- Les logements, depuis la base (un par logement publié). -->
+    <section class="stays" id="logements" aria-labelledby="t-stays">
+      <header class="sec-head">
+        <p class="kicker" data-t="stays"></p>
+        <h2 id="t-stays" class="title title-m"><span class="l" data-t="stays_t"></span></h2>
+      </header>
+      <div class="stay-list"></div>
     </section>
 
-    <!-- 6. Réserver — retour au matin : la boucle du cadran se ferme. -->
-    <section class="u u-book" id="reserver" data-ink="#14181B" data-blend="multiply" aria-labelledby="t-book">
-      <div class="sweep" aria-hidden="true"></div>
-      <div class="book-inner">
-        <h2 id="t-book" class="title title-s"><span class="l"><span class="serif" data-t="book_t">Réserver</span></span></h2>
-        <div class="book-list"></div>
-      </div>
+    <section class="book-sec" id="reserver" aria-labelledby="t-book">
+      <header class="sec-head">
+        <p class="kicker" data-t="dates"></p>
+        <h2 id="t-book" class="title title-m"><span class="l" data-t="book_t"></span></h2>
+      </header>
+      <div class="book-list"></div>
     </section>
   </main>
 
   <footer class="foot">
+    <a class="mark" href="./"><em>La</em> Duranne</a>
     <p data-t="place"></p>
     <nav>
       <a href="conditions/" data-t="terms"></a>

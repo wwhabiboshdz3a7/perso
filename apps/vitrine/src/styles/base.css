@@ -29,6 +29,7 @@
   color-scheme: light;
 }
 
+html { scroll-padding-top: calc(var(--head) + 1rem); }
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 html.lenis, html.lenis body { height: auto; }
@@ -70,7 +71,7 @@ button { font: inherit; color: inherit; }
 .top {
   position: fixed; inset: 0 0 auto; z-index: 40; height: var(--head);
   display: grid; grid-template-columns: 1fr auto 1fr; align-items: stretch;
-  background: color-mix(in srgb, var(--navy) 94%, transparent); color: var(--ivory);
+  background: var(--navy); color: var(--ivory);
   border-bottom: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);
 }
 .cell {
