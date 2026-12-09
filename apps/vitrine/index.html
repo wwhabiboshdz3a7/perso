@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>La Duranne — villa et appartement à Aix-en-Provence</title>
+  <meta name="description" content="Une villa et un appartement à la Duranne, Aix-en-Provence. Réservation directe.">
+  <meta property="og:title" content="La Duranne — villa et appartement">
+  <meta property="og:image" content="renders/still/crepuscule.jpg">
+  <meta name="theme-color" content="#14181B">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" as="image" href="renders/turn/00.webp" media="(min-width: 900px)">
+  <script type="module" src="/src/home.ts"></script>
+</head>
+<body class="home is-loading">
+  <a class="skip" href="#main" data-t="skip">Aller au contenu</a>
+
+  <div class="loader" aria-hidden="true">
+    <div class="dial"><i class="needle"></i></div>
+  </div>
+
+  <header class="top">
+    <a class="mark" href="./"><em>La</em> Duranne</a>
+    <nav class="top-nav">
+      <a href="#reserver" data-t="book_t">Réserver</a>
+      <button type="button" class="lang" data-lang></button>
+    </nav>
+  </header>
+
+  <main id="main">
+    <!-- 1. Ouverture — le matin, la chaux. La maquette tourne, son ombre fait l'aiguille. -->
+    <section class="u u-open" data-ink="#14181B" data-blend="multiply" aria-labelledby="t-open">
+      <div class="u-stage">
+        <h1 id="t-open" class="title">
+          <span class="l"><span class="serif" data-t="open_t1">À son</span></span>
+          <span class="l"><span class="sans" data-t="open_t2">heure.</span></span>
+        </h1>
+        <p class="line" data-t="open_line"></p>
+        <div class="object">
+          <canvas class="object-shadow" aria-hidden="true"></canvas>
+          <canvas class="object-model" role="img" aria-label=""></canvas>
+          <img class="object-still" src="renders/still/hero.png" alt="" width="1600" height="1200">
+          <small class="synth" data-t="synth"></small>
+        </div>
+        <p class="hint" aria-hidden="true"><span data-t="scroll"></span><i></i></p>
+      </div>
+    </section>
+
+    <!-- Univers des logements : construits à partir de la base (un par logement publié). -->
+    <div class="universes"></div>
+
+    <!-- 5. Le lieu — le soir. Le jour tombe sur la maquette. -->
+    <section class="u u-lieu" data-ink="#E2A55B" data-blend="screen" aria-labelledby="t-lieu">
+      <div class="u-stage">
+        <canvas class="dusk" role="img" aria-label=""></canvas>
+        <img class="dusk-still" src="renders/still/crepuscule.webp" alt="" width="2400" height="1350">
+        <div class="shutter shutter-a" aria-hidden="true"></div>
+        <div class="shutter shutter-b" aria-hidden="true"></div>
+        <div class="lieu-text">
+          <h2 id="t-lieu" class="title title-s"><span class="l"><span class="serif" data-t="lieu_t">Le lieu</span></span></h2>
+          <p class="line" data-t="lieu_line"></p>
+        </div>
+        <small class="synth" data-t="synth"></small>
+      </div>
+    </section>
+
+    <!-- 6. Réserver — retour au matin : la boucle du cadran se ferme. -->
+    <section class="u u-book" id="reserver" data-ink="#14181B" data-blend="multiply" aria-labelledby="t-book">
+      <div class="sweep" aria-hidden="true"></div>
+      <div class="book-inner">
+        <h2 id="t-book" class="title title-s"><span class="l"><span class="serif" data-t="book_t">Réserver</span></span></h2>
+        <div class="book-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p data-t="place"></p>
+    <nav>
+      <a href="conditions/" data-t="terms"></a>
+      <a href="confidentialite/" data-t="privacy"></a>
+      <a href="mentions-legales/" data-t="legal"></a>
+    </nav>
+  </footer>
+</body>
+</html>

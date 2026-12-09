@@ -1,0 +1,63 @@
+/* Pages intérieures : même grammaire que l'accueil, en plus calme. */
+.page { padding: 0 var(--pad); }
+.p-head { min-height: 88svh; display: grid; grid-template-rows: 1fr auto; padding: 22vh 0 6vh; position: relative; }
+.p-head .title { font-size: clamp(3.8rem, 13vw, 15rem); }
+.p-head .meta { display: flex; justify-content: space-between; align-items: end; gap: 2rem; flex-wrap: wrap; }
+.p-head .meta .line { max-width: 34ch; }
+.p-head.colored { margin: 0 calc(var(--pad) * -1); padding-left: var(--pad); padding-right: var(--pad); color: var(--chalk); background: var(--u-color, var(--olive)); }
+
+.turn { position: relative; margin: 0 calc(var(--pad) * -1); height: 92svh; background: var(--chalk); cursor: grab; touch-action: pan-y; user-select: none; }
+.turn:active { cursor: grabbing; }
+.turn canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.turn .cap { position: absolute; left: var(--pad); bottom: var(--pad); display: flex; gap: 1.6rem; align-items: baseline; }
+.turn input[type=range] { position: absolute; left: 50%; bottom: var(--pad); width: min(320px, 50vw); transform: translateX(-50%); border: 0; accent-color: var(--ink); }
+
+.gallery { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--pad); margin: 14vh 0; }
+.gallery figure { margin: 0; }
+.gallery figure:nth-child(3n+1) { grid-column: 1 / span 8; }
+.gallery figure:nth-child(3n+2) { grid-column: 9 / span 4; align-self: end; }
+.gallery figure:nth-child(3n) { grid-column: 3 / span 7; }
+.gallery img { width: 100%; height: auto; }
+.gallery figcaption { margin-top: .7rem; }
+
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0; margin: 10vh 0; border-top: 1px solid var(--chalk-2); }
+.facts div { padding: 1.6rem 0; border-bottom: 1px solid var(--chalk-2); }
+.facts dt { font: 700 .66rem/1 var(--sans); letter-spacing: .16em; text-transform: uppercase; opacity: .6; }
+.facts dd { margin: .7rem 0 0; font: 300 italic 2.2rem/1 var(--serif); }
+.prose { max-width: 62ch; font-size: 1.08rem; line-height: 1.7; margin: 8vh 0; white-space: pre-line; }
+.amen { columns: 2 16rem; padding: 0; list-style: none; margin: 0 0 10vh; }
+.amen li { padding: .55rem 0; border-bottom: 1px solid var(--chalk-2); break-inside: avoid; }
+.reviews { display: grid; gap: 3rem; margin: 10vh 0; }
+.reviews blockquote { margin: 0; font: 300 italic clamp(1.3rem, 2vw, 1.8rem)/1.35 var(--serif); max-width: 40ch; }
+.reviews footer { margin-top: .8rem; }
+
+.book { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 5vw; padding: 14vh 0; border-top: 1px solid var(--chalk-2); }
+.book h2 { margin: 0 0 4vh; font: 280 italic clamp(3rem, 7vw, 7rem)/.9 var(--serif); font-variation-settings: 'opsz' 144, 'SOFT' 50; }
+.panel { display: grid; gap: 1.6rem; align-content: start; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; }
+.quote { border-top: 1px solid var(--ink); }
+.quote div { display: flex; justify-content: space-between; gap: 1rem; padding: .7rem 0; border-bottom: 1px solid var(--chalk-2); font-variant-numeric: tabular-nums; }
+.quote .total { font-weight: 700; }
+.quote .now { font: 300 italic 1.5rem/1 var(--serif); border-bottom: 0; padding-top: 1rem; }
+.note { font-size: .9rem; opacity: .75; margin: 0; }
+.hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+
+.legal { max-width: 68ch; padding: 22vh 0 14vh; }
+.legal h1 { font: 280 italic clamp(3rem, 8vw, 7rem)/.9 var(--serif); margin: 0 0 6vh; }
+.legal h2 { font: 700 .72rem/1 var(--sans); letter-spacing: .16em; text-transform: uppercase; margin: 4rem 0 1rem; }
+.legal p, .legal li { line-height: 1.7; }
+.todo { background: color-mix(in srgb, var(--amber) 30%, transparent); padding: 0 .25rem; }
+
+.state { min-height: 100svh; display: grid; align-content: center; gap: 2.4rem; padding: 18vh 0 12vh; max-width: 60rem; }
+.state .title { font-size: clamp(3rem, 9vw, 9rem); }
+.state dl { display: grid; grid-template-columns: auto 1fr; gap: .6rem 2.4rem; margin: 0; }
+.state dt { font: 700 .66rem/1.6 var(--sans); letter-spacing: .16em; text-transform: uppercase; opacity: .6; }
+.state dd { margin: 0; }
+
+@media (max-width: 860px) {
+  .book { grid-template-columns: 1fr; }
+  .gallery figure:nth-child(n) { grid-column: 1 / -1; }
+  .row2 { grid-template-columns: 1fr; }
+}
+.state > .btn, .state > p > .btn, .state .panel .btn { justify-self: start; }
+.state > .btn { width: auto; }
