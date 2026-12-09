@@ -13,23 +13,29 @@ const server = spawn('node', ['tests/e2e/serve.mjs'], { env: { ...process.env, P
 await new Promise((r) => setTimeout(r, 600));
 await rm(OUT, { recursive: true, force: true }); await mkdir(OUT, { recursive: true });
 
-const browser = await chromium.launch();
+// Moteur WebGL logiciel : la visite 3D tourne sans carte graphique (lentement, d'où l'horloge ralentie plus bas).
+const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const errors = [];
 async function session(name, opts) {
   const ctx = await browser.newContext({ locale: 'fr-FR', timezoneId: 'Europe/Paris', ...opts });
   const page = await ctx.newPage();
+  // Sans carte graphique, chaque image prend ~100 ms : on ralentit l'horloge vue par la page pour que
+  // le garde-fou de la visite ne bascule pas en image fixe pendant les captures.
+  await page.addInitScript(() => { const n = performance.now.bind(performance); performance.now = () => n() / 12; });
   page.on('pageerror', (e) => errors.push(`${name}: ${e.message}`));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(`${name}: ${m.text()}`); });
   const shot = async (file, wait = 900) => { await page.waitForTimeout(wait); await page.screenshot({ path: `${OUT}${name}-${file}.jpg`, type: 'jpeg', quality: 80 }); };
   return { ctx, page, shot };
 }
-const scrollTo = (page, f) => page.evaluate((f) => window.scrollTo(0, (document.documentElement.scrollHeight - innerHeight) * f), f);
+const tourTo = (page, f) => page.evaluate((f) => { const t = document.querySelector('.tour'); window.scrollTo(0, t.offsetTop + (t.offsetHeight - innerHeight) * f); }, f);
 
 async function vitrine(name, opts, fractions) {
   const { ctx, page, shot } = await session(name, opts);
-  await page.goto(BASE); await shot('01-chargement', 700); await page.waitForTimeout(2600);
+  await page.goto(BASE); await shot('01-ouverture', 7000);
   let i = 2;
-  for (const f of fractions) { await scrollTo(page, f); await shot(`${String(i++).padStart(2, '0')}-accueil`, 1900); }
+  for (const f of fractions) { await tourTo(page, f); await shot(`${String(i++).padStart(2, '0')}-visite`, 9000); }
+  await page.evaluate(() => document.querySelector('#logements').scrollIntoView()); await shot(`${String(i++).padStart(2, '0')}-logements`, 2500);
+  await page.evaluate(() => document.querySelector('#reserver').scrollIntoView()); await shot(`${String(i++).padStart(2, '0')}-disponibilites`, 2500);
   await page.goto(BASE + 'logement/?id=villa'); await shot('20-logement', 2200);
   await page.locator('#reserver').scrollIntoViewIfNeeded();
   const days = page.locator('#reserver .days button');
@@ -78,8 +84,8 @@ async function console_(name, opts, mobile) {
 }
 
 try {
-  await vitrine('ordinateur', { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 }, [0.06, 0.16, 0.27, 0.38, 0.5, 0.62, 0.74, 0.86, 1]);
-  await vitrine('telephone', { ...devices['iPhone 13'] }, [0.08, 0.25, 0.45, 0.65, 0.85, 1]);
+  await vitrine('ordinateur', { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 }, [0.2, 0.37, 0.53, 0.62, 0.76, 0.95]);
+  await vitrine('telephone', { ...devices['iPhone 13'] }, [0.2, 0.53, 0.76, 0.95]);
   await console_('ordinateur', { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 }, false);
   await console_('telephone', { ...devices['iPhone 13'] }, true);
 } finally { await browser.close(); server.kill(); }

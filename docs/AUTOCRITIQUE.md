@@ -21,9 +21,24 @@ Relecture faite sur les captures (`docs/captures/`, ordinateur et téléphone) a
 - **Promesse non tenue dans la purge** : l'écran disait « messages et signature effacés », la tâche nocturne ne le faisait pas. Elle le fait désormais.
 - **Message trompeur** : « la console vous le signale » quand les e-mails ne sont pas configurés n'était pas vrai. Elle le signale désormais après chaque acceptation ou refus.
 
+## Refonte bleu et or (accueil en 3D)
+
+Le propriétaire trouvait l'accueil générique. Ce qui a changé :
+
+- **Les couleurs** : bleu nuit `#0C1626`, or `#C9A45C` (or foncé `#7A5A22` pour le texte sur ivoire, contraste suffisant), ivoire `#F3EEE4`. Les anciens noms de variables pointent vers ces teintes, donc toutes les pages ont suivi.
+- **L'en-tête** : une barre bleu nuit en cases, séparées par des filets or, avec le nom au centre et « Réserver » en or, toujours visible.
+- **Les titres** : capitales droites en serif, petits mots en italique (« *Les* CYPRÈS *et le* CÈDRE »), composés automatiquement par `fancyTitle`.
+- **L'accueil** : une visite 3D en direct (voir DECISIONS). La maquette a gagné des cyprès, un cèdre et des oliviers modelés feuille à feuille, des haies de lavande et de buis, des transats, un parasol, un pool house avec pergola, et surtout un rez-de-chaussée creux et meublé, dans lequel on entre.
+- **Supprimés** : la tache d'encre du curseur, le chargeur à cadran, la maquette tournante à 72 images. La refonte a rendu les tics 4 et 5 ci-dessus sans objet.
+
+Défauts vus sur les captures de la visite, corrigés : une ouverture trop lointaine et trop sombre (caméra rapprochée), des rayures d'ombre sur les murs intérieurs (décalage d'ombre), des baies éclairées en aplat d'or (dégradé de lumière), une lavande bleu vif, un parasol sur la trajectoire de la caméra (déplacé), une barre de progression verticale qui grandissait en largeur.
+
 ## Ce qui reste à savoir
 
-- **Les images sont des rendus de la maquette**, signalés comme tels. Elles sont à remplacer par des photos avant la mise en ligne.
+- **L'intérieur de la visite est imaginé** pour la maquette : le texte du chapitre 4 le dit, et la mention « Image de synthèse · maquette d'intention » reste affichée. Les photos de la maison le remplaceront dans les fiches dès qu'elles seront ajoutées dans la console.
+- **La 3D n'a été vérifiée qu'en rendu logiciel** (sans carte graphique). Sur un vrai téléphone, la fluidité est à constater ; le garde-fou bascule de lui-même en image fixe si l'appareil est trop lent.
+
+- **Les images fixes sont des rendus de la maquette**, signalés comme tels. Elles sont à remplacer par des photos avant la mise en ligne.
 - **Les pages légales** (mentions, confidentialité, conditions) ont leur structure ; les blancs (SIRET, hébergeur, médiateur) sont à remplir par le propriétaire.
 - **La démo garde tout dans le navigateur** (stockage local). Rien n'est envoyé nulle part ; vider le cache remet la démo à zéro.
 - **GitHub Pages n'envoie aucun en-tête HTTP.** La démo s'appuie sur la CSP en balise `meta` ; `frame-ancestors`, HSTS et les autres en-têtes n'existent qu'avec Netlify, Vercel ou Cloudflare, configurés dans le dépôt.

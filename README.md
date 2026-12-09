@@ -9,7 +9,7 @@ Projets web personnels. Chaque branche est un site autonome, publiable tel quel 
 | `academy` | Plateforme de formation au code (C, Python, HTML/CSS, JS, C++, cyber, IA) et à la vidéo IA, du débutant à l'avancé, avec éditeur intégré. |
 | `nexora-v2` | Refonte complète du site de l'agence NEXORA. |
 | `sites/demos` (dossier) | **Catalogue de démos** en deux formules : Éco (23 sites vitrines, un par métier, chacun avec sa fonction métier) et Premium (8 métiers avec film piloté par le défilement, module 3D et assistant). Publié sur `…/perso/demos/`. |
-| `claude/adoring-carson-vefmd5` | **Villa et appartement à Aix-la-Duranne** : site de réservation directe (vitrine en cinq univers, paiement Stripe, espace séjour) et console de gestion sur un sous-domaine à part, sur Supabase. Démo publiée depuis `demo/`. Voir [`docs/README.md`](docs/README.md). |
+| `claude/adoring-carson-vefmd5` | **Villa et appartement à Aix-la-Duranne** : site de réservation directe (vitrine bleu et or avec visite 3D au défilement, paiement Stripe, espace séjour) et console de gestion sur un sous-domaine à part, sur Supabase. Démo publiée depuis `demo/`. Voir [`docs/README.md`](docs/README.md). |
 | `quai/mac` (dossier) | **Quai pour Mac** : petite appli locale. On y glisse un zip, elle l'envoie sur ce dépôt, lance la mise en ligne et rend le lien. Voir [`quai/mac/README.md`](quai/mac/README.md). |
 
 ## Publier sur Netlify

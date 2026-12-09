@@ -1,16 +1,14 @@
-// Page d'un logement : la maquette à faire tourner (villa), les faits saisis par le propriétaire,
+// Page d'un logement : un bandeau image, les faits saisis par le propriétaire,
 // le calendrier et la réservation. Le prix affiché vient toujours du serveur.
 import './styles/base.css';
 import './styles/home.css';
 import './styles/pages.css';
 import { api, ApiError, DEMO, idempotencyKeyFor, type Catalog, type Property, type QuoteResult } from './lib/api.ts';
-import { $, h, put, reducedMotion, siteRoot } from './lib/dom.ts';
-import { chrome } from './lib/chrome.ts';
+import { $, h, put, siteRoot } from './lib/dom.ts';
+import { chrome, fancyTitle } from './lib/chrome.ts';
 import { eur, field, L, lang, longDate, name, t } from './lib/i18n.ts';
 import { revealLines, smoothScroll } from './lib/motion.ts';
-import { frameUrls, preload, sequence } from './lib/sequence.ts';
 import { calendar } from './lib/calendar.ts';
-import { ink as makeInk } from './lib/ink.ts';
 
 chrome();
 const root = siteRoot();
@@ -23,7 +21,6 @@ api.catalog().then((cat) => {
   document.title = `${name(p)} · La Duranne`;
   render(p, cat);
   smoothScroll();
-  makeInk().color(p.id === 'villa' ? '#8A5A3C' : '#14181B', 'multiply');
   if (location.hash === '#reserver') requestAnimationFrame(() => $('#reserver')?.scrollIntoView());
 }).catch(() => put(main, h('section', { class: 'state' }, h('p', { class: 'err' }, L('Le site ne répond pas. Réessayez dans un instant.', 'The site is not responding. Please try again shortly.')))));
 
@@ -37,12 +34,19 @@ function render(p: Property, cat: Catalog) {
   const photos = cat.photos.filter((x) => x.property_id === p.id);
   const reviews = cat.reviews.filter((x) => x.property_id === p.id);
   const isVilla = p.id === 'villa';
-  const head = h('section', { class: `p-head${isVilla ? '' : ' colored'}` },
-    h('h1', { class: 'title' }, h('span', { class: 'l' }, h('span', { class: 'serif' }, name(p)))),
-    h('div', { class: 'meta' },
-      h('p', { class: 'label' }, p.district),
-      (field(p, 'line') || (isVilla ? t.villa_line : p.id === 'appartement' ? t.apt_line : '')) && h('p', { class: 'line' }, field(p, 'line') || (isVilla ? t.villa_line : t.apt_line))));
-  if (!isVilla) head.style.setProperty('--u-color', p.color);
+  const cover = photos.find((x) => x.is_cover) ?? photos[0];
+  const img = cover ? api.photoUrl(cover.path) : isVilla ? `${root}renders/nuit/facade.webp` : null;
+  const title = h('h1', { class: 'title' }, h('span', { class: 'l' }));
+  fancyTitle(title.firstElementChild as HTMLElement, name(p));
+  const line = field(p, 'line') || (isVilla ? t.villa_line : p.id === 'appartement' ? t.apt_line : '');
+  const head = h('section', { class: `p-head${img ? '' : ' plain'}` },
+    img && h('img', { class: 'p-cover', src: img, alt: '', width: 2400, height: 1350, fetchpriority: 'high' }),
+    h('div', { class: 'p-veil', 'aria-hidden': 'true' }),
+    h('div', { class: 'p-text' },
+      h('p', { class: 'kicker' }, p.district || t.place),
+      title,
+      line && h('p', { class: 'line' }, line)),
+    !cover && img && h('small', { class: 'synth' }, t.synth));
 
   const facts = ([
     [L('Voyageurs', 'Guests'), p.capacity], [L('Chambres', 'Bedrooms'), p.bedrooms], [L('Salles de bain', 'Bathrooms'), p.bathrooms],
@@ -52,12 +56,11 @@ function render(p: Property, cat: Catalog) {
 
   put(main, 
     head,
-    isVilla ? turntable() : null,
     photos.length ? h('section', { class: 'gallery', 'aria-label': L('Photos', 'Photos') },
       photos.map((ph) => h('figure', {}, h('img', { src: api.photoUrl(ph.path), alt: (lang === 'en' && ph.alt_en) || ph.alt_fr, loading: 'lazy', width: ph.width ?? undefined, height: ph.height ?? undefined }))))
       : isVilla ? h('section', { class: 'gallery', 'aria-label': t.synth },
-        ['apres-midi', 'fin-de-journee', 'crepuscule'].map((s, i) => h('figure', {},
-          h('img', { src: `${root}renders/still/${s}.webp`, alt: '', loading: 'lazy', width: 2400, height: 1350 }),
+        ['bassin', 'salon', 'repas', 'vue'].map((s, i) => h('figure', {},
+          h('img', { src: `${root}renders/nuit/${s}.webp`, alt: '', loading: 'lazy', width: 2400, height: 1350 }),
           i === 0 && h('figcaption', { class: 'synth' }, t.synth)))) : null,
     facts.length ? h('dl', { class: 'facts' }, facts.map(([k, v]) => h('div', {}, h('dt', {}, k), h('dd', {}, String(v))))) : null,
     field(p, 'description') ? h('p', { class: 'prose' }, field(p, 'description')) : null,
@@ -68,32 +71,10 @@ function render(p: Property, cat: Catalog) {
     booking(p, cat),
   );
   revealLines($('.p-head .title'), { trigger: null, delay: .15 });
+  if (!isVilla && !img) head.style.setProperty('--u-color', p.color);
 }
 
 const sourceName = (s: string) => ({ site: L('séjour réservé ici', 'stay booked here'), airbnb: 'Airbnb', booking: 'Booking.com', google: 'Google', other: L('autre', 'other') }[s] ?? s);
-
-/** Maquette à faire tourner au doigt ou à la souris (72 images, 5° chacune). */
-function turntable() {
-  const canvas = h('canvas', { role: 'img', 'aria-label': L('Maquette de la villa, image de synthèse', 'Model of the villa, computer-generated') });
-  const shadow = h('canvas', { 'aria-hidden': 'true' });
-  const range = h('input', { type: 'range', min: 0, max: 71, value: 0, 'aria-label': L('Faire tourner la maquette', 'Rotate the model') }) as HTMLInputElement;
-  const box = h('section', { class: 'turn' }, shadow, canvas, range,
-    h('div', { class: 'cap' }, h('span', { class: 'synth' }, t.synth), h('span', { class: 'label muted' }, L('Faire glisser pour tourner', 'Drag to rotate'))));
-  const step = reducedMotion() ? 6 : 1;
-  const imgs = preload(frameUrls(root, 'turn', 72, step)).images, sh = preload(frameUrls(root, 'shadow', 72, step)).images;
-  queueMicrotask(() => {
-    const a = sequence(canvas, imgs), b = sequence(shadow, sh);
-    let f = 0;
-    const draw = () => { const i = ((Math.round(f) % 72) + 72) % 72; a.draw(i / step); b.draw(i / step); range.value = String(i); };
-    imgs[0].addEventListener('load', draw, { once: true });
-    let x0: number | null = null, f0 = 0;
-    box.addEventListener('pointerdown', (e) => { if (e.target === range) return; x0 = e.clientX; f0 = f; box.setPointerCapture(e.pointerId); });
-    box.addEventListener('pointermove', (e) => { if (x0 == null) return; f = f0 - (e.clientX - x0) / 9; draw(); });
-    box.addEventListener('pointerup', () => { x0 = null; });
-    range.addEventListener('input', () => { f = Number(range.value); draw(); });
-  });
-  return box;
-}
 
 // ------------------------------------------------------------------ réservation
 function booking(p: Property, cat: Catalog) {
