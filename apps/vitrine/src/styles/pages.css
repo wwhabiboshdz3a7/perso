@@ -22,7 +22,7 @@
 
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0; margin: 10vh 0; border-top: 1px solid var(--chalk-2); }
 .facts div { padding: 1.6rem 0; border-bottom: 1px solid var(--chalk-2); }
-.facts dt { font: 700 .66rem/1 var(--sans); letter-spacing: .16em; text-transform: uppercase; opacity: .6; }
+.facts dt { font: 600 .86rem/1 var(--sans); letter-spacing: 0; opacity: .6; }
 .facts dd { margin: .7rem 0 0; font: 300 italic 2.2rem/1 var(--serif); }
 .prose { max-width: 62ch; font-size: 1.08rem; line-height: 1.7; margin: 8vh 0; white-space: pre-line; }
 .amen { columns: 2 16rem; padding: 0; list-style: none; margin: 0 0 10vh; }
@@ -44,14 +44,14 @@
 
 .legal { max-width: 68ch; padding: 22vh 0 14vh; }
 .legal h1 { font: 280 italic clamp(3rem, 8vw, 7rem)/.9 var(--serif); margin: 0 0 6vh; }
-.legal h2 { font: 700 .72rem/1 var(--sans); letter-spacing: .16em; text-transform: uppercase; margin: 4rem 0 1rem; }
+.legal h2 { font: 600 .86rem/1 var(--sans); letter-spacing: 0; margin: 4rem 0 1rem; }
 .legal p, .legal li { line-height: 1.7; }
 .todo { background: color-mix(in srgb, var(--amber) 30%, transparent); padding: 0 .25rem; }
 
 .state { min-height: 100svh; display: grid; align-content: center; gap: 2.4rem; padding: 18vh 0 12vh; max-width: 60rem; }
 .state .title { font-size: clamp(3rem, 9vw, 9rem); }
 .state dl { display: grid; grid-template-columns: auto 1fr; gap: .6rem 2.4rem; margin: 0; }
-.state dt { font: 700 .66rem/1.6 var(--sans); letter-spacing: .16em; text-transform: uppercase; opacity: .6; }
+.state dt { font: 600 .86rem/1.6 var(--sans); letter-spacing: 0; opacity: .6; }
 .state dd { margin: 0; }
 
 @media (max-width: 860px) {
@@ -61,3 +61,6 @@
 }
 .state > .btn, .state > p > .btn, .state .panel .btn { justify-self: start; }
 .state > .btn { width: auto; }
+
+/* Pages intérieures : l'en-tête défile avec la page, il ne passe jamais sur un formulaire. */
+.inner .top { position: absolute; }

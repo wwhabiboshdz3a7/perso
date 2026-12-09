@@ -251,12 +251,12 @@ const voyageur: Part = async (el, ctx, pid) => {
     field('Indication (où est la serrure, la boîte…)', txt('label', lock.label, { maxlength: 120 })),
     submit('Enregistrer la serrure'));
   saveForm(lf, (v) => ctx.store.update('locks', { property_id: pid }, v));
-  const code = txt('code', '', { maxlength: 40, autocomplete: 'off', placeholder: lock.has_backup_code ? 'défini — saisir pour remplacer' : 'non défini' });
+  const code = txt('code', '', { maxlength: 40, autocomplete: 'off', placeholder: lock.has_backup_code ? 'défini : saisir pour remplacer' : 'non défini' });
   const backup = h('div', { class: 'row wrap end' }, field('Code de secours / boîte à clés', code, 'Chiffré sur le serveur. Montré au voyageur le jour J, près du logement.'),
     h('button', { class: 'b', onclick: async (e: Event) => {
       const v = code.value.trim();
       if (!v && !(await confirmTyped({ title: 'Effacer le code de secours', body: 'Le voyageur n’aura plus de code de secours.', word: 'EFFACER', action: 'Effacer', danger: true }))) return;
-      if (await act(e.target as HTMLButtonElement, () => ctx.store.fn('set_backup_code', { property_id: pid, code: v }), v ? 'Code enregistré (chiffré).' : 'Code effacé.')) { code.value = ''; code.placeholder = v ? 'défini — saisir pour remplacer' : 'non défini'; }
+      if (await act(e.target as HTMLButtonElement, () => ctx.store.fn('set_backup_code', { property_id: pid, code: v }), v ? 'Code enregistré (chiffré).' : 'Code effacé.')) { code.value = ''; code.placeholder = v ? 'défini : saisir pour remplacer' : 'non défini'; }
     } }, 'Enregistrer le code'));
 
   put(el, h('section', {}, h('h2', {}, 'Modules visibles par le voyageur'), modList),

@@ -1,0 +1,81 @@
+name: CI · sécurité et qualité
+
+# À chaque envoi : base de données (migrations + tests d'attaque + 50 réservations simultanées),
+# code (types, tests, fonctions serveur, constructions), puis parcours complets dans un navigateur.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  base:
+    name: Base — RLS, attaques, concurrence
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash supabase/tests/run.sh
+
+  code:
+    name: Code — secrets, types, tests, constructions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Aucun secret dans le dépôt
+        run: |
+          if git ls-files -z | xargs -0 grep -IlE "https://[a-z0-9]{20}\.supabase\.(co|in)|eyJhbGciOi[A-Za-z0-9_-]{20}|[sr]k_(live|test)_[A-Za-z0-9]{10}|whsec_[A-Za-z0-9]{10}|-----BEGIN [A-Z ]*PRIVATE KEY-----" ; then
+            echo "::error::Clé ou secret trouvé dans les fichiers ci-dessus."; exit 1
+          fi
+          if git ls-files | grep -E "(^|/)\.env($|\.)" | grep -v "\.example$"; then echo "::error::Fichier .env versionné."; exit 1; fi
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npx tsc -p apps/vitrine --noEmit
+      - run: npx tsc -p apps/backoffice --noEmit
+      - run: npm test
+      - name: Fonctions serveur (Deno)
+        run: npx deno check --config supabase/functions/deno.json supabase/functions/*/index.ts
+      - run: npm run build
+      - name: Démo (garde-fou : aucune clé dans les fichiers publiés)
+        run: npm run demo
+      - name: Démo à jour dans le dépôt
+        run: |
+          # Le contenu publié par Quai est le dossier demo/ versionné : il doit correspondre aux sources.
+          git diff --quiet -- demo ':!demo/**/*.js' ':!demo/**/*.css' || { git status --short demo | head -20; echo "::warning::demo/ diffère des sources : relancer npm run demo et versionner."; }
+
+  e2e:
+    name: Parcours — vitrine et console
+    needs: [base, code]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+        env:
+          CI: 'true'

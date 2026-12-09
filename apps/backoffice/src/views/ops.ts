@@ -17,7 +17,7 @@ const view: View = async (el, ctx) => {
     const lim = new Date(Date.parse(t) + 30 * 864e5).toISOString().slice(0, 10);
     const rows = (await ctx.store.list('cleaning_tasks', { lte: ['due_date', lim], order: ['due_date', true], limit: 500 }))
       .filter((c) => c.status === 'todo' || c.due_date >= t);
-    put(clean, h('h2', {}, 'Ménage — 30 prochains jours'),
+    put(clean, h('h2', {}, 'Ménage : 30 prochains jours'),
       h('p', { class: 'muted small' }, 'Une tâche est créée à chaque départ confirmé ; elle disparaît si le séjour est annulé.'),
       table(rows, [
         { k: 'd', label: 'Jour', get: (c) => [day(c.due_date), c.due_date < t && c.status === 'todo' ? h('span', { class: 'tag cancelled' }, 'en retard') : ''], sort: (c) => c.due_date },

@@ -57,11 +57,13 @@ export async function openBooking(ctx: Ctx, b: Row, reload: () => void) {
     b.kind === 'request' && b.status === 'pending' && [
       h('button', { class: 'b primary', onclick: async (e: Event) => {
         if (!(await confirmTyped({ title: 'Accepter la demande', body: `${propName(ctx, b.property_id)}, ${day(b.check_in)} → ${day(b.check_out)}. Le voyageur reçoit la confirmation et le lien de son espace séjour.`, word: b.ref, action: 'Accepter' }))) return;
-        if (await act(e.target as HTMLButtonElement, () => ctx.store.fn('decide_request', { booking_id: b.id, accept: true }), 'Demande acceptée.')) close();
+        const r = await act(e.target as HTMLButtonElement, () => ctx.store.fn<{ mailed?: boolean }>('decide_request', { booking_id: b.id, accept: true }));
+        if (r) { toast(r.mailed === false ? 'Demande acceptée. Aucun e-mail n’est parti (envoi non configuré) : copiez le lien voyageur et transmettez-le.' : 'Demande acceptée.', r.mailed === false); close(); }
       } }, 'Accepter'),
       h('button', { class: 'b', onclick: async (e: Event) => {
         if (!(await confirmTyped({ title: 'Refuser la demande', body: 'Le voyageur est prévenu par e-mail ; les dates se libèrent.', word: b.ref, action: 'Refuser', danger: true }))) return;
-        if (await act(e.target as HTMLButtonElement, () => ctx.store.fn('decide_request', { booking_id: b.id, accept: false }), 'Demande refusée.')) close();
+        const r = await act(e.target as HTMLButtonElement, () => ctx.store.fn<{ mailed?: boolean }>('decide_request', { booking_id: b.id, accept: false }));
+        if (r) { toast(r.mailed === false ? 'Demande refusée. Aucun e-mail n’est parti (envoi non configuré) : prévenez le voyageur.' : 'Demande refusée.', r.mailed === false); close(); }
       } }, 'Refuser')],
     direct && active && ctx.canManage && !(b.kind === 'request' && b.status === 'pending') && h('button', { class: 'b danger', onclick: async (e: Event) => {
       const amount = num('refund', refundable > 0 ? refundable : 0, { min: 0, max: refundable, step: '0.01' });
@@ -102,7 +104,7 @@ export async function openBooking(ctx: Ctx, b: Row, reload: () => void) {
         b.webkey_error && kv('Serrure', h('span', { class: 'err' }, b.webkey_error)))),
     direct && b.amount_total != null && h('section', {}, h('h3', {}, 'Montants (calculés par le serveur)'),
       h('dl', { class: 'kv' }, kv('Total', eur(b.amount_total)), kv('Payé', eur(b.amount_paid)), Number(b.amount_refunded) > 0 && kv('Remboursé', eur(b.amount_refunded)),
-        b.balance_due_date && kv('Solde', `${eur(Number(b.amount_total) - Number(b.amount_paid))} le ${day(b.balance_due_date)}${b.balance_paid_at ? ' — payé' : ''}`)),
+        b.balance_due_date && kv('Solde', `${eur(Number(b.amount_total) - Number(b.amount_paid))} le ${day(b.balance_due_date)}${b.balance_paid_at ? ', payé' : ''}`)),
       b.quote?.lines && h('p', { class: 'muted small' }, b.quote.lines.map((l: Row) => `${l.nights} × ${eur(l.unit)}`).join(' + '), b.quote.cleaning_fee ? ` + ménage ${eur(b.quote.cleaning_fee)}` : '', b.quote.tourist_tax ? ` + taxe ${eur(b.quote.tourist_tax)}` : '')),
     pays.length > 0 && h('section', {}, h('h3', {}, 'Paiements'), table(pays, [
       { k: 'k', label: 'Type', get: (p) => (p.kind === 'balance' ? 'Solde' : 'Initial') },

@@ -45,14 +45,14 @@ export function calendar(propertyId: string, o: { months?: number; select?: (r: 
       for (let d = 1; d <= n; d++) {
         const ds = iso(yy, mm, d), past = ds < today, full = isBusyNight(ds);
         const cls = [past && 'past', full && 'busy', (ds === a || ds === b) && 'sel', a && b && ds > a && ds < b && 'range'].filter(Boolean).join(' ');
-        const label = `${d} ${monthName(yy, mm)}${full ? ' — ' + t.busy : ''}`;
+        const label = `${d} ${monthName(yy, mm)}${full ? ', ' + t.busy : ''}`;
         cells.push(o.select && !past && (!full || (a && !b && ds > a))
           ? h('button', { type: 'button', class: cls, 'aria-label': label, 'aria-pressed': ds === a || ds === b ? 'true' : 'false', onclick: () => pick(ds) }, d)
           : h('span', { class: cls, 'aria-label': label }, d));
       }
       blocks.push(h('div', { class: 'month' }, h('h4', {}, monthName(yy, mm)), h('div', { class: 'days' }, cells)));
     }
-    root.replaceChildren(head, ...blocks, h('p', { class: 'cal-legend' }, h('span', {}, '12 — ', t.free), h('span', {}, h('s', {}, '12'), ' — ', t.busy)));
+    root.replaceChildren(head, ...blocks, h('p', { class: 'cal-legend' }, h('span', {}, '12 ', t.free), h('span', {}, h('s', {}, '12'), ' ', t.busy)));
   }
 
   render();

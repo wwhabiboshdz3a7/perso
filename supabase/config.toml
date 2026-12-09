@@ -1,0 +1,56 @@
+# Configuration du projet Supabase (appliquée par « npx supabase config push » ; voir docs/DEPLOIEMENT.md).
+project_id = "la-duranne"
+
+[auth]
+# Adresses définitives à renseigner avant la mise en ligne.
+site_url = "https://exemple-vitrine.fr"
+additional_redirect_urls = ["https://console.exemple-vitrine.fr"]
+# Jeton d'accès court : 15 minutes (renouvelé tant que la session est active).
+jwt_expiry = 900
+# Inscription publique fermée : la seule entrée est la fonction « signup » (liste blanche stricte, rôle guest).
+enable_signup = false
+
+[auth.email]
+enable_signup = false
+double_confirm_changes = true
+secure_password_change = true
+
+[auth.sessions]
+# Session fermée après 20 minutes sans activité, et au plus tard après 12 heures (offre Pro de Supabase).
+inactivity_timeout = "20m"
+timebox = "12h"
+
+[auth.mfa]
+max_enrolled_factors = 3
+
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
+
+# Blocage du compte après 5 mots de passe faux (fonction en base, testée dans supabase/tests).
+[auth.hook.password_verification_attempt]
+enabled = true
+uri = "pg-functions://postgres/public/hook_password_verification"
+
+# Fonctions publiques : elles se protègent elles-mêmes (jeton dérivé, signature Stripe, secret des tâches,
+# limitation de débit). La console (backoffice) exige une session valide en plus de ses propres contrôles.
+[functions.catalog]
+verify_jwt = false
+[functions.quote]
+verify_jwt = false
+[functions.create-booking]
+verify_jwt = false
+[functions.booking-status]
+verify_jwt = false
+[functions.guest]
+verify_jwt = false
+[functions.ical-export]
+verify_jwt = false
+[functions.stripe-webhook]
+verify_jwt = false
+[functions.cron]
+verify_jwt = false
+[functions.signup]
+verify_jwt = false
+[functions.backoffice]
+verify_jwt = true

@@ -85,7 +85,7 @@ function villaUniverse(p: Property, photo?: string) {
 }
 
 function poolUniverse(p: Property) {
-  return h('section', { class: 'u u-pool', 'data-ink': '#E2A55B', 'data-blend': 'screen', 'aria-label': `${name(p)} — ${t.pool_line}` },
+  return h('section', { class: 'u u-pool', 'data-ink': '#E2A55B', 'data-blend': 'screen', 'aria-label': `${name(p)}. ${t.pool_line}` },
     h('div', { class: 'u-stage' },
       h('div', { class: 'water' }, h('div', { class: 'zoom' }, h('img', { src: `${root}renders/still/crepuscule.webp`, alt: '', loading: 'lazy', decoding: 'async' }))),
       h('div', { class: 'tide' }),
@@ -144,8 +144,11 @@ function bookList(props: Property[]) {
 function intro(done: () => void) {
   const loader = $('.loader');
   document.body.classList.remove('is-loading');
-  revealLines($('.u-open .title'), { delay: still ? 0 : .5, trigger: null });
-  if (still) { gsap.to(loader, { opacity: 0, duration: .2, onComplete: () => { loader.remove(); done(); } }); return; }
+  // L'ouverture complète (cadran, iris) ne se joue qu'à la première visite de la session : ensuite, on entre directement.
+  const quick = still || sessionStorage.getItem('intro-vue') === '1';
+  sessionStorage.setItem('intro-vue', '1');
+  revealLines($('.u-open .title'), { delay: quick ? 0 : .5, trigger: null });
+  if (quick) { gsap.to(loader, { opacity: 0, duration: .2, onComplete: () => { loader.remove(); done(); } }); return; }
   // Iris : le noir se retire depuis le centre de l'aiguille.
   const r = $('.dial').getBoundingClientRect();
   loader.style.setProperty('--cx', `${r.left + r.width / 2}px`);
@@ -170,7 +173,7 @@ function villaScroll() {
   const frame = $('.frame', s);
   // Zoom recadrage : la fenêtre part de la taille de l'objet héros et s'ouvre en plein cadre.
   gsap.set(frame, { '--t': '30%', '--r': '28%', '--b': '6%', '--l': '30%' });
-  gsap.set($('.title .l > span', s), { yPercent: 110 });
+  gsap.set($('.title .l > span', s), { yPercent: 135 });
   const tl = gsap.timeline({ scrollTrigger: { trigger: s, start: 'top top', end: '+=190%', pin: true, scrub: .6 } });
   tl.to(frame, { '--t': '0%', '--r': '0%', '--b': '0%', '--l': '0%', ease: 'expo.inOut', duration: .9 }, 0)
     .fromTo($('.back', s), { scale: 1.18 }, { scale: 1, ease: 'expo.inOut', duration: .9 }, 0)
@@ -184,7 +187,7 @@ function villaScroll() {
 
 function poolScroll() {
   const s = $('.u-pool'); if (!s) return;
-  gsap.set($$('.title .l > span', s), { yPercent: 110 });
+  gsap.set($$('.title .l > span', s), { yPercent: 135 });
   gsap.timeline({ scrollTrigger: { trigger: s, start: 'top top', end: '+=170%', pin: true, scrub: .6 } })
     // Wipe vertical : la marée verte descend et dévoile l'eau.
     .fromTo($('.tide', s), { yPercent: 0 }, { yPercent: 100, ease: 'power3.inOut', duration: .6 }, 0)

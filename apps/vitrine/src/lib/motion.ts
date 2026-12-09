@@ -24,7 +24,7 @@ export function smoothScroll(): Lenis | null {
 export function revealLines(el: Element, o: { delay?: number; trigger?: Element | null } = {}) {
   const lines = el.querySelectorAll<HTMLElement>('.l > span');
   if (reducedMotion()) return gsap.set(lines, { yPercent: 0 });
-  gsap.set(lines, { yPercent: 110 });
+  gsap.set(lines, { yPercent: 135 });   // sous la boîte de ligne, jambages compris
   return gsap.to(lines, {
     yPercent: 0, duration: 1.3, ease: 'expo.out', stagger: 0.11, delay: o.delay ?? 0,
     scrollTrigger: o.trigger === null ? undefined : { trigger: o.trigger ?? el, start: 'top 78%', once: true },

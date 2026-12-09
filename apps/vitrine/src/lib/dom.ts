@@ -42,5 +42,9 @@ export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)'
 /** Bandeau de la démo : visible sur chaque page tant qu'aucune base n'est reliée. */
 export function demoBanner(on: boolean, text: string) {
   if (!on) return;
-  document.body.appendChild(h('p', { class: 'demo-flag', role: 'note' }, text));
+  const cut = text.indexOf('. ');
+  const head = cut > 0 ? text.slice(0, cut) : text, rest = cut > 0 ? text.slice(cut + 2) : '';
+  const flag = h('button', { type: 'button', class: 'demo-flag', 'aria-expanded': 'false', onclick: () => flag.setAttribute('aria-expanded', String(flag.getAttribute('aria-expanded') !== 'true')) },
+    h('strong', {}, head + (rest ? '.' : '')), rest && h('span', { class: 'rest' }, ' ', rest));
+  document.body.appendChild(flag);
 }
