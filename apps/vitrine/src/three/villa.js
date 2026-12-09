@@ -170,13 +170,14 @@ function frameRect(x0, x1, y0, y1, z, m, axis = 'z', t = 0.07) {
 }
 
 /** Baie vitrée « vraie » : cadre fin, vantaux transparents ; `open` : index du vantail glissé derrière son voisin. */
-function slider(x0, x1, y0, y1, z, n, m, open = -1) {
+function slider(x0, x1, y0, y1, z, n, m, open = []) {
   const g = frameRect(x0, x1, y0, y1, z, m.frame);
   const w = (x1 - x0) / n;
   for (let i = 0; i < n; i++) {
     let a = x0 + i * w;
     let dz = 0;
-    if (i === open) { a -= w * 0.92; dz = -0.09; }
+    const k = open.indexOf(i);
+    if (k >= 0) { a -= w * 0.92 * (k + 1); dz = -0.09 * (k + 1); }     // vantaux repliés les uns derrière les autres
     g.add(slab(a, a + 0.04, y0, y1, z - 0.03 + dz, z + 0.03 + dz, m.frame), slab(a + w - 0.04, a + w, y0, y1, z - 0.03 + dz, z + 0.03 + dz, m.frame));
     const pane = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.08, y1 - y0), m.clear);
     pane.position.set(a + w / 2, (y0 + y1) / 2, z + dz);
@@ -261,7 +262,7 @@ function interior(m) {
   const arc = new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(4.5, 0.12, -5.6), new THREE.Vector3(4.4, 3.0, -5.0), new THREE.Vector3(2.4, 2.2, -3.5)), 24, 0.025, 8), m.brass);
   g.add(arc);
   const shade = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.24, 32, 1, true), m.shade); shade.position.set(2.4, 2.1, -3.5); g.add(shade);
-  const art = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.42), m.art); art.position.set(1.5, 1.95, -6.24); g.add(art);
+  const art = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.42), m.art); art.position.set(1.5, 1.95, -6.215); g.add(art);
   g.add(slab(0.16, 2.84, 1.21, 1.24, -6.25, -6.2, m.brass), slab(0.16, 2.84, 2.66, 2.69, -6.25, -6.2, m.brass));
   // Salle à manger : table en chêne, six chaises, trois suspensions dorées.
   g.add(box(2.4, 0.06, 1.0, m.oak, -4.6, 0.74, -3.0, 0.02));
@@ -330,13 +331,15 @@ export function villa(night = 0) {
   g.add(slab(-6.8, -4.4, 2.7, 3.2, 0.25, 0.5, W), slab(-2.2, 3.4, 2.7, 3.2, 0.25, 0.5, W));
   g.add(slab(-6.8, -4.4, 0, 0.12, 0.25, 0.5, W), slab(-2.2, 3.4, 0, 0.12, 0.25, 0.5, W));
   // faces intérieures plus douces
-  g.add(slab(-7.75, 4.75, 0.12, 3.2, -6.26, -6.25, m.inner));
+  // (décollée de 1 cm du mur : deux faces dans le même plan se disputent l'écran et font une grille qui scintille)
+  const innerWall = slab(-7.75, 4.75, 0.12, 3.18, -6.25, -6.24, m.inner); innerWall.receiveShadow = false; g.add(innerWall);
   g.add(box(13.2, 0.25, 7.2, W, -1.5, 3.2, -3, 0.02));                         // toit-terrasse du rez
   const ceil = slab(-7.75, 4.75, 3.18, 3.2, -6.25, 0.25, m.inner); ceil.castShadow = false; g.add(ceil);
-  g.add(slider(-2.2, 3.4, 0.12, 2.7, 0.38, 4, m, 2));                          // grande baie, un vantail ouvert
+  g.add(slider(-2.2, 3.4, 0.12, 2.7, 0.38, 4, m, [2, 3]));                     // grande baie, deux vantaux ouverts (passage de 2,5 m)
   g.add(slider(-6.8, -4.4, 0.12, 2.7, 0.38, 2, m));
   g.add(sliderX(-4.5, -1.9, 0.25, 2.65, 4.88, 2, m));
-  g.add(interior(m));
+  // Pas d'ombre de lune à l'intérieur : elle n'y entre pas, et ses ombres projetées y faisaient des motifs.
+  const inside = interior(m); inside.traverse((o) => { if (o.isMesh) o.receiveShadow = false; }); g.add(inside);
 
   // Étage : volume plein, baies éclairées.
   g.add(box(8, 2.9, 6, W, -3.5, 3.45, -3.8));
