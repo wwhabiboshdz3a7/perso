@@ -1,3 +1,11 @@
 quai/data/
 node_modules/
 .netlify/
+dist/
+supabase/.env
+supabase/.temp/
+supabase/.branches/
+.env.local
+test-results/
+playwright-report/
+*.enc
