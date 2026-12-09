@@ -40,6 +40,8 @@ export function stage(canvas: HTMLCanvasElement, onSlow?: () => void): Stage {
   const r = renderer(canvas, w0, h0, true);
   if (quality !== 'high') r.setPixelRatio(Math.min(devicePixelRatio || 1, quality === 'low' ? 1 : 1.4));
   const s = buildNight(r, quality);
+  // Rien ne bouge dans la scène : les ombres sont calculées une fois, pas à chaque image.
+  r.shadowMap.autoUpdate = false; r.shadowMap.needsUpdate = true;
   const cam = s.camera;
 
   const v = (a: number[]) => new THREE.Vector3(a[0], a[1], a[2]);
@@ -49,21 +51,22 @@ export function stage(canvas: HTMLCanvasElement, onSlow?: () => void): Stage {
 
   let target = 0, cur = 0, mx = 0, my = 0, sx = 0, sy = 0;
   const pos = new THREE.Vector3(), at = new THREE.Vector3();
+  let dirty = true;
   const resize = () => {
     const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
-    s.setSize(w, h);
+    s.setSize(w, h); dirty = true;
   };
   resize();
   const ro = new ResizeObserver(resize);
   ro.observe(canvas);
-  const onMove = (e: PointerEvent) => { mx = (e.clientX / innerWidth) * 2 - 1; my = (e.clientY / innerHeight) * 2 - 1; };
+  const onMove = (e: PointerEvent) => { mx = (e.clientX / innerWidth) * 2 - 1; my = (e.clientY / innerHeight) * 2 - 1; dirty = true; };
   addEventListener('pointermove', onMove, { passive: true });
 
-  let visible = true, raf = 0, frames = 0, t0 = performance.now(), slow = false;
+  let visible = true, raf = 0, frames = 0, slow = false, last = performance.now(), drew = false, spent = 0;
   const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !raf) raf = requestAnimationFrame(loop); });
   io.observe(canvas);
 
-  function place(p: number) {
+  function place(p: number, damp = 0.08) {
     const u = Math.min(1, Math.max(0, p));
     posCurve.getPoint(u, pos); atCurve.getPoint(u, at);
     const f = u * n, i = Math.min(n - 1, Math.floor(f)), k = f - i;
@@ -72,7 +75,7 @@ export function stage(canvas: HTMLCanvasElement, onSlow?: () => void): Stage {
     cam.fov = (PATH[i].fov + (PATH[i + 1].fov - PATH[i].fov) * e) * wide;
     s.setNight(PATH[i].night + (PATH[i + 1].night - PATH[i].night) * e);
     // Léger regard qui suit la souris : la scène respire sans jamais quitter le trajet.
-    sx += (mx - sx) * 0.05; sy += (my - sy) * 0.05;
+    sx += (mx - sx) * damp * 0.6; sy += (my - sy) * damp * 0.6;
     at.x += sx * 0.9; at.y -= sy * 0.45;
     cam.position.copy(pos); cam.lookAt(at); cam.updateProjectionMatrix();
   }
@@ -80,13 +83,23 @@ export function stage(canvas: HTMLCanvasElement, onSlow?: () => void): Stage {
   function loop() {
     raf = 0;
     if (!visible || document.hidden) return;
-    cur += (target - cur) * 0.08;
-    place(cur);
+    // Amorti réglé sur l'horloge, pas sur le nombre d'images : le mouvement reste égal même si l'appareil ralentit.
+    const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now;
+    const k = 1 - Math.exp(-dt * 5);
+    const moving = Math.abs(target - cur) > 1e-5 || Math.abs(mx - sx) > 1e-3 || Math.abs(my - sy) > 1e-3;
+    cur += (target - cur) * k;
+    if (!moving && !dirty) { drew = false; raf = requestAnimationFrame(loop); return; }   // image inchangée : on ne redessine pas
+    // Garde-fou : on ne compte que l'écart entre deux images dessinées à la suite (pas les pauses à l'arrêt).
+    if (drew) { spent += dt * 1000; frames++; }
+    drew = true;
+    dirty = false;
+    place(cur, k);
     s.render();
     // Garde-fou : si les 90 premières images sont trop lentes, on baisse la définition, puis on rend la main.
-    if (++frames === 90) {
-      const ms = (performance.now() - t0) / 90;
-      if (ms > 45 && r.getPixelRatio() > 1) { r.setPixelRatio(1); resize(); frames = 0; t0 = performance.now(); }
+    if (frames >= 90) {
+      const ms = spent / frames;
+      frames = 0; spent = 0;
+      if (ms > 45 && r.getPixelRatio() > 1) { r.setPixelRatio(1); resize(); }
       else if (ms > 70 && !slow) { slow = true; onSlow?.(); }
     }
     raf = requestAnimationFrame(loop);
