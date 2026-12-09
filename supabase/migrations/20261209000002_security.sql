@@ -109,7 +109,7 @@ for each row execute function app.sync_cleaning();
 create or replace function app.audit() returns trigger
 language plpgsql security definer set search_path = public, pg_temp as $$
 declare
-  secret text[] := array['guest_token_hash','guest_token_enc','status_key_hash','request_hash','url_enc','token_enc','backup_code_enc','api_key_enc','idempotency_key'];
+  secret text[] := array['guest_token_hash','guest_token_enc','status_key_hash','request_hash','url_enc','token_enc','backup_code_enc','api_key_enc','idempotency_key','webkey_enc'];
   b jsonb; a jsonb; k text; pid text;
 begin
   b := case when tg_op in ('UPDATE','DELETE') then to_jsonb(old) end;
