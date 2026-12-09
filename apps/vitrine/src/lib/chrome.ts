@@ -14,7 +14,7 @@ export function fancyTitle(el: HTMLElement, text: string) {
   const words = text.trim().split(/\s+/);
   words.forEach((w, i) => {
     if (i) el.append(' ');
-    const m = w.match(/^([LlDd][’'])(.+)$/);          // l’appartement → l’ + APPARTEMENT
+    const m = w.match(/^([LlDd][’'])(.+)$/);          // l’entrée → l’ + ENTRÉE
     if (m) { const it = document.createElement('i'); it.textContent = m[1]; const c = document.createElement('span'); c.className = 'cap'; c.textContent = m[2]; el.append(it, c); return; }
     const s = document.createElement(SMALL.test(w) ? 'i' : 'span');
     if (s.tagName === 'SPAN') s.className = 'cap';

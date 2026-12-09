@@ -21,7 +21,6 @@ const base = { line_fr: '', line_en: '', description_fr: '', description_en: '',
   amenities_fr: [], amenities_en: [], district: 'La Duranne, Aix-en-Provence', checkin_time: '16:00', checkout_time: '11:00', price_from: null, min_nights: 1 };
 const PROPS: Property[] = [
   { ...base, id: 'villa', position: 1, name_fr: 'La villa', name_en: 'The villa', color: '#F3F0EA' },
-  { ...base, id: 'appartement', position: 2, name_fr: 'L’appartement', name_en: 'The apartment', color: '#5E6650' },
 ];
 const RATES = (property_id: string) => ({ property_id, base_price: null, weekend_price: null, min_nights: 1, max_nights: 30, cleaning_fee: 0, tourist_tax_per_adult_night: 0, payment_mode: 'full' as const, deposit_rate: 0.3, balance_days_before: 30 });
 

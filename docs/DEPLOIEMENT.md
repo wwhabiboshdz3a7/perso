@@ -27,7 +27,7 @@ npx supabase link --project-ref <ref>
 npx supabase db push --include-seed
 ```
 
-(migrations + `supabase/seed.sql` : les deux logements, leurs réglages vides, aucun compte, aucun prix)
+(migrations + `supabase/seed.sql` : la villa, ses réglages vides, aucun compte, aucun prix)
 
 ```bash
 npx supabase config push

@@ -12,7 +12,6 @@ type DB = Record<string, Row[]>;
 function seed(): DB {
   const props = [
     { id: 'villa', published: true, position: 1, name_fr: 'La villa', name_en: 'The villa', color: '#F3F0EA', district: 'La Duranne, Aix-en-Provence' },
-    { id: 'appartement', published: true, position: 2, name_fr: 'L’appartement', name_en: 'The apartment', color: '#5E6650', district: 'La Duranne, Aix-en-Provence' },
   ].map((p) => ({ owner_id: null, line_fr: '', line_en: '', description_fr: '', description_en: '', capacity: null, bedrooms: null, bathrooms: null, surface_m2: null,
     amenities_fr: [], amenities_en: [], address: null, lat: null, lng: null, geofence_m: null, checkin_time: '16:00', checkout_time: '11:00', ical_export_version: 1, registration_number: null, ...p }));
   const modules = ['before_arrival', 'access', 'guide', 'call', 'smart', 'inspection', 'review'];

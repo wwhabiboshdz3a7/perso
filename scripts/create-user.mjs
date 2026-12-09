@@ -3,7 +3,7 @@
 // sert au premier administrateur, ou en secours. Ensuite, un admin invite depuis la console (écran Comptes).
 //
 //   SUPABASE_URL=https://<projet>.supabase.co SUPABASE_SERVICE_ROLE_KEY=... \
-//     node scripts/create-user.mjs --email nom@domaine.fr --name "Nom Prénom" --role admin [--property villa --property appartement]
+//     node scripts/create-user.mjs --email nom@domaine.fr --name "Nom Prénom" --role admin [--property villa]
 //
 // La clé service_role se passe par l'environnement du terminal, jamais dans un fichier du dépôt.
 // La personne reçoit un e-mail pour choisir son mot de passe ; la double authentification lui est imposée à la première connexion.
