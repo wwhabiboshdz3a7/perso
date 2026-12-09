@@ -20,7 +20,7 @@ const id = new URLSearchParams(location.search).get('id') ?? '';
 api.catalog().then((cat) => {
   const p = cat.properties.find((x) => x.id === id);
   if (!p) return notFound();
-  document.title = `${name(p)} — La Duranne`;
+  document.title = `${name(p)} · La Duranne`;
   render(p, cat);
   smoothScroll();
   makeInk().color(p.id === 'villa' ? '#8A5A3C' : '#14181B', 'multiply');

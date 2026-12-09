@@ -51,7 +51,7 @@ function render(g: G) {
         h('dt', {}, L('Arrivée', 'Check-in')), h('dd', {}, L(`à partir de ${b.checkin_time}`, `from ${b.checkin_time}`)),
         h('dt', {}, L('Départ', 'Check-out')), h('dd', {}, L(`avant ${b.checkout_time}`, `by ${b.checkout_time}`)),
         h('dt', {}, L('Adresse', 'Address')), h('dd', {}, g.place.address ?? g.place.district,
-          g.place.lat != null && g.place.lng != null ? [' — ', h('a', { href: `https://www.openstreetmap.org/?mlat=${g.place.lat}&mlon=${g.place.lng}#map=17/${g.place.lat}/${g.place.lng}`, target: '_blank', rel: 'noopener' }, L('plan', 'map'))] : null))),
+          g.place.lat != null && g.place.lng != null ? [' · ', h('a', { href: `https://www.openstreetmap.org/?mlat=${g.place.lat}&mlon=${g.place.lng}#map=17/${g.place.lat}/${g.place.lng}`, target: '_blank', rel: 'noopener' }, L('plan', 'map'))] : null))),
     m.access && access(m.access),
     m.before_arrival && arrivalForm(m.before_arrival, b.form_done),
     m.guide && guide(m.guide, g.phase),

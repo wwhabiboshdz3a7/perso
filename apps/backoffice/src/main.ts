@@ -46,7 +46,7 @@ function shell(ctx: Ctx) {
     h('div', { class: 'layout' },
       h('header', { class: 'top' },
         h('span', { class: 'brand' }, 'Console'),
-        DEMO && h('span', { class: 'demo' }, 'Démo — aucune base reliée, rien n’est réel'),
+        DEMO && h('span', { class: 'demo' }, 'Démo : aucune base reliée, rien n’est réel'),
         h('span', { class: 'who' }, ctx.email, ' · ', ctx.roles.join(', ')),
         h('button', { class: 'b', onclick: async () => { await store.signOut(); location.hash = ''; start(); } }, 'Déconnexion')),
       nav, main));

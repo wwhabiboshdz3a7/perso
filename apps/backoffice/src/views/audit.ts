@@ -39,7 +39,7 @@ export default view;
 
 function detail(r: Row) {
   const json = (x: unknown) => h('pre', { class: 'json' }, x == null ? '—' : JSON.stringify(x, null, 2));
-  modal(`${ACTION[r.action] ?? r.action} — ${stamp(r.at)}`,
+  modal(`${ACTION[r.action] ?? r.action}, ${stamp(r.at)}`,
     h('dl', { class: 'kv' }, h('dt', {}, 'Objet'), h('dd', {}, `${r.entity} ${r.entity_id ?? ''}`), h('dt', {}, 'Auteur'), h('dd', {}, r.actor ?? 'système')),
     h('div', { class: 'cols' }, h('section', {}, h('h3', {}, 'Avant'), json(r.before)), h('section', {}, h('h3', {}, 'Après'), json(r.after))));
 }

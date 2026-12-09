@@ -42,13 +42,15 @@ button { font: inherit; color: inherit; }
 
 /* Titres : serif fine italique, énorme ; sans grasse en capitales pour le contrepoint. */
 .title { margin: 0; font-weight: 300; line-height: .86; letter-spacing: -.02em; }
-.title .l { display: block; overflow: hidden; padding-bottom: .06em; margin-bottom: -.06em; }
+/* Chaque ligne se découpe à la verticale seulement (révélation par le bas) : un mot qui glisse de côté n'est jamais coupé,
+   et la boîte descend assez bas pour garder les jambages de l'italique. */
+.title .l { display: block; clip-path: inset(-.3em -100vw 0 -100vw); padding-bottom: .24em; margin-bottom: -.24em; }
 .title .l > span { display: inline-block; will-change: transform; }
 .serif { font-family: var(--serif); font-style: italic; font-weight: 280; font-variation-settings: 'opsz' 144, 'SOFT' 50, 'WONK' 1; }
 .sans { font-family: var(--sans); font-style: normal; font-weight: 760; text-transform: uppercase; letter-spacing: -.035em; }
 .title-s { font-size: clamp(3.4rem, 11vw, 11rem); }
 .line { font: 500 clamp(.95rem, 1.15vw, 1.1rem)/1.45 var(--sans); max-width: 26ch; margin: 0; letter-spacing: .005em; }
-.label { font: 700 .68rem/1 var(--sans); letter-spacing: .16em; text-transform: uppercase; }
+.label { font: 600 .86rem/1 var(--sans); letter-spacing: 0; }
 .synth { font: 600 .62rem/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; opacity: .55; }
 
 /* En-tête : discret, toujours lisible (mélange « difference »). */
@@ -73,14 +75,20 @@ button { font: inherit; color: inherit; }
 .ink { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 30; pointer-events: none; image-rendering: auto; }
 
 .demo-flag {
-  position: fixed; left: 50%; bottom: calc(.9rem + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 60; margin: 0;
-  max-width: min(92vw, 44rem); padding: .55rem .9rem; background: var(--ink); color: var(--chalk);
-  font: 600 .72rem/1.35 var(--sans); letter-spacing: .01em; text-align: center;
+  position: fixed; left: .9rem; bottom: calc(.9rem + env(safe-area-inset-bottom)); z-index: 60; margin: 0;
+  max-width: min(92vw, 30rem); padding: .55rem .9rem; background: var(--ink); color: var(--chalk); border: 0; cursor: default;
+  font: 600 .72rem/1.4 var(--sans); letter-spacing: .01em; text-align: left;
+}
+.demo-flag strong { font-weight: 700; }
+/* Téléphone : une pastille « Démo » dans le coin ; on la touche pour lire l'avertissement complet. */
+@media (max-width: 720px) {
+  .demo-flag { left: .6rem; bottom: calc(.6rem + env(safe-area-inset-bottom)); max-width: calc(100vw - 1.2rem); padding: .4rem .6rem; text-align: left; font-size: .66rem; cursor: pointer; }
+  .demo-flag[aria-expanded='false'] .rest { display: none; }
 }
 
 /* Formulaires (pages intérieures) */
 .field { display: grid; gap: .35rem; }
-.field > span { font: 700 .66rem/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; }
+.field > span { font: 600 .86rem/1 var(--sans); letter-spacing: 0; }
 input, select, textarea {
   font: 500 1rem/1.3 var(--sans); color: var(--ink); background: transparent; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--ink) 35%, transparent);
   padding: .6rem 0; border-radius: 0; width: 100%;
@@ -92,7 +100,7 @@ textarea { min-height: 6rem; resize: vertical; }
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: .8rem; min-height: 3.4rem; padding: 0 1.8rem;
   background: var(--ink); color: var(--chalk); border: 0; cursor: pointer; text-decoration: none;
-  font: 700 .74rem/1 var(--sans); letter-spacing: .16em; text-transform: uppercase; transition: background .3s;
+  font: 600 1rem/1 var(--sans); letter-spacing: 0; transition: background .3s;
 }
 .btn:hover { background: var(--ink-2); }
 .btn[disabled] { opacity: .45; cursor: progress; }
@@ -105,3 +113,6 @@ textarea { min-height: 6rem; resize: vertical; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .2s !important; transition-duration: .2s !important; }
 }
+
+/* En démo, le bas de page laisse la place à l'avertissement : il ne recouvre jamais un bouton. */
+body:has(.demo-flag) { padding-bottom: 4.5rem; }

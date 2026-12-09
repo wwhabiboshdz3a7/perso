@@ -134,8 +134,14 @@ export async function runNightly() {
   }
   // Données des voyageurs effacées après 36 mois.
   const months = new Date(today + 'T00:00:00Z'); months.setUTCMonth(months.getUTCMonth() - s.guest_data_months);
-  await admin.from('bookings').update({ guest_email: null, guest_phone: null, message: null, arrival_form: null, guest_name: 'Voyageur' })
-    .lt('check_out', months.toISOString().slice(0, 10)).not('guest_email', 'is', null);
+  const { data: stale } = await admin.from('bookings').select('id').lt('check_out', months.toISOString().slice(0, 10)).not('guest_email', 'is', null).limit(500);
+  const ids = (stale ?? []).map((b) => b.id);
+  if (ids.length) {
+    // Messages, signataire des états des lieux, puis coordonnées : il ne reste que dates et montants (comptabilité).
+    await admin.from('guest_messages').delete().in('booking_id', ids);
+    await admin.from('inspections').update({ signer: null }).in('booking_id', ids);
+    await admin.from('bookings').update({ guest_email: null, guest_phone: null, message: null, arrival_form: null, guest_name: 'Voyageur' }).in('id', ids);
+  }
   await admin.from('rate_limits').delete().lt('window_start', new Date(Date.now() - 2 * 864e5).toISOString()).or('blocked_until.is.null,blocked_until.lt.' + new Date().toISOString());
   await admin.from('payment_events').delete().lt('received_at', new Date(Date.now() - 90 * 864e5).toISOString());
   await admin.from('bookings').delete().eq('status', 'expired').lt('created_at', new Date(Date.now() - 30 * 864e5).toISOString());

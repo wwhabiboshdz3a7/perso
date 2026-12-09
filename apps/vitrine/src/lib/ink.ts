@@ -6,7 +6,8 @@ import { reducedMotion } from './dom.ts';
 type Drop = { x: number; y: number; vx: number; vy: number; r: number; life: number };
 
 export function ink(host: HTMLElement = document.body) {
-  if (reducedMotion()) return { color(_: string, __?: 'multiply' | 'screen') { /* rien */ } };
+  // Pas d'encre sans vraie souris : au doigt, la tache resterait là où l'on a touché, sur le texte.
+  if (reducedMotion() || !matchMedia('(hover: hover) and (pointer: fine)').matches) return { color(_: string, __?: 'multiply' | 'screen') { /* rien */ } };
   const view = document.createElement('canvas');
   view.className = 'ink';
   view.setAttribute('aria-hidden', 'true');
@@ -29,10 +30,14 @@ export function ink(host: HTMLElement = document.body) {
   const p = { x: w / 2, y: h * 0.6, tx: w / 2, ty: h * 0.6, active: !touch, speed: 0 };
   let color = '#14181B', dark = false;
 
+  // L'encre s'efface au-dessus de ce qu'on remplit ou qu'on choisit : elle accompagne la lecture, jamais la saisie.
+  const QUIET = 'form, input, textarea, select, label, .cal, .demo-flag';
   addEventListener('pointermove', (e) => {
-    p.tx = e.clientX; p.ty = e.clientY; p.active = true;
+    p.tx = e.clientX; p.ty = e.clientY;
+    p.active = !(e.target instanceof Element && e.target.closest(QUIET));
   }, { passive: true });
   addEventListener('pointerdown', (e) => {
+    if (e.target instanceof Element && e.target.closest(QUIET)) return;
     p.tx = p.x = e.clientX; p.ty = p.y = e.clientY;
     // au toucher : la goutte naît, s'étale, puis se résorbe
     for (let i = 0; i < 8; i++) drops.push({ x: e.clientX, y: e.clientY, vx: (Math.random() - 0.5) * 3, vy: (Math.random() - 0.5) * 3, r: 26 + Math.random() * 24, life: 1 });
