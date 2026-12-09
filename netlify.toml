@@ -1,0 +1,4 @@
+# Démo de la branche, publiée telle quelle sur GitHub Pages par Quai (dossier construit par scripts/build-demo.sh).
+# Ce fichier ne sert pas en production : chaque site a son propre netlify.toml (apps/vitrine, apps/backoffice).
+[build]
+  publish = "demo"

@@ -210,4 +210,17 @@ select t.ok(not has_function_privilege('anon', 'public.create_booking_tx(jsonb)'
   and not has_function_privilege('authenticated', 'public.settle_payment(text, text, bigint)', 'execute'),
   'fonctions d’écriture serveur non exécutables par anon / authenticated');
 
+
+-- ================================================================== 10. secrets jamais lisibles depuis une session
+select t.as_user('00000000-0000-0000-0000-0000000000a1');
+select t.ok((select count(*) from app_settings) = 1, 'admin : lit les réglages');
+do $$ begin perform cron_secret from app_settings; raise exception 'ÉCHEC : cron_secret lisible';
+exception when insufficient_privilege then raise notice 'ok : cron_secret illisible, même pour l’admin'; end $$;
+do $$ begin perform url_enc from smart_actions; raise exception 'ÉCHEC : url_enc lisible';
+exception when insufficient_privilege then raise notice 'ok : adresses des webhooks illisibles'; end $$;
+select t.ok((select count(*) from (select has_backup_code from locks) x) >= 1, 'admin : sait si un code de secours existe');
+do $$ begin perform backup_code_enc from locks; raise exception 'ÉCHEC : code de secours chiffré lisible';
+exception when insufficient_privilege then raise notice 'ok : code de secours chiffré illisible'; end $$;
+reset role;
+
 \echo '--- Tous les tests d’attaque sont passés ---'

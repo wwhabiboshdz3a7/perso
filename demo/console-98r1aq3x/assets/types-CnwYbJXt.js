@@ -1,0 +1,1 @@
+var e=(e,t)=>e.props.find(e=>e.id===t)?.name_fr??t;function t(){return[...crypto.getRandomValues(new Uint8Array(8))].map(e=>`ABCDEFGHJKLMNPQRSTUVWXYZ23456789`[e%32]).join(``)}export{e as n,t};
