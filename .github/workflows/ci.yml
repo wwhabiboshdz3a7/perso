@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   base:
-    name: Base — RLS, attaques, concurrence
+    name: 'Base · RLS, attaques, concurrence'
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -35,7 +35,7 @@ jobs:
       - run: bash supabase/tests/run.sh
 
   code:
-    name: Code — secrets, types, tests, constructions
+    name: 'Code · secrets, types, tests, constructions'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -57,7 +57,7 @@ jobs:
       - name: Fonctions serveur (Deno)
         run: npx deno check --config supabase/functions/deno.json supabase/functions/*/index.ts
       - run: npm run build
-      - name: Démo (garde-fou : aucune clé dans les fichiers publiés)
+      - name: 'Démo, avec garde-fou : aucune clé dans les fichiers publiés'
         run: npm run demo
       - name: Démo à jour dans le dépôt
         run: |
@@ -65,7 +65,7 @@ jobs:
           git diff --quiet -- demo ':!demo/**/*.js' ':!demo/**/*.css' || { git status --short demo | head -20; echo "::warning::demo/ diffère des sources : relancer npm run demo et versionner."; }
 
   e2e:
-    name: Parcours — vitrine et console
+    name: 'Parcours · vitrine et console'
     needs: [base, code]
     runs-on: ubuntu-latest
     steps:
