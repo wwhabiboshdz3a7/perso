@@ -1,6 +1,7 @@
 // La villa du crépuscule à la nuit : ciel bleu, baies et appliques dorées, bassin qui reflète la maison.
 // Sert en direct sur la vitrine (WebGL) et hors ligne pour les images de secours (scripts/renders.mjs).
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -88,7 +89,7 @@ export function buildNight(r, quality = 'high') {
   const sm = hi ? 4096 : 2048;
   moon.shadow.mapSize.set(sm, sm);
   Object.assign(moon.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 200 });
-  moon.shadow.radius = 6; moon.shadow.bias = -0.0005; moon.shadow.normalBias = 0.03;
+  moon.shadow.radius = 6; moon.shadow.bias = -0.002; moon.shadow.normalBias = 0.08;
   scene.add(moon, moon.target);
 
   // Lumières dorées : leur intensité suit la tombée de la nuit (setNight).
@@ -173,7 +174,26 @@ export function buildNight(r, quality = 'high') {
     if (!lo) { const l = new THREE.PointLight(0xffc27a, 0, 4.5, 2); l.position.set(x, 0.5, z + Z); add(l, 2.2); }
   }
 
-  const camera = new THREE.PerspectiveCamera(30, 16 / 9, 1, 1400);
+  // Plan proche à 5 cm : à l'intérieur, les murs et les meubles tout près de la caméra ne sont plus coupés.
+  const camera = new THREE.PerspectiveCamera(30, 16 / 9, 0.05, 1400);
+
+  // Lumière d'intérieur : un éclairage diffus de pièce (comme la lumière qui rebondit sur les murs),
+  // qui ne monte qu'une fois la caméra entrée. Dehors, la nuit reste bleue et contrastée.
+  const pmrem = new THREE.PMREMGenerator(r);
+  const roomEnv = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  pmrem.dispose();
+  scene.environment = roomEnv;
+  const INSIDE = { x0: -7.75, x1: 4.75, z0: -6.25 + Z, z1: -1.5 + Z };
+  let inside = 0;
+  function updateInside() {
+    const p = camera.position;
+    const k = Math.min(p.x - INSIDE.x0, INSIDE.x1 - p.x, p.z - INSIDE.z0, INSIDE.z1 - p.z, 3.2 - p.y);
+    inside = Math.min(1, Math.max(0, (k + 0.3) / 1.2));
+    scene.environmentIntensity = 0.04 + 0.42 * inside;
+    hemi.intensity = hemiBase * (1 - 0.75 * inside);
+    r.toneMappingExposure = 0.95 + 0.25 * inside;
+  }
+  let hemiBase = hemi.intensity;
   let composer = null, bloom = null;
   if (!lo) {
     composer = new EffectComposer(r);
@@ -197,7 +217,8 @@ export function buildNight(r, quality = 'high') {
     u.low.value.copy(DUSK.low).lerp(NIGHT.low, ss(0, 0.8, t));
     u.stars.value = ss(0.5, 1, t);
     scene.fog.color.copy(DUSK.fog).lerp(NIGHT.fog, t);
-    hemi.intensity = DUSK.hemi + (NIGHT.hemi - DUSK.hemi) * t;
+    hemiBase = DUSK.hemi + (NIGHT.hemi - DUSK.hemi) * t;
+    hemi.intensity = hemiBase * (1 - 0.75 * inside);
     const on = ss(0.1, 0.65, t);
     for (const l of golden) l.intensity = l.userData.base * on;
     for (const m of glows) m.emissiveIntensity = (m === sconceMat ? 0.6 : 0.95) * (0.08 + 0.92 * on);
@@ -215,11 +236,11 @@ export function buildNight(r, quality = 'high') {
       if (composer) { composer.setPixelRatio(pr); composer.setSize(w, h); }
       if (bloom) bloom.setSize(w * pr * 0.5, h * pr * 0.5);
     },
-    render() { composer ? composer.render() : r.render(scene, camera); },
+    render() { updateInside(); composer ? composer.render() : r.render(scene, camera); },
     view(name) {
       const v0 = VIEWS[name], v = camera.aspect < 1 && v0.m ? v0.m : v0;
       camera.fov = v.fov; camera.position.set(...v.pos); camera.lookAt(...v.at); camera.updateProjectionMatrix();
     },
-    dispose() { r.dispose(); mirror?.dispose(); composer?.dispose(); },
+    dispose() { roomEnv.dispose(); r.dispose(); mirror?.dispose(); composer?.dispose(); },
   };
 }
