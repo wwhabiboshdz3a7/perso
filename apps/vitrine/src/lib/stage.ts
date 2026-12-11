@@ -8,12 +8,12 @@ type Key = { pos: [number, number, number]; at: [number, number, number]; fov: n
 
 /** Le trajet (coordonnées du monde ; la maison est posée à z = -2, la baie ouverte est en x 0,6 → 2,0, z -1,6). */
 export const PATH: Key[] = [
-  { pos: [-36, 13, 46], at: [3, 0.5, -2], fov: 30, night: 0.1 },     // le domaine de loin, au crépuscule
-  { pos: [-23, 4.4, 31], at: [2.5, 2.6, -1], fov: 32, night: 0.45 },  // le jardin, les cyprès
-  { pos: [2.2, 1.9, 24], at: [1.4, 2.5, -2], fov: 34, night: 0.85 },  // face à la maison et à son reflet
-  { pos: [2.1, 1.55, 3.8], at: [2.0, 1.5, -4], fov: 46, night: 1 },  // au bord du bassin, devant la baie ouverte
-  { pos: [1.6, 1.6, -3.0], at: [1.6, 1.25, -8], fov: 54, night: 1 },  // dans le séjour
-  { pos: [1.0, 1.7, -3.7], at: [-5.2, 1.1, -6.4], fov: 54, night: 1 }, // la salle à manger
+  { pos: [-36, 13, 46], at: [3, 0.5, -2], fov: 30, night: 0 },     // le domaine de loin, en plein jour
+  { pos: [-23, 4.4, 31], at: [2.5, 2.6, -1], fov: 32, night: 0.12 },  // le jardin, les cyprès
+  { pos: [2.2, 1.9, 24], at: [1.4, 2.5, -2], fov: 34, night: 0.3 },  // face à la maison et à son reflet
+  { pos: [2.1, 1.55, 3.8], at: [2.0, 1.5, -4], fov: 46, night: 0.55 },  // au bord du bassin, devant la baie ouverte
+  { pos: [1.6, 1.6, -3.0], at: [1.6, 1.25, -8], fov: 54, night: 0.72 },  // dans le séjour
+  { pos: [1.0, 1.7, -3.7], at: [-5.2, 1.1, -6.4], fov: 54, night: 0.86 }, // la salle à manger
   { pos: [-1.2, 1.45, -6.6], at: [3.2, 0.9, 6.8], fov: 54, night: 1 }, // depuis le canapé, la nuit sur le bassin
 ];
 

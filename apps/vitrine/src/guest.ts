@@ -9,15 +9,15 @@ import { chrome } from './lib/chrome.ts';
 import { L, longDate } from './lib/i18n.ts';
 
 type G = {
-  phase: 'before' | 'during' | 'after'; now: string;
+  phase: 'before' | 'during' | 'after'; now: string; demo?: boolean;
   booking: { ref: string; status: string; property: string; check_in: string; check_out: string; checkin_time: string; checkout_time: string; adults: number; children: number; first_name: string; form_done: boolean };
   place: { district: string; address: string | null; lat: number | null; lng: number | null };
   modules: {
     before_arrival: { rules: string | null } | null;
-    access: { label: string | null; provider: string; state: 'yes' | 'need_near' | 'no'; webkey: string | null; code: string | null; from: string; to: string } | null;
+    access: { label: string | null; provider: string; state: 'yes' | 'need_near' | 'no'; webkey: string | null; stay_code?: string | null; code: string | null; from: string; to: string } | null;
     guide: Record<string, string | null> | null;
     call: { phone: string; whatsapp: boolean } | null;
-    smart: { id: string; label: string }[] | null;
+    smart: { id: string; label: string; kind?: string }[] | null;
     inspection: { done: string[] } | null;
     review: { done: boolean } | null;
   };
@@ -33,7 +33,7 @@ const block = (title: string, ...kids: unknown[]) => h('section', { class: 'g-bl
 const msg = () => h('p', { class: 'note', role: 'status', 'aria-live': 'polite' });
 
 async function load() {
-  if (!/^[A-Za-z0-9_-]{22}$/.test(token)) return fail(L('Lien incomplet.', 'Incomplete link.'));
+  if (token !== 'demo' && !/^[A-Za-z0-9_-]{22}$/.test(token)) return fail(L('Lien incomplet.', 'Incomplete link.'));
   try { render(await call<G>({ action: 'get' })); }
   catch (e) { fail(e instanceof ApiError ? e.message : L('Erreur inattendue.', 'Unexpected error.')); }
 }
@@ -42,7 +42,8 @@ const fail = (m: string) => put(main, h('section', { class: 'state' }, h('p', { 
 function render(g: G) {
   const b = g.booking, m = g.modules;
   const phase = { before: L('Avant votre arrivée', 'Before you arrive'), during: L('Pendant votre séjour', 'During your stay'), after: L('Après votre séjour', 'After your stay') }[g.phase];
-  put(main, 
+  put(main,
+    g.demo && h('p', { class: 'g-demo' }, L('Démonstration : ce que vous voyez vient de la console de démo de ce navigateur. Aucune serrure, télé ni équipement n’est relié.', 'Demo: what you see comes from this browser’s demo console. No lock, TV or device is connected.')),
     h('section', { class: 'g-head' },
       h('p', { class: 'label' }, phase),
       h('h1', { class: 'title' }, h('span', { class: 'l' }, h('span', { class: 'serif' }, L(`Bonjour ${b.first_name}.`, `Hello ${b.first_name}.`)))),
@@ -80,7 +81,9 @@ function access(a: NonNullable<G['modules']['access']>) {
   return block(L('Accès', 'Access'),
     a.label && h('p', {}, a.label),
     a.webkey && h('p', {}, h('a', { class: 'btn', href: a.webkey, target: '_blank', rel: 'noopener noreferrer' }, L('Ouvrir la porte', 'Open the door'))),
-    a.code && h('p', { class: 'g-code' }, h('span', { class: 'label' }, a.webkey ? L('Code de secours', 'Backup code') : L('Code', 'Code')), h('b', {}, a.code)),
+    a.stay_code && h('p', { class: 'g-code g-big' }, h('span', { class: 'label' }, L('Code de la porte, pour votre séjour', 'Door code, for your stay')), h('b', {}, a.stay_code)),
+    a.code && h('p', { class: 'g-code' }, h('span', { class: 'label' }, a.webkey || a.stay_code ? L('Code de secours', 'Backup code') : L('Code', 'Code')), h('b', {}, a.code)),
+    !a.stay_code && !a.code && !a.webkey && h('p', { class: 'note' }, L('Le propriétaire n’a pas encore saisi de code : appelez-le si besoin.', 'The owner has not set a code yet: call them if needed.')),
     h('p', { class: 'note' }, L(`Valable jusqu’au départ, ${a.to.slice(11)}.`, `Valid until check-out, ${a.to.slice(11)}.`)));
 }
 
@@ -114,20 +117,38 @@ function guide(g: Record<string, string | null>, phase: G['phase']) {
     [L('Équipements', 'Equipment'), g.equipment], [L('Piscine', 'Pool'), g.pool], [L('Poubelles', 'Waste'), g.trash],
     [L('Bonnes adresses', 'Good addresses'), g.addresses], [L('Départ', 'Departure'), g.departure], [L('Règlement', 'Rules'), g.rules],
   ];
+  parts.unshift([L('Télévision', 'Television'), g.tv_notes ?? null]);
+  const copy = (v: string) => h('button', { class: 'linkish', type: 'button', onclick: async (e: Event) => {
+    const b = e.currentTarget as HTMLButtonElement;
+    try { await navigator.clipboard.writeText(v); b.textContent = L('copié', 'copied'); } catch { b.textContent = v; }
+  } }, L('copier', 'copy'));
   return block(L('Guide', 'Guide'),
-    g.wifi_name && h('p', { class: 'g-code' }, h('span', { class: 'label' }, 'Wi-Fi'), h('b', {}, g.wifi_name),
-      g.wifi_password ? h('span', {}, ' · ', g.wifi_password) : phase === 'before' && h('span', { class: 'note' }, L(' · mot de passe affiché à l’arrivée', ' · password shown on arrival'))),
+    h('div', { class: 'g-cards' },
+      g.wifi_name && h('div', { class: 'g-card' }, h('span', { class: 'label' }, 'Wi-Fi'), h('b', {}, g.wifi_name),
+        g.wifi_password ? h('p', {}, h('span', { class: 'mono' }, g.wifi_password), ' ', copy(g.wifi_password)) : phase === 'before' && h('p', { class: 'note' }, L('mot de passe affiché à l’arrivée', 'password shown on arrival'))),
+      g.bt_name && h('div', { class: 'g-card' }, h('span', { class: 'label' }, L('Enceinte Bluetooth', 'Bluetooth speaker')), h('b', {}, g.bt_name),
+        h('p', { class: 'note' }, L('Réglages du téléphone → Bluetooth → choisissez cette enceinte.', 'Phone settings → Bluetooth → pick this speaker.')),
+        g.bt_pin && h('p', {}, L('Code : ', 'PIN: '), h('span', { class: 'mono' }, g.bt_pin)))),
     parts.filter(([, v]) => v).map(([k, v]) => h('details', {}, h('summary', {}, k), h('p', { class: 'pre' }, v!))));
 }
 
-function smart(list: { id: string; label: string }[]) {
+const KIND: Record<string, [string, string]> = {
+  tv: ['Télécommande', 'Remote control'], climate: ['Climatisation et chauffage', 'Air conditioning and heating'], light: ['Lumières', 'Lights'],
+  pool: ['Piscine et spa', 'Pool and hot tub'], gate: ['Portail et garage', 'Gate and garage'], music: ['Musique', 'Music'], other: ['Commandes', 'Controls'],
+};
+function smart(list: { id: string; label: string; kind?: string }[]) {
   const out = msg();
-  return block(L('Commandes', 'Controls'), h('div', { class: 'g-row' }, list.map((a) => h('button', { class: 'btn btn-line', type: 'button', onclick: async (e: Event) => {
+  const press = async (e: Event, a: { id: string; label: string }) => {
     const b = e.currentTarget as HTMLButtonElement; b.disabled = true; out.textContent = '';
     try { await call({ action: 'smart', id: a.id }); out.textContent = L(`« ${a.label} » : fait.`, `“${a.label}”: done.`); }
     catch (x) { out.textContent = (x as Error).message; }
     b.disabled = false;
-  } }, a.label))), out);
+  };
+  const groups = Object.keys(KIND).map((k) => [k, list.filter((a) => (a.kind ?? 'other') === k)] as const).filter(([, l]) => l.length);
+  return block(L('Maison connectée', 'Smart home'),
+    groups.map(([k, l]) => h('div', { class: 'g-group' }, h('h3', { class: 'label' }, L(KIND[k][0], KIND[k][1])),
+      h('div', { class: k === 'tv' ? 'g-remote' : 'g-row' }, l.map((a) => h('button', { class: k === 'tv' ? 'g-key' : 'btn btn-line', type: 'button', onclick: (e: Event) => press(e, a) }, a.label))))),
+    out);
 }
 
 function contact(c: { phone: string; whatsapp: boolean }) {

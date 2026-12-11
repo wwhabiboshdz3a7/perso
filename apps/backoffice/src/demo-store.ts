@@ -21,8 +21,9 @@ function seed(): DB {
     rate_periods: [], channel_feeds: [], smart_actions: [], cleaning_tasks: [], maintenance_tickets: [], payments: [], audit_log: [], notifications: [],
     guest_messages: [], access_events: [], inspections: [], reviews: [], property_photos: [], property_staff: [], push_subscriptions: [],
     guest_modules: props.flatMap((p) => modules.map((m) => ({ property_id: p.id, module: m, enabled: false, settings: {} }))),
-    property_guides: props.map((p) => ({ property_id: p.id, wifi_name: null, wifi_password: null, equipment: null, pool: null, trash: null, addresses: null, departure: null, rules: null, owner_phone: null, whatsapp: false })),
-    locks: props.map((p) => ({ property_id: p.id, provider: 'none', device_id: null, label: null, has_backup_code: false })),
+    property_guides: props.map((p) => ({ property_id: p.id, wifi_name: null, wifi_password: null, equipment: null, pool: null, trash: null, addresses: null, departure: null, rules: null, owner_phone: null, whatsapp: false, bt_name: null, bt_pin: null, tv_notes: null })),
+    locks: props.map((p) => ({ property_id: p.id, provider: 'none', device_id: null, label: null, has_backup_code: false, has_api_token: false, rotate_codes: true })),
+    demo_codes: [],
     profiles: [{ id: 'demo-admin', display_name: 'Compte de démonstration', phone: null }],
     user_roles: [{ user_id: 'demo-admin', role: 'admin', granted_at: new Date().toISOString() }],
     app_settings: [{ id: 1, cancellation_fr: '', cancellation_en: '', refund_full_days: 30, refund_half_days: 14, photo_retention_days: 60, guest_data_months: 36, notify_email: null }],
@@ -156,11 +157,26 @@ export class DemoStore implements Store {
         return { links: { airbnb: `(démo) …/ical-export?p=${p.id}&c=airbnb&t=${t}`, booking: `(démo) …/ical-export?p=${p.id}&c=booking&t=${t}`, other: `(démo) …/ical-export?p=${p.id}&c=other&t=${t}` } } as T;
       }
       case 'set_backup_code':
+        this.db.demo_backup = [{ property_id: body.property_id, code: body.code }];
         this.db.locks = this.db.locks.map((l) => (l.property_id === body.property_id ? { ...l, has_backup_code: !!body.code } : l));
         this.audit(body.code ? 'set_backup_code' : 'clear_backup_code', 'locks', body.property_id, body.property_id);
         return { ok: true } as T;
+      case 'lock_token':
+        this.db.locks = this.db.locks.map((l) => (l.property_id === body.property_id ? { ...l, has_api_token: !!body.token } : l));
+        this.audit(body.token ? 'set_lock_token' : 'clear_lock_token', 'locks', body.property_id, body.property_id);
+        return { ok: true } as T;
+      case 'lock_locate':
+        throw new Error('Démo : aucune serrure n’est reliée. Utilisez « Utiliser ma position » pour essayer le rayon.');
+      case 'lock_code': {
+        if (!b) throw new Error('Réservation introuvable.');
+        // Démo : le code est tiré au hasard dans ce navigateur, aucune serrure n'est programmée.
+        const d = crypto.getRandomValues(new Uint8Array(6)), code = [...d].map((x) => String((x % 9) + 1)).join('');
+        this.db.demo_codes = [...(this.db.demo_codes ?? []).filter((x) => x.booking_id !== b.id), { booking_id: b.id, code }];
+        this.audit('lock_code', 'bookings', b.id, b.property_id);
+        return { code: `${code} (démo, serrure non programmée)` } as T;
+      }
       case 'smart_create':
-        this.db.smart_actions.push({ id: crypto.randomUUID(), property_id: body.property_id, label: body.label, method: body.method, enabled: true, max_per_day: 30, position: 0 });
+        this.db.smart_actions.push({ id: crypto.randomUUID(), property_id: body.property_id, label: body.label, method: body.method, kind: body.kind ?? 'other', enabled: true, max_per_day: 30, position: 0 });
         this.audit('smart_create', 'smart_actions', null, body.property_id, { label: body.label });
         return { ok: true } as T;
       case 'save_settings':

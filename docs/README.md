@@ -1,5 +1,7 @@
 # La Duranne : réservation en direct, la villa
 
+Développé par wwhabiboshdz3a7.
+
 Deux sites et une base :
 
 | Dossier | Rôle | Adresse en production |
@@ -12,7 +14,7 @@ Tout ce qui touche à l'argent, aux droits ou à un secret est décidé **par le
 
 ## Démo en ligne
 
-- Vitrine : https://wwhabiboshdz3a7.github.io/perso/claude-adoring-carson-vefmd5/
+- Vitrine : https://wwhabiboshdz3a7.github.io/perso/villa-duranne/
 - Console : même adresse suivie de `console-98r1aq3x/` (non liée depuis la vitrine). Connexion de démo : `demo@console.test` / `demonstration`, puis le code à 6 chiffres affiché (en production, il vient de l'application d'authentification).
 
 La démo n'est reliée à **aucune base** : c'est écrit à l'écran. Les réservations faites sur la vitrine restent dans le navigateur et apparaissent dans la console du même navigateur, calculées par le même code que le serveur. Rien n'est envoyé, rien n'est payé.

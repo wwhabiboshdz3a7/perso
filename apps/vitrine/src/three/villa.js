@@ -546,6 +546,21 @@ export function villa(night = 0) {
   g.add(pine(-12.2, -6.8, 9, m), pine(-12.5, 2.0, 8.5, m), pine(14.2, 4.0, 8, m));
   g.add(cypress(-12.4, -0.8, 7.2, m), cypress(14.0, 6.5, 7.4, m));
   g.add(olive(19.0, 13.0, 1.1, m), olive(18.5, -8.5, 0.95, m), olive(-17.0, -10.0, 1.2, m));
+  // Détails : lavandes le long de l'allée, muret de pierre sèche en limite avec portail, table sous le store.
+  const lav = mat(0x8a77b8, { roughness: 1 }), lavLeaf = mat(0x7f8c6c, { roughness: 1 });
+  const bush = new THREE.SphereGeometry(0.3, 10, 8);
+  for (let i = 0; i < 12; i++) for (const x of [-7.75, -11.05]) {
+    const b = new THREE.Mesh(bush, (i + (x < -9 ? 1 : 0)) % 3 ? lav : lavLeaf);
+    b.scale.set(1, 0.75, 1); b.position.set(x, 0.17, 1.4 + i * 0.55); b.castShadow = true; g.add(b);
+  }
+  g.add(box(40, 0.9, 0.45, m.stone, 1, 0, -15, 0.04), box(0.45, 0.9, 33, m.stone, -19, 0, 1.5, 0.04), box(0.45, 0.9, 33, m.stone, 21, 0, 1.5, 0.04));
+  g.add(box(26.5, 0.9, 0.45, m.stone, 7.75, 0, 18, 0.04), box(9.5, 0.9, 0.45, m.stone, -14.25, 0, 18, 0.04));
+  for (const x of [-9.3, -5.7]) g.add(box(0.6, 1.8, 0.6, m.render, x, 0, 18, 0.03));
+  for (let i = 0; i < 15; i++) g.add(slab(-9.0 + i * 0.22, -8.97 + i * 0.22, 0.05, 1.55, 17.97, 18.03, m.charcoal));
+  g.add(slab(-9.0, -6.0, 1.5, 1.56, 17.96, 18.04, m.charcoal), slab(-9.0, -6.0, 0.08, 0.14, 17.96, 18.04, m.charcoal));
+  const tbl2 = box(1.9, 0.06, 0.95, m.ipeDark, -2.2, 0.72, 2.3, 0.02); g.add(tbl2);
+  for (const dx of [-0.75, 0.75]) g.add(slab(-2.2 + dx - 0.04, -2.2 + dx + 0.04, 0, 0.72, 2.26, 2.34, m.charcoal));
+  for (const dx of [-0.55, 0.55]) for (const dz of [-0.75, 0.75]) g.add(box(0.46, 0.46, 0.46, m.chair, -2.2 + dx, 0, 2.3 + dz, 0.05));
   return g;
 }
 

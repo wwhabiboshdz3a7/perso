@@ -4,6 +4,7 @@ import { HttpError, readJson, serve } from '../_shared/http.ts';
 import { limit } from '../_shared/guard.ts';
 import { admin, secret } from '../_shared/db.ts';
 import { notify } from '../_shared/notify.ts';
+import { renewStayCode } from '../_shared/lockcodes.ts';
 import { GuestInput, firstIssue } from '../_shared/core/schemas.ts';
 import { sha256Hex, unseal } from '../_shared/core/crypto.ts';
 import { canReveal, meters, nearEnough, phaseOf } from '../_shared/core/access.ts';
@@ -34,15 +35,25 @@ serve(async (req) => {
   if (i.action === 'get') {
     const [{ data: g }, { data: lock }, { data: smart }, { data: insp }, { data: rev }] = await Promise.all([
       admin.from('property_guides').select('*').eq('property_id', b.property_id).maybeSingle(),
-      admin.from('locks').select('provider, label, backup_code_enc').eq('property_id', b.property_id).maybeSingle(),
-      admin.from('smart_actions').select('id, label').eq('property_id', b.property_id).eq('enabled', true).order('position'),
+      admin.from('locks').select('provider, label, backup_code_enc, rotate_codes, has_api_token').eq('property_id', b.property_id).maybeSingle(),
+      admin.from('smart_actions').select('id, label, kind').eq('property_id', b.property_id).eq('enabled', true).order('position'),
       admin.from('inspections').select('phase, signed_at').eq('booking_id', b.id),
       admin.from('reviews').select('rating').eq('booking_id', b.id).maybeSingle(),
     ]);
     const reveal = canReveal({ status: b.status, phase, geofence: p.geofence_m != null && p.lat != null, revealedAt: b.access_revealed_at });
+    // Serrure Nuki : le code du séjour est créé sur la serrure au premier affichage, puis relu chiffré.
+    let stayCode: string | null = null;
+    if (reveal === 'yes' && lock?.provider === 'nuki' && lock.has_api_token) {
+      stayCode = b.lock_code_enc ? await unseal(b.lock_code_enc, secret(), `lock-code:${b.id}`).catch(() => null)
+        : lock.rotate_codes ? await renewStayCode(b).then(async (c) => {
+          await admin.from('access_events').insert({ property_id: b.property_id, booking_id: b.id, kind: 'code', result: 'ok' });
+          return c;
+        }).catch(() => null) : null;
+    }
     const access = on('access') && lock?.provider !== 'none' ? {
       label: lock?.label ?? null, provider: lock?.provider, state: reveal,
       webkey: reveal === 'yes' && b.webkey_enc ? await unseal(b.webkey_enc, secret(), `webkey:${b.id}`).catch(() => null) : null,
+      stay_code: stayCode,
       code: reveal === 'yes' && lock?.backup_code_enc ? await unseal(lock.backup_code_enc, secret(), `backup:${b.property_id}`).catch(() => null) : null,
       from: `${b.check_in} ${p.checkin_time}`, to: `${b.check_out} ${p.checkout_time}`,
     } : null;
@@ -56,7 +67,7 @@ serve(async (req) => {
       modules: {
         before_arrival: on('before_arrival') && phase === 'before' ? { rules: g?.rules ?? null } : null,
         access,
-        guide: on('guide') && confirmed ? { wifi_name: g?.wifi_name, wifi_password: phase === 'during' ? g?.wifi_password : null, equipment: g?.equipment, pool: g?.pool, trash: g?.trash, addresses: g?.addresses, departure: g?.departure, rules: g?.rules } : null,
+        guide: on('guide') && confirmed ? { wifi_name: g?.wifi_name, wifi_password: phase === 'during' ? g?.wifi_password : null, bt_name: g?.bt_name, bt_pin: phase === 'during' ? g?.bt_pin : null, tv_notes: g?.tv_notes, equipment: g?.equipment, pool: g?.pool, trash: g?.trash, addresses: g?.addresses, departure: g?.departure, rules: g?.rules } : null,
         call: on('call') && confirmed && g?.owner_phone ? { phone: g.owner_phone, whatsapp: g.whatsapp } : null,
         smart: on('smart') && phase === 'during' && confirmed ? smart ?? [] : null,
         inspection: on('inspection') && confirmed && phase !== 'before' ? { done: (insp ?? []).filter((x) => x.signed_at).map((x) => x.phase) } : null,

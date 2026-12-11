@@ -26,3 +26,16 @@ summary { cursor: pointer; font-weight: 600; }
 .stars input:checked + span { background: var(--ink); color: var(--chalk); }
 .stars input:focus-visible + span { outline: 1.5px solid var(--ink); outline-offset: 3px; }
 .g-head .line { max-width: none; }
+
+/* Code du séjour, cartes Wi-Fi / Bluetooth, télécommande. */
+.g-demo { border: 1px dashed var(--chalk-2); padding: .8rem 1rem; font-size: .9rem; }
+.g-big b { font-size: 3.4rem; letter-spacing: .18em; }
+.g-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+.g-card { border: 1px solid var(--chalk-2); padding: 1rem; display: grid; gap: .35rem; }
+.g-card b { font: 300 italic 1.5rem/1.1 var(--serif); }
+.mono { font-family: ui-monospace, monospace; letter-spacing: .04em; }
+.g-group { margin-bottom: 1.2rem; }
+.g-remote { display: grid; grid-template-columns: repeat(3, minmax(0, 6rem)); gap: .6rem; }
+.g-key { aspect-ratio: 1; border: 1px solid var(--chalk-2); border-radius: 50%; background: transparent; color: inherit; font: inherit; font-size: .85rem; cursor: pointer; padding: .3rem; }
+.g-key:active { background: var(--ink); color: var(--chalk); }
+.g-key:disabled { opacity: .5; }

@@ -7,7 +7,7 @@ import { quote } from '@core/pricing.ts';
 import { CreateBookingInput, QuoteInput, firstIssue } from '@core/schemas.ts';
 import { overlaps, parisNow } from '@core/dates.ts';
 import { sha256Hex } from '@core/crypto.ts';
-import { phaseOf } from '@core/access.ts';
+import { meters, nearEnough, phaseOf } from '@core/access.ts';
 import { ApiError, type Property } from './api.ts';
 import { siteRoot } from './dom.ts';
 
@@ -78,22 +78,7 @@ export async function handle(fn: string, body: unknown): Promise<unknown> {
       if (r) { r.status = 'confirmed'; save(rows); }
       return { ok: !!r };
     }
-    case 'guest': {
-      const rows = load();
-      let row: Row | undefined;
-      for (const r of rows) if ((await derivedToken(SECRET, 'guest', r.idempotency_key)) === b.token) row = r;
-      if (!row || row.status !== 'confirmed') throw new ApiError(404, 'Ce lien n’est pas (ou plus) valable.');
-      if (b.action !== 'get') throw new ApiError(403, 'Démo : cette action n’envoie rien.');
-      const p = PROPS.find((x) => x.id === row!.property_id)!;
-      return {
-        phase: phaseOf({ check_in: row.check_in, check_out: row.check_out, checkin_time: p.checkin_time, checkout_time: p.checkout_time }, parisNow().key),
-        now: parisNow().key,
-        booking: { ref: row.ref, status: row.status, property_id: row.property_id, property: p.name_fr, check_in: row.check_in, check_out: row.check_out,
-          checkin_time: p.checkin_time, checkout_time: p.checkout_time, adults: row.adults, children: row.children, first_name: String(row.guest_name).split(' ')[0], form_done: false },
-        place: { district: p.district, address: null, lat: null, lng: null },
-        modules: { before_arrival: null, access: null, guide: null, call: null, smart: null, inspection: null, review: null },
-      };
-    }
+    case 'guest': return demoGuest(b);
   }
   throw new ApiError(404, 'Inconnu.');
 }
@@ -102,4 +87,60 @@ async function findByStatusKey(ref: string, key: string): Promise<Row> {
   const r = load().find((x) => x.ref === ref);
   if (!r || (await sha256Hex(key)) !== r.status_key_hash) throw new ApiError(404, 'Réservation introuvable.');
   return r;
+}
+
+// ------------------------------------------------------------------ espace séjour de démonstration
+// Lit ce que le propriétaire a saisi dans la console de démo (même navigateur). `#t=demo` ouvre un séjour
+// en cours sans réserver. Rien n'est envoyé : ni serrure, ni télé, ni message.
+type ConsoleDB = Record<string, Record<string, unknown>[]>;
+const consoleDb = (): ConsoleDB => { try { return JSON.parse(localStorage.getItem('console-demo-v1') ?? '{}'); } catch { return {}; } };
+const NEAR = 'demo-guest-near';
+
+async function demoGuest(b: Record<string, unknown>) {
+  const rows = load();
+  let row: Row | undefined;
+  if (b.token === 'demo') {
+    const d = parisNow().date, out = new Date(Date.parse(d) + 3 * 864e5).toISOString().slice(0, 10);
+    row = { id: 'demo', ref: 'DEMO', property_id: 'villa', check_in: d, check_out: out, status: 'confirmed', kind: 'stay', idempotency_key: 'demo', adults: 2, children: 0, guest_name: 'Invité de démonstration' };
+  } else for (const r of rows) if ((await derivedToken(SECRET, 'guest', r.idempotency_key)) === b.token) row = r;
+  if (!row || row.status !== 'confirmed') throw new ApiError(404, 'Ce lien n’est pas (ou plus) valable.');
+  const p = PROPS.find((x) => x.id === row!.property_id)!;
+  const db = consoleDb();
+  const pick = (t: string) => (db[t] ?? []).find((x) => x.property_id === row!.property_id) ?? {};
+  const place = (db.properties ?? []).find((x) => x.id === row!.property_id) ?? {};
+  const lat = place.lat as number | null ?? null, lng = place.lng as number | null ?? null, radius = place.geofence_m as number | null ?? null;
+  const fenced = lat != null && lng != null && radius != null;
+  const phase = b.token === 'demo' ? 'during' : phaseOf({ check_in: row.check_in, check_out: row.check_out, checkin_time: p.checkin_time, checkout_time: p.checkout_time }, parisNow().key);
+
+  if (b.action === 'near') {
+    if (!fenced) return { ok: true };
+    const d = meters(Number(b.lat), Number(b.lng), lat!, lng!);
+    if (!nearEnough(d, radius!, Number(b.accuracy) || 50)) throw new ApiError(403, `Vous semblez être à ${d >= 1000 ? (d / 1000).toFixed(1).replace('.', ',') + ' km' : Math.round(d / 10) * 10 + ' m'} du logement (rayon choisi : ${radius} m). Réessayez devant l’entrée.`);
+    sessionStorage.setItem(NEAR, row.id);
+    return { ok: true };
+  }
+  if (b.action !== 'get') throw new ApiError(403, 'Démo : rien n’est envoyé (aucun équipement ni propriétaire relié).');
+
+  const g = pick('property_guides'), lock = pick('locks');
+  const code = ((db.demo_codes ?? []).find((x) => x.booking_id === row!.id)?.code as string | undefined)
+    ?? ((db.demo_backup ?? []).find((x) => x.property_id === row!.property_id)?.code as string | undefined) ?? null;
+  const reveal = phase !== 'during' ? 'no' : fenced && sessionStorage.getItem(NEAR) !== row.id ? 'need_near' : 'yes';
+  const smart = (db.smart_actions ?? []).filter((x) => x.property_id === row!.property_id && x.enabled).map((x) => ({ id: String(x.id), label: String(x.label), kind: String(x.kind ?? 'other') }));
+  const v = (k: string) => (g[k] as string | null | undefined) ?? null;
+  return {
+    phase, now: parisNow().key, demo: true,
+    booking: { ref: row.ref, status: row.status, property_id: row.property_id, property: p.name_fr, check_in: row.check_in, check_out: row.check_out,
+      checkin_time: p.checkin_time, checkout_time: p.checkout_time, adults: row.adults, children: row.children, first_name: String(row.guest_name).split(' ')[0], form_done: false },
+    place: { district: p.district, address: null, lat: null, lng: null },
+    modules: {
+      before_arrival: null,
+      access: { label: (lock.label as string) ?? null, provider: String(lock.provider ?? 'none'), state: reveal, webkey: null,
+        stay_code: reveal === 'yes' ? code : null, code: null, from: `${row.check_in} ${p.checkin_time}`, to: `${row.check_out} ${p.checkout_time}` },
+      guide: { wifi_name: v('wifi_name'), wifi_password: v('wifi_password'), bt_name: v('bt_name'), bt_pin: v('bt_pin'), tv_notes: v('tv_notes'),
+        equipment: v('equipment'), pool: v('pool'), trash: v('trash'), addresses: v('addresses'), departure: v('departure'), rules: v('rules') },
+      call: null,
+      smart,
+      inspection: null, review: null,
+    },
+  };
 }

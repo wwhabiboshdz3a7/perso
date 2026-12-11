@@ -1,4 +1,4 @@
-// La villa du crépuscule à la nuit : ciel bleu, baies et appliques dorées, bassin qui reflète la maison.
+// La villa du plein jour à la nuit : soleil de Provence, puis crépuscule, puis baies et appliques dorées.
 // Sert en direct sur la vitrine (WebGL) et hors ligne pour les images de secours (scripts/renders.mjs).
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -63,6 +63,7 @@ function silhouettes() {
     c.position.set(-80 + i * 5.4 + ((i * 13) % 4), hh * 0.8, -48 - ((i * 7) % 12));
     g.add(c);
   }
+  g.userData.mats = [dark, darker];
   return g;
 }
 
@@ -79,7 +80,9 @@ export function buildNight(r, quality = 'high') {
 
   const land = new THREE.Mesh(new THREE.CircleGeometry(320, 64), new THREE.MeshStandardMaterial({ color: 0x2a3a30, roughness: 1 }));
   land.rotation.x = -Math.PI / 2; land.receiveShadow = true;
-  scene.add(land, silhouettes());
+  const hills = silhouettes();
+  const hillMats = hills.userData.mats;
+  scene.add(land, hills);
 
   const hemi = new THREE.HemisphereLight(0x6a84b8, 0x141a22, 1.35);
   scene.add(hemi);
@@ -133,7 +136,7 @@ export function buildNight(r, quality = 'high') {
       const s = new THREE.SpotLight(GOLD, 0, 4.2, 0.42, 0.65, 1.6);
       s.position.set(x + nx * 0.18, y + dir * 0.1, z + nz * 0.18);
       s.target.position.set(x + nx * 0.18, y + dir * 3, z + nz * 0.18);
-      add(s, 5);
+      add(s, 2.2);
     }
   };
   for (const x of [-8, -3.6, 3.8]) sconce(x, 1.85, 0.53 + Z, 0, 1);
@@ -147,7 +150,7 @@ export function buildNight(r, quality = 'high') {
     const s = new THREE.SpotLight(0xffc98a, 0, h * 1.6, 0.36, 0.8, 1.4);
     s.position.set(x + 0.9, 0.15, z + Z + 1.1);
     s.target.position.set(x, h * 0.7, z + Z);
-    add(s, i === trees.length - 1 ? 50 : 30);
+    add(s, i === trees.length - 1 ? 18 : 11);
   }
 
   // Bassin
@@ -205,23 +208,31 @@ export function buildNight(r, quality = 'high') {
   r.toneMappingExposure = 0.95;
 
   const C = (h) => new THREE.Color(h);
-  const DUSK = { top: C(0x1d3358), mid: C(0x5d6f95), low: C(0xe0a56a), fog: C(0x4d5a78), hemi: 2.1 };
-  const NIGHT = { top: C(0x060d1a), mid: C(0x1b2c4a), low: C(0x6d5a58), fog: C(0x16233a), hemi: 1.35 };
+  const DAY = { top: C(0x2f6fbf), mid: C(0x8db7df), low: C(0xe4ecf0), fog: C(0xbfd2e2), hemi: 1.9, sun: C(0xfff0d8), sunI: 3.2, sky: C(0xcfe2ff), ground: C(0x5b5038), land: C(0x56703f), hill: C(0x7f93a6) };
+  const DUSK = { top: C(0x1d3358), mid: C(0x5d6f95), low: C(0xe0a56a), fog: C(0x4d5a78), hemi: 2.1, sun: C(0xffb27a), sunI: 1.6, sky: C(0x8a95c0), ground: C(0x2a2420), land: C(0x3a4a34), hill: C(0x1d2738) };
+  const NIGHT = { top: C(0x060d1a), mid: C(0x1b2c4a), low: C(0x6d5a58), fog: C(0x16233a), hemi: 1.35, sun: C(0x9db4e0), sunI: 0.9, sky: C(0x6a84b8), ground: C(0x141a22), land: C(0x2a3a30), hill: C(0x0b1320) };
   const u = sky.material.uniforms;
   const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
-  /** 0 = crépuscule (ciel doré, maison éteinte), 1 = nuit (lumières allumées). */
+  const tmp = { top: C(0), mid: C(0), low: C(0), fog: C(0), sun: C(0), sky: C(0), ground: C(0), land: C(0), hill: C(0) };
+  const mixP = (k, t) => (t < 0.5 ? DAY[k].clone().lerp(DUSK[k], t * 2) : DUSK[k].clone().lerp(NIGHT[k], t * 2 - 1));
+  const mixN = (k, t) => (t < 0.5 ? DAY[k] + (DUSK[k] - DAY[k]) * t * 2 : DUSK[k] + (NIGHT[k] - DUSK[k]) * (t * 2 - 1));
+
+  /** 0 = plein jour (soleil, maison éteinte), 0.5 = crépuscule, 1 = nuit (lumières allumées). */
   function setNight(t) {
-    u.top.value.copy(DUSK.top).lerp(NIGHT.top, t);
-    u.mid.value.copy(DUSK.mid).lerp(NIGHT.mid, t);
-    u.low.value.copy(DUSK.low).lerp(NIGHT.low, ss(0, 0.8, t));
-    u.stars.value = ss(0.5, 1, t);
-    scene.fog.color.copy(DUSK.fog).lerp(NIGHT.fog, t);
-    hemiBase = DUSK.hemi + (NIGHT.hemi - DUSK.hemi) * t;
+    for (const k of Object.keys(tmp)) tmp[k] = mixP(k, t);
+    u.top.value.copy(tmp.top); u.mid.value.copy(tmp.mid); u.low.value.copy(tmp.low);
+    u.stars.value = ss(0.75, 1, t);
+    scene.fog.color.copy(tmp.fog);
+    moon.color.copy(tmp.sun); moon.intensity = mixN('sunI', t);
+    hemi.color.copy(tmp.sky); hemi.groundColor.copy(tmp.ground);
+    land.material.color.copy(tmp.land);
+    hillMats[0].color.copy(tmp.hill); hillMats[1].color.copy(tmp.hill).multiplyScalar(0.7);
+    hemiBase = mixN('hemi', t);
     hemi.intensity = hemiBase * (1 - 0.75 * inside);
-    const on = ss(0.1, 0.65, t);
+    const on = ss(0.55, 0.9, t);
     for (const l of golden) l.intensity = l.userData.base * on;
-    for (const m of glows) m.emissiveIntensity = (m === sconceMat ? 0.6 : 0.95) * (0.08 + 0.92 * on);
+    for (const m of glows) m.emissiveIntensity = (m === sconceMat ? 0.6 : 0.95) * (0.05 + 0.95 * on);
     glowMat.opacity = 0.38 * on;
   }
   setNight(1);

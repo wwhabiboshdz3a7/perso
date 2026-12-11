@@ -5,7 +5,7 @@ import type { Row } from '../store.ts';
 import { act, area, confirmTyped, day, dayShort, eur, field, h, num, put, select, stamp, table, tag, toast, today, txt, values } from '../ui.ts';
 import type { Ctx, View } from './types.ts';
 
-const TABS = { fiche: 'Fiche', prix: 'Prix', ical: 'Calendriers', voyageur: 'Espace voyageur', actions: 'Actions connectées', photos: 'Photos' } as const;
+const TABS = { fiche: 'Fiche', prix: 'Prix', ical: 'Calendriers', voyageur: 'Espace voyageur', actions: 'Maison connectée', photos: 'Photos' } as const;
 type Tab = keyof typeof TABS;
 
 const view: View = async (el, ctx) => {
@@ -215,17 +215,56 @@ const ical: Part = async (el, ctx, pid) => {
 // ------------------------------------------------------------------ espace voyageur
 const MODS: [string, string, string][] = [
   ['before_arrival', 'Avant l’arrivée', 'Formulaire : heure d’arrivée, voyageurs, plaque.'],
-  ['access', 'Accès', 'Code ou ouverture de la serrure, le jour J, à proximité du logement.'],
-  ['guide', 'Guide', 'Wi-Fi, équipements, piscine, déchets, adresses, départ.'],
+  ['access', 'Accès', 'Code de la serrure (un nouveau à chaque séjour avec Nuki), le jour J, dans le rayon choisi.'],
+  ['guide', 'Guide', 'Wi-Fi, enceinte Bluetooth, télévision, équipements, piscine, déchets, adresses, départ.'],
   ['call', 'Appel', 'Bouton d’appel ou WhatsApp vers votre numéro.'],
-  ['smart', 'Actions connectées', 'Boutons (portail, chauffage…) reliés à vos webhooks.'],
+  ['smart', 'Maison connectée', 'Télécommande de la télé, climatisation, lumières, piscine, portail… reliés à vos webhooks.'],
   ['inspection', 'État des lieux', 'Photos par pièce et signature, à l’arrivée et au départ.'],
   ['review', 'Avis', 'Demande d’avis après le départ (publié seulement si vous le validez).'],
 ];
+/** Rayon d'accès : position lue sur la serrure (Nuki) ou sur ce téléphone, rayon au curseur, aperçu à l'échelle. */
+function accessZone(ctx: Ctx, pid: string, p: Row) {
+  let lat = p.lat as number | null, lng = p.lng as number | null;
+  const radius = h('input', { type: 'range', min: 50, max: 2000, step: 10, value: p.geofence_m ?? 150, 'aria-label': 'Rayon en mètres' }) as HTMLInputElement;
+  const out = h('strong', {});
+  const pos = h('p', { class: 'muted small' });
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 200 200'); svg.setAttribute('class', 'zone');
+  const ring = document.createElementNS(NS, 'circle'); ring.setAttribute('cx', '100'); ring.setAttribute('cy', '100'); ring.setAttribute('class', 'zone-ring');
+  const dot = document.createElementNS(NS, 'circle'); dot.setAttribute('cx', '100'); dot.setAttribute('cy', '100'); dot.setAttribute('r', '4'); dot.setAttribute('class', 'zone-dot');
+  const scale = document.createElementNS(NS, 'text'); scale.setAttribute('x', '8'); scale.setAttribute('y', '192'); scale.setAttribute('class', 'zone-scale');
+  svg.append(ring, dot, scale);
+  const draw = () => {
+    const m = Number(radius.value);
+    out.textContent = m >= 1000 ? `${(m / 1000).toFixed(1).replace('.', ',')} km` : `${m} m`;
+    ring.setAttribute('r', String(Math.max(6, (m / 2000) * 90)));
+    scale.textContent = 'cadre : 4 km de côté';
+    pos.textContent = lat != null && lng != null ? `Position : ${lat.toFixed(5)}, ${lng.toFixed(5)}` : 'Position non définie : le code s’affichera sans contrôle de distance.';
+  };
+  radius.oninput = draw; draw();
+  const save = (msg: string) => ctx.store.update('properties', { id: pid }, { lat, lng, geofence_m: Number(radius.value) }).then(() => toast(msg));
+  return h('div', { class: 'zone-box' },
+    h('p', { class: 'muted small' }, 'Le voyageur touche « Je suis arrivé » : son téléphone envoie sa position, le serveur compare au rayon choisi. Le code ne s’affiche que dans ce rayon.'),
+    h('div', { class: 'row wrap end' }, h('label', { class: 'field' }, h('span', {}, 'Rayon'), radius), out),
+    svg, pos,
+    h('div', { class: 'row wrap' },
+      h('button', { class: 'b', type: 'button', onclick: async (e: Event) => {
+        const r = await act(e.target as HTMLButtonElement, () => ctx.store.fn<{ lat: number; lng: number }>('lock_locate', { property_id: pid }), 'Position lue sur la serrure et enregistrée.');
+        if (r) { lat = r.lat; lng = r.lng; draw(); }
+      } }, 'Récupérer la position de la serrure'),
+      h('button', { class: 'b', type: 'button', onclick: () => {
+        if (!navigator.geolocation) return toast('Position indisponible sur cet appareil.', true);
+        navigator.geolocation.getCurrentPosition((g) => { lat = g.coords.latitude; lng = g.coords.longitude; draw(); toast('Position de ce téléphone prise : enregistrez le rayon.'); },
+          () => toast('Autorisez la position pour ce site.', true), { enableHighAccuracy: true, timeout: 15000 });
+      } }, 'Utiliser ma position (sur place)'),
+      h('button', { class: 'b primary', type: 'button', onclick: async (e: Event) => { await act(e.target as HTMLButtonElement, () => save('Zone d’accès enregistrée.')); } }, 'Enregistrer le rayon')));
+}
+
 const voyageur: Part = async (el, ctx, pid) => {
-  const [mods, g, lock] = await Promise.all([
+  const [mods, g, lock, place] = await Promise.all([
     ctx.store.list('guest_modules', { eq: { property_id: pid } }), one(ctx, 'property_guides', pid),
-    one(ctx, 'locks', pid, 'property_id, provider, device_id, label, has_backup_code'),
+    one(ctx, 'locks', pid, 'property_id, provider, device_id, label, has_backup_code, has_api_token, rotate_codes'),
+    ctx.store.list('properties', { eq: { id: pid }, select: 'id, lat, lng, geofence_m' }).then((x) => x[0] ?? {}),
   ]);
   const on = (m: string) => mods.find((x) => x.module === m)?.enabled ?? false;
   const modList = h('ul', { class: 'mods' }, MODS.map(([m, l, d]) => h('li', {},
@@ -240,17 +279,30 @@ const voyageur: Part = async (el, ctx, pid) => {
     field('Équipements', area('equipment', g.equipment, { rows: 4, maxlength: 3000 })), field('Piscine', area('pool', g.pool, { rows: 4, maxlength: 3000 })),
     field('Déchets', area('trash', g.trash, { rows: 3, maxlength: 1500 })), field('Adresses utiles', area('addresses', g.addresses, { rows: 3, maxlength: 3000 })),
     field('Départ', area('departure', g.departure, { rows: 3, maxlength: 2000 })), field('Règles de la maison', area('rules', g.rules, { rows: 3, maxlength: 3000 })),
+    field('Enceinte Bluetooth : nom', txt('bt_name', g.bt_name, { maxlength: 80, placeholder: 'ex. Salon-JBL' })),
+    field('Enceinte Bluetooth : code d’appairage', txt('bt_pin', g.bt_pin, { maxlength: 20, autocomplete: 'off' }), 'Montré pendant le séjour seulement.'),
+    field('Télévision : mode d’emploi', area('tv_notes', g.tv_notes, { rows: 3, maxlength: 1500 }), 'Chaînes, Netflix, entrée HDMI…'),
     field('Votre téléphone (bouton d’appel)', txt('owner_phone', g.owner_phone, { type: 'tel', maxlength: 40 })),
     h('label', { class: 'check' }, h('input', { type: 'checkbox', name: 'whatsapp', checked: g.whatsapp }), 'Proposer WhatsApp'),
     submit('Enregistrer le guide'));
   saveForm(gf, (v) => ctx.store.update('property_guides', { property_id: pid }, v));
 
   const lf = h('form', { class: 'grid2' },
-    field('Type de serrure', select('provider', lock.provider ?? 'none', [['none', 'Aucune (clés remises)'], ['bold', 'Bold (ouverture depuis le téléphone)'], ['keybox', 'Boîte à clés (code)']])),
-    field('Identifiant de l’appareil Bold', txt('device_id', lock.device_id, { maxlength: 80 }), 'Dans l’application Bold, réglages de la serrure.'),
+    field('Type de serrure', select('provider', lock.provider ?? 'none', [['none', 'Aucune (clés remises)'], ['nuki', 'Nuki (code de clavier par séjour)'], ['bold', 'Bold (ouverture depuis le téléphone)'], ['keybox', 'Boîte à clés (code)']])),
+    field('Identifiant de la serrure', txt('device_id', lock.device_id, { maxlength: 80 }), 'Nuki : web.nuki.io → la serrure → « Smartlock ID ». Bold : réglages de la serrure.'),
     field('Indication (où est la serrure, la boîte…)', txt('label', lock.label, { maxlength: 120 })),
+    h('label', { class: 'check' }, h('input', { type: 'checkbox', name: 'rotate_codes', checked: lock.rotate_codes ?? true }), 'Nouveau code pour chaque séjour (Nuki)'),
     submit('Enregistrer la serrure'));
-  saveForm(lf, (v) => ctx.store.update('locks', { property_id: pid }, v));
+  saveForm(lf, (v) => ctx.store.update('locks', { property_id: pid }, { ...v, rotate_codes: !!v.rotate_codes }));
+  // Clé API : écrite ici, chiffrée par le serveur, jamais relue par le navigateur.
+  const key = txt('token', '', { maxlength: 400, autocomplete: 'off', placeholder: lock.has_api_token ? 'enregistrée : saisir pour remplacer' : 'non enregistrée' });
+  const keyRow = h('div', { class: 'row wrap end' }, field('Clé API de la serrure (Nuki : web.nuki.io → API → jeton)', key, 'Chiffrée sur le serveur ; elle ne réapparaît jamais ici.'),
+    h('button', { class: 'b', onclick: async (e: Event) => {
+      const v = key.value.trim();
+      if (!v && !(await confirmTyped({ title: 'Retirer la clé API', body: 'Les codes par séjour ne seront plus créés.', word: 'RETIRER', action: 'Retirer', danger: true }))) return;
+      if (await act(e.target as HTMLButtonElement, () => ctx.store.fn('lock_token', { property_id: pid, token: v }), v ? 'Clé enregistrée (chiffrée).' : 'Clé retirée.')) { key.value = ''; key.placeholder = v ? 'enregistrée : saisir pour remplacer' : 'non enregistrée'; }
+    } }, 'Enregistrer la clé'));
+  const zone = accessZone(ctx, pid, place);
   const code = txt('code', '', { maxlength: 40, autocomplete: 'off', placeholder: lock.has_backup_code ? 'défini : saisir pour remplacer' : 'non défini' });
   const backup = h('div', { class: 'row wrap end' }, field('Code de secours / boîte à clés', code, 'Chiffré sur le serveur. Montré au voyageur le jour J, près du logement.'),
     h('button', { class: 'b', onclick: async (e: Event) => {
@@ -260,25 +312,30 @@ const voyageur: Part = async (el, ctx, pid) => {
     } }, 'Enregistrer le code'));
 
   put(el, h('section', {}, h('h2', {}, 'Modules visibles par le voyageur'), modList),
-    h('section', {}, h('h2', {}, 'Serrure'), lf, backup),
+    h('section', {}, h('h2', {}, 'Serrure'), lf, keyRow, backup),
+    h('section', {}, h('h2', {}, 'Zone où le code s’affiche'), zone),
     h('section', {}, h('h2', {}, 'Guide du logement'), h('p', { class: 'muted small' }, 'Une rubrique vide n’apparaît pas.'), gf));
 };
 
-// ------------------------------------------------------------------ actions connectées
+// ------------------------------------------------------------------ maison connectée
+const KINDS: [string, string][] = [['tv', 'Télécommande télé'], ['climate', 'Climatisation / chauffage'], ['light', 'Lumières'], ['pool', 'Piscine / spa'], ['gate', 'Portail / garage'], ['music', 'Musique'], ['other', 'Autre']];
 const actions: Part = async (el, ctx, pid) => {
-  const rows = await ctx.store.list('smart_actions', { eq: { property_id: pid }, order: ['position', true], select: 'id, property_id, label, method, enabled, max_per_day, position' });
+  const rows = await ctx.store.list('smart_actions', { eq: { property_id: pid }, order: ['position', true], select: 'id, property_id, label, method, kind, enabled, max_per_day, position' });
   const f = h('form', { class: 'row wrap end' },
-    field('Libellé du bouton', txt('label', '', { required: true, minlength: 2, maxlength: 60, placeholder: 'Ouvrir le portail' })),
+    field('Module', select('kind', 'tv', KINDS)),
+    field('Libellé du bouton', txt('label', '', { required: true, minlength: 2, maxlength: 60, placeholder: 'Volume +' })),
     field('Méthode', select('method', 'POST', [['POST', 'POST'], ['GET', 'GET']])),
     field('Adresse du webhook', txt('url', '', { type: 'url', required: true, placeholder: 'https://…', size: 48 })),
     field('Jeton (facultatif)', txt('token', '', { autocomplete: 'off', maxlength: 500 })),
     h('button', { type: 'submit', class: 'b' }, 'Ajouter'));
   f.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (await act(f.querySelector('button'), () => ctx.store.fn('smart_create', { property_id: pid, ...values(f) }), 'Action ajoutée (adresse et jeton chiffrés).')) actions(el, ctx, pid);
+    if (await act(f.querySelector('button'), () => ctx.store.fn('smart_create', { property_id: pid, ...values(f) }), 'Commande ajoutée (adresse et jeton chiffrés).')) actions(el, ctx, pid);
   });
-  put(el, h('p', { class: 'muted small' }, 'Le voyageur voit un bouton pendant son séjour ; le serveur appelle l’adresse, jamais son téléphone. L’adresse et le jeton sont chiffrés et ne réapparaissent pas ici.'), f,
+  put(el, h('p', { class: 'muted small' }, 'Chaque bouton est rangé dans son module : la page du voyageur affiche une télécommande pour la télé, un panneau pour la climatisation, les lumières, la piscine, le portail, la musique. Le serveur appelle l’adresse (Home Assistant, Shelly, Tuya, IFTTT…), jamais le téléphone du voyageur. L’adresse et le jeton sont chiffrés et ne réapparaissent pas ici.'),
+    h('p', { class: 'muted small' }, 'Télé avec Home Assistant : une automatisation « webhook » par bouton (marche, volume +, volume −, muet, chaîne +, chaîne −, Netflix…), puis collez ici l’adresse https://…/api/webhook/<id>. Wi-Fi et enceinte Bluetooth : onglet Espace voyageur, rubrique Guide.'), f,
     table(rows, [
+      { k: 'k', label: 'Module', get: (r) => KINDS.find(([k]) => k === r.kind)?.[1] ?? 'Autre' },
       { k: 'l', label: 'Bouton', get: (r) => r.label },
       { k: 'm', label: 'Méthode', get: (r) => r.method },
       { k: 'q', label: 'Max / jour', num: true, get: (r) => r.max_per_day },
@@ -287,7 +344,7 @@ const actions: Part = async (el, ctx, pid) => {
         h('button', { class: 'b small', onclick: async (e: Event) => { const x = await act(e.target as HTMLButtonElement, () => ctx.store.fn<{ ok: boolean; status?: number; error?: string }>('smart_test', { id: r.id })); if (x) toast(x.status ? `Réponse du webhook : ${x.status}.` : `Échec : ${x.error}`, !x.ok); } }, 'Tester'),
         h('button', { class: 'b small', onclick: async (e: Event) => { if (await act(e.target as HTMLButtonElement, () => ctx.store.update('smart_actions', { id: r.id }, { enabled: !r.enabled }))) actions(el, ctx, pid); } }, r.enabled ? 'Suspendre' : 'Activer'),
         h('button', { class: 'b small danger', onclick: async (e: Event) => { if (await act(e.target as HTMLButtonElement, () => ctx.store.remove('smart_actions', { id: r.id }), 'Action supprimée.')) actions(el, ctx, pid); } }, 'Supprimer')) },
-    ], { empty: 'Aucune action connectée.' }));
+    ], { empty: 'Aucune commande connectée.' }));
 };
 
 // ------------------------------------------------------------------ photos

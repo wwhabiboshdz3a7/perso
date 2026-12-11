@@ -170,3 +170,10 @@ details summary { cursor: pointer; color: var(--mute); margin: 8px 0; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 @media (max-width: 760px) { .cal { --label: 92px; } .cal-label { font-size: 12px; padding: 0 6px; } .demo { font-size: 11px; } }
+
+/* Zone d'accès : aperçu du rayon à l'échelle. */
+.zone-box { display: grid; gap: 10px; }
+.zone { width: 200px; height: 200px; border: 1px solid var(--line, #ccc); border-radius: 8px; background: repeating-linear-gradient(0deg, transparent 0 24px, rgba(127, 127, 127, 0.12) 24px 25px), repeating-linear-gradient(90deg, transparent 0 24px, rgba(127, 127, 127, 0.12) 24px 25px); }
+.zone-ring { fill: rgba(196, 154, 82, 0.18); stroke: #c49a52; stroke-width: 1.5; }
+.zone-dot { fill: #c49a52; }
+.zone-scale { font-size: 10px; fill: currentColor; opacity: 0.6; }
