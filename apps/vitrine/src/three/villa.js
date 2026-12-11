@@ -1,7 +1,9 @@
 // Maquette de la villa : servie en direct sur la vitrine (WebGL) et rendue hors ligne pour les images de secours.
-// Volumes d'après la description : cubes blancs à toits plats, annexe bardée de bois, grandes baies, terrasse en ipé,
-// piscine, cyprès, cèdre, pool house. Le rez-de-chaussée est ouvert et meublé : la visite y entre par la baie.
-// Aucune cote réelle : c'est une maquette d'intention, signalée comme telle sur le site.
+// D'après les photos de la maison : maison à étage enduite de blanc, rez-de-chaussée anthracite, toit de tuiles
+// en croupe, balcon à garde-corps noir, store banne sur la terrasse en bois ; aile basse en pierre avec garage ;
+// studio indépendant bardé de bois au fond du jardin ; piscine en pierre grise avec bassin surélevé en cascade
+// spa et pataugeoire ; cèdres, pins, oliviers en pot. Intérieur : parquet chêne clair, canapé d'angle blanc, fauteuil rouge,
+// cuisine vert olive à îlot, escalier blanc. Les cotes sont estimées à l'œil : maquette d'intention, signalée comme telle.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -9,7 +11,7 @@ import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometr
 const C = {
   plaster: 0xf1ece2, ipe: 0x7d4f33, ipeDark: 0x4e3020, glass: 0x0f1416, frame: 0x16191b, pool: 0x0d2a2e,
   coping: 0xe7e0d3, cypress: 0x3d4a36, olive: 0x7f8a68, cedar: 0x55634c, trunk: 0x5d4a3a, gravel: 0xd8d0c0,
-  stone: 0xe3dbcc, oak: 0xb08a62, linen: 0xe8e1d4, charcoal: 0x2b2c2e, brass: 0xc79a4e, navy: 0x15233b,
+  stone: 0xe3dbcc, oak: 0xc9a57a, render: 0x3b3d40, tile: 0xb4613b, poolStone: 0x8f9396, sage: 0x66704f, linen: 0xe8e1d4, charcoal: 0x2b2c2e, brass: 0xc79a4e, navy: 0x15233b,
 };
 
 // ---------------------------------------------------------------- outils
@@ -156,6 +158,105 @@ function pot(x, z, h, m, leaves) {
   return g;
 }
 
+/** Tuiles canal : rangs ondulés terre cuite, chaque tuile légèrement d'une autre teinte. */
+function tileTex() {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const x = c.getContext('2d');
+  for (let row = 0; row < 8; row++) for (let col = 0; col < 16; col++) {
+    const h = 18 + (hash(row, col, 3) - 0.5) * 8, l = 38 + (hash(col, row, 5) - 0.5) * 12;
+    const g = x.createLinearGradient(col * 16, 0, col * 16 + 16, 0);
+    g.addColorStop(0, `hsl(${h},48%,${l - 12}%)`); g.addColorStop(0.5, `hsl(${h},52%,${l + 6}%)`); g.addColorStop(1, `hsl(${h},48%,${l - 14}%)`);
+    x.fillStyle = g; x.fillRect(col * 16, row * 32, 16, 32);
+    x.fillStyle = 'rgba(30,12,4,.35)'; x.fillRect(col * 16, row * 32 + 28, 16, 4);
+  }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return t;
+}
+/** Parement de pierre sèche : moellons plats beiges et ocre, joints sombres. */
+function stoneTex(scale = 1) {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const x = c.getContext('2d');
+  x.fillStyle = '#4a4036'; x.fillRect(0, 0, 256, 256);
+  let y = 0, k = 0;
+  while (y < 256) {
+    const hgt = 8 + hash(k, 1, 2) * 14; let px = -hash(k, 2, 3) * 30;
+    while (px < 256) {
+      const w = 22 + hash(k, px, 4) * 46, l = 52 + (hash(px, k, 6) - 0.5) * 26, hu = 28 + (hash(k, px, 7) - 0.5) * 16;
+      x.fillStyle = `hsl(${hu},${22 + hash(px, k, 9) * 18}%,${l}%)`; x.fillRect(px + 1, y + 1, w - 2, hgt - 2);
+      px += w; k++;
+    }
+    y += hgt;
+  }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(scale, scale); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return t;
+}
+/** Bardage de bois à lames horizontales. */
+function cladTex() {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const x = c.getContext('2d');
+  for (let i = 0; i < 16; i++) {
+    x.fillStyle = `hsl(${26 + (hash(i, 1, 1) - 0.5) * 8},${38 + hash(i, 2, 2) * 12}%,${44 + (hash(i, 3, 3) - 0.5) * 12}%)`;
+    x.fillRect(0, i * 16, 256, 15); x.fillStyle = 'rgba(20,10,5,.45)'; x.fillRect(0, i * 16 + 15, 256, 1);
+  }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return t;
+}
+
+/** Toit en croupe (quatre pans) sur un rectangle w × d, faîtage dans le sens le plus long. UV : tuiles suivant la pente. */
+function hipRoof(w, d, h, m, x, y, z, over = 0.45) {
+  const W = w + over * 2, D = d + over * 2, alongX = W >= D;
+  const L = alongX ? W : D, S = alongX ? D : W, r = (L - S) / 2;
+  const P = (a, b, c) => (alongX ? [a, c, b] : [b, c, a]);       // (long, court, hauteur) → (x, y, z)
+  const A = P(-L / 2, -S / 2, 0), B = P(L / 2, -S / 2, 0), Cc = P(L / 2, S / 2, 0), Dd = P(-L / 2, S / 2, 0);
+  const R1 = P(-r, 0, h), R2 = P(r, 0, h);
+  const slope = Math.hypot(S / 2, h);
+  const pos = [], uv = [];
+  const tri = (a, b, c, ua, ub, uc) => { pos.push(...a, ...b, ...c); uv.push(...ua, ...ub, ...uc); };
+  const sl = (k) => k * slope / (S / 2);
+  // pans longs
+  tri(Dd, Cc, R2, [-L / 2, 0], [L / 2, 0], [r, slope]); tri(Dd, R2, R1, [-L / 2, 0], [r, slope], [-r, slope]);
+  tri(B, A, R1, [L / 2, 0], [-L / 2, 0], [-r, slope]); tri(B, R1, R2, [L / 2, 0], [-r, slope], [r, slope]);
+  // croupes
+  tri(A, Dd, R1, [-S / 2, 0], [S / 2, 0], [0, sl(S / 2)]); tri(Cc, B, R2, [S / 2, 0], [-S / 2, 0], [0, sl(S / 2)]);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv.map((v, i) => (i % 2 ? v * 0.31 : v * 0.31)), 2));
+  g.computeVertexNormals();
+  const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true;
+  const grp = new THREE.Group(); grp.add(o);
+  // sous-face sombre (débord de toit vu d'en dessous)
+  const soffit = new THREE.Mesh(new THREE.PlaneGeometry(alongX ? W : D, alongX ? D : W), m.soffit ?? m);
+  soffit.rotation.x = Math.PI / 2; if (!alongX) soffit.rotation.z = Math.PI / 2; soffit.position.set(x, y - 0.01, z); grp.add(soffit);
+  return grp;
+}
+
+/** Pin parasol : tronc haut et penché, houppier large et plat. */
+function pine(x, z, h, m) {
+  const g = new THREE.Group();
+  const lean = (rnd() - 0.5) * 0.8;
+  const t = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0, 0), new THREE.Vector3(lean * 0.4, h * 0.45, 0.1), new THREE.Vector3(lean, h * 0.78, 0)]), 12, 0.2, 8), m.trunk);
+  t.castShadow = true; g.add(t);
+  const parts = [];
+  const R = h * 0.42;
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2 + rnd() * 0.5, d = R * (0.2 + rnd() * 0.55);
+    parts.push(blob(1, R * (0.35 + rnd() * 0.2), h * 0.07 + rnd() * h * 0.04, R * (0.35 + rnd() * 0.2), lean + Math.cos(a) * d, h * (0.8 + rnd() * 0.08), Math.sin(a) * d, 0.3, 0.95));
+  }
+  g.add(foliage(parts, m.pine));
+  g.position.set(x, 0, z);
+  return g;
+}
+
+/** Grand pot (blanc ou gris) avec un olivier taillé en boule. */
+function potOlive(x, z, m, s = 0.6) {
+  const g = new THREE.Group();
+  const p = new THREE.Mesh(new THREE.CylinderGeometry(0.45 * s * 1.6, 0.32 * s * 1.6, 0.9 * s * 1.6, 28), m.whitePot);
+  p.position.y = 0.45 * s * 1.6; p.castShadow = p.receiveShadow = true; g.add(p);
+  const o = olive(0, 0, s, m); o.position.y = 0.8 * s * 1.6; g.add(o);
+  g.position.set(x, 0, z);
+  return g;
+}
+
 // ---------------------------------------------------------------- baies
 function frameRect(x0, x1, y0, y1, z, m, axis = 'z', t = 0.07) {
   const g = new THREE.Group();
@@ -244,7 +345,7 @@ function artwork() {
 // ---------------------------------------------------------------- intérieur
 function interior(m) {
   const g = new THREE.Group();
-  // Sol en pierre claire, plafond blanc, spots encastrés.
+  // Parquet chêne clair, plafond blanc, spots encastrés.
   const floor = slab(-7.75, 4.75, 0, 0.12, -6.25, 0.25, m.floor); floor.castShadow = false; g.add(floor);
   for (const [x, z] of [[-5.5, -1.5], [-5.5, -4.5], [-2.5, -1.5], [-2.5, -4.5], [0.5, -1.5], [0.5, -4.5], [3.5, -1.5], [3.5, -4.5]]) {
     const s = new THREE.Mesh(new THREE.CircleGeometry(0.07, 16), m.lamp); s.rotation.x = Math.PI / 2; s.position.set(x, 3.19, z); g.add(s);
@@ -258,31 +359,36 @@ function interior(m) {
   table.position.set(1.7, 0.31, -3.15); table.castShadow = table.receiveShadow = true; g.add(table);
   g.add(box(0.36, 0.06, 0.26, m.navy, 1.5, 0.48, -3.05, 0.01), box(0.3, 0.05, 0.22, m.linen, 1.52, 0.54, -3.06, 0.01));
   const vase = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.11, 0.3, 24), m.brass); vase.position.set(1.95, 0.63, -3.3); g.add(vase);
-  g.add(box(0.9, 0.38, 0.85, m.cushion, -0.45, 0.14, -2.6, 0.1), box(0.9, 0.45, 0.2, m.cushion, -0.45, 0.52, -2.95, 0.08));
+  // Fauteuil rouge aux formes rondes (une boule pour assise, une pour pouf).
+  const red = new THREE.Mesh(new THREE.SphereGeometry(0.5, 32, 20), m.red); red.scale.set(1, 0.85, 1); red.position.set(-0.45, 0.55, -2.7); red.castShadow = true; g.add(red);
+  const ottoman = new THREE.Mesh(new THREE.SphereGeometry(0.28, 24, 16), m.red); ottoman.position.set(-0.2, 0.36, -1.85); g.add(ottoman);
   const arc = new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(4.5, 0.12, -5.6), new THREE.Vector3(4.4, 3.0, -5.0), new THREE.Vector3(2.4, 2.2, -3.5)), 24, 0.025, 8), m.brass);
   g.add(arc);
   const shade = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.24, 32, 1, true), m.shade); shade.position.set(2.4, 2.1, -3.5); g.add(shade);
   const art = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.42), m.art); art.position.set(1.5, 1.95, -6.215); g.add(art);
   g.add(slab(0.16, 2.84, 1.21, 1.24, -6.25, -6.2, m.brass), slab(0.16, 2.84, 2.66, 2.69, -6.25, -6.2, m.brass));
-  // Salle à manger : table en chêne, six chaises, trois suspensions dorées.
-  g.add(box(2.4, 0.06, 1.0, m.oak, -4.6, 0.74, -3.0, 0.02));
-  for (const dx of [-1, 1]) g.add(box(0.08, 0.62, 0.8, m.oak, -4.6 + dx * 1.0, 0.12, -3.0, 0.01));
+  // Salle à manger : table sombre, six chaises grises, trois suspensions.
+  g.add(box(2.4, 0.06, 1.0, m.charcoal, -4.6, 0.74, -3.0, 0.02));
+  for (const dx of [-1, 1]) g.add(box(0.08, 0.62, 0.8, m.charcoal, -4.6 + dx * 1.0, 0.12, -3.0, 0.01));
   for (const [dx, dz] of [[-0.8, -0.75], [0, -0.75], [0.8, -0.75], [-0.8, 0.75], [0, 0.75], [0.8, 0.75]]) {
-    g.add(box(0.46, 0.05, 0.46, m.oak, -4.6 + dx, 0.46, -3.0 + dz, 0.01), box(0.46, 0.46, 0.05, m.oak, -4.6 + dx, 0.51, -3.0 + dz + Math.sign(dz) * 0.21, 0.01));
-    for (const lx of [-0.18, 0.18]) for (const lz of [-0.18, 0.18]) g.add(slab(-4.6 + dx + lx - 0.02, -4.6 + dx + lx + 0.02, 0.12, 0.46, -3.0 + dz + lz - 0.02, -3.0 + dz + lz + 0.02, m.oak));
+    g.add(box(0.46, 0.06, 0.46, m.chair, -4.6 + dx, 0.46, -3.0 + dz, 0.02), box(0.46, 0.5, 0.06, m.chair, -4.6 + dx, 0.51, -3.0 + dz + Math.sign(dz) * 0.21, 0.02));
+    for (const lx of [-0.18, 0.18]) for (const lz of [-0.18, 0.18]) g.add(slab(-4.6 + dx + lx - 0.015, -4.6 + dx + lx + 0.015, 0.12, 0.46, -3.0 + dz + lz - 0.015, -3.0 + dz + lz + 0.015, m.charcoal));
   }
   for (const dx of [-0.8, 0, 0.8]) {
     const p = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.2, 0.26, 32, 1, true), m.brassLamp); p.position.set(-4.6 + dx, 2.3, -3.0); g.add(p);
     g.add(slab(-4.6 + dx - 0.005, -4.6 + dx + 0.005, 2.43, 3.2, -3.005, -2.995, m.charcoal));
     const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 8), m.lamp); bulb.position.set(-4.6 + dx, 2.22, -3.0); g.add(bulb);
   }
-  // Cuisine : linéaire le long du mur du fond, îlot en pierre, tabourets, étagère.
-  g.add(box(4.8, 0.9, 0.62, m.charcoal, -5.0, 0.12, -5.92, 0.01), box(4.84, 0.04, 0.66, m.travertine, -5.0, 1.02, -5.92, 0.005));
+  // Cuisine : façades vert olive, plan de travail noir, colonne haute, îlot noir avec tabourets.
+  g.add(box(4.8, 0.9, 0.62, m.sage, -5.0, 0.12, -5.92, 0.01), box(4.84, 0.04, 0.66, m.charcoal, -5.0, 1.02, -5.92, 0.005));
+  g.add(box(1.2, 2.3, 0.62, m.sage, -7.1, 0.12, -5.92, 0.01));
   g.add(slab(-7.4, -2.6, 1.9, 1.94, -6.25, -5.95, m.oak));
   for (let i = 0; i < 7; i++) g.add(box(0.16, 0.2 + rnd() * 0.18, 0.16, i % 2 ? m.linen : m.navy, -7.1 + i * 0.7, 1.94, -6.08, 0.02));
-  g.add(box(2.6, 0.92, 0.9, m.oak, -4.8, 0.12, -4.75, 0.01), box(2.64, 0.05, 0.94, m.travertine, -4.8, 1.04, -4.75, 0.005));
-  // Escalier vers l'étage, le long du mur ouest.
-  for (let i = 0; i < 14; i++) g.add(box(0.95, 0.06, 0.3, m.oak, -7.28, 0.12 + (i + 1) * 0.22, -0.4 - i * 0.28, 0.01));
+  g.add(box(2.6, 0.92, 0.9, m.sage, -4.8, 0.12, -4.75, 0.01), box(2.64, 0.05, 0.94, m.charcoal, -4.8, 1.04, -4.75, 0.005));
+  for (const dx of [-0.7, 0.1, 0.9]) g.add(box(0.38, 0.06, 0.38, m.chair, -4.8 + dx, 0.72, -4.05, 0.05), slab(-4.8 + dx - 0.02, -4.8 + dx + 0.02, 0.12, 0.72, -4.07, -4.03, m.charcoal));
+  // Escalier blanc maçonné vers l'étage, main courante en bois, le long du mur ouest.
+  for (let i = 0; i < 14; i++) g.add(box(0.95, 0.22, 0.3, m.inner, -7.28, 0.12 + i * 0.22, -0.4 - i * 0.28, 0.01));
+  g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(new THREE.Vector3(-6.78, 1.05, -0.3), new THREE.Vector3(-6.78, 4.1, -4.2)), 4, 0.03, 8), m.oak));
   // Plantes
   g.add(pot(4.3, -0.4, 1.5, m, m.leaf), pot(-2.1, -5.9, 1.2, m, m.leaf), pot(-3.3, -0.3, 1.0, m, m.leaf));
   return g;
@@ -295,6 +401,16 @@ export function villa(night = 0) {
   const warm = new THREE.Color(0xffb46a);
   const m = {
     wall: mat(C.plaster, { roughness: 0.95, map: noiseTex(C.plaster, 0.06, 3) }),
+    render: mat(C.render, { roughness: 0.95, map: noiseTex(C.render, 0.1, 3) }),
+    tile: Object.assign(mat(C.tile, { roughness: 0.8, map: tileTex(), side: THREE.DoubleSide }), {}),
+    soffit: mat(0x2a2b2d, { roughness: 0.9, side: THREE.DoubleSide }),
+    stone: mat(0xffffff, { roughness: 0.95, map: stoneTex(1.5) }),
+    clad: mat(0xffffff, { roughness: 0.8, map: cladTex() }),
+    poolStone: mat(C.poolStone, { roughness: 0.85, map: noiseTex(C.poolStone, 0.14, 6, 3) }),
+    whitePot: mat(0xece9e2, { roughness: 0.7 }), red: mat(0xc0201b, { roughness: 0.75 }),
+    sage: mat(C.sage, { roughness: 0.55 }), chair: mat(0x8c8a86, { roughness: 0.9 }),
+    awning: mat(0x8d8f8c, { roughness: 1, side: THREE.DoubleSide, map: noiseTex(0x8d8f8c, 0.08, 4) }),
+    cascade: new THREE.MeshStandardMaterial({ color: 0xbfe6ec, roughness: 0.1, transparent: true, opacity: 0.55, emissive: new THREE.Color(0x3fa7b4), emissiveIntensity: night * 0.6, side: THREE.DoubleSide, depthWrite: false }),
     inner: mat(0xf3efe7, { roughness: 0.95 }),
     ipe: mat(C.ipe, { roughness: 0.7, map: noiseTex(C.ipe, 0.25, 6) }),
     ipeDark: mat(C.ipeDark, { roughness: 0.75 }),
@@ -304,11 +420,11 @@ export function villa(night = 0) {
     curtain: mat(C.linen, { roughness: 1, emissive: warm, emissiveIntensity: night * 0.35 }),
     pool: mat(C.pool, { roughness: 0.05, metalness: 0.2, emissive: new THREE.Color(0x2b6f70), emissiveIntensity: night * 0.32 }),
     coping: mat(C.coping, { roughness: 0.9, map: noiseTex(C.coping, 0.08, 8) }),
-    cypress: leafMat(C.cypress), cedar: leafMat(C.cedar), olive: leafMat(C.olive), leaf: leafMat(0x4f6a44), lavender: leafMat(0x5d5a66), box: leafMat(0x3f5a3a),
+    cypress: leafMat(C.cypress), cedar: leafMat(C.cedar), pine: leafMat(0x4b5a3c), olive: leafMat(C.olive), leaf: leafMat(0x4f6a44), lavender: leafMat(0x5d5a66), box: leafMat(0x3f5a3a),
     trunk: mat(C.trunk, { roughness: 1 }),
     gravel: mat(C.gravel, { roughness: 1, map: noiseTex(C.gravel, 0.3, 10) }),
-    floor: mat(C.stone, { roughness: 0.6, map: noiseTex(C.stone, 0.1, 6, 2) }),
-    rug: mat(0xb9ad99, { roughness: 1 }), linen: mat(C.linen, { roughness: 1 }), cushion: mat(0xcbbba0, { roughness: 1 }),
+    floor: mat(C.oak, { roughness: 0.5, map: noiseTex(C.oak, 0.16, 8, 6) }),
+    rug: mat(0xb9ad99, { roughness: 1 }), linen: mat(0xefece6, { roughness: 1 }), cushion: mat(0xd8d3ca, { roughness: 1 }),
     travertine: mat(0xd9ccb4, { roughness: 0.55, map: noiseTex(0xd9ccb4, 0.18, 2) }), oak: mat(C.oak, { roughness: 0.6, map: noiseTex(C.oak, 0.2, 3) }),
     charcoal: mat(C.charcoal, { roughness: 0.5 }), navy: mat(C.navy, { roughness: 0.8 }),
     brass: mat(C.brass, { roughness: 0.3, metalness: 1 }),
@@ -317,6 +433,7 @@ export function villa(night = 0) {
     lamp: new THREE.MeshBasicMaterial({ color: 0xffe2b0 }),
     art: artwork(),
     potMat: mat(0xc7b9a2, { roughness: 0.9 }),
+    garage: mat(0x6f7378, { roughness: 0.6, metalness: 0.3 }),
     canvas: mat(0xefe6d6, { roughness: 1, side: THREE.DoubleSide }),
   };
   const g = new THREE.Group();
@@ -333,7 +450,12 @@ export function villa(night = 0) {
   // faces intérieures plus douces
   // (décollée de 1 cm du mur : deux faces dans le même plan se disputent l'écran et font une grille qui scintille)
   const innerWall = slab(-7.75, 4.75, 0.12, 3.18, -6.25, -6.24, m.inner); innerWall.receiveShadow = false; g.add(innerWall);
-  g.add(box(13.2, 0.25, 7.2, W, -1.5, 3.2, -3, 0.02));                         // toit-terrasse du rez
+  g.add(box(8.7, 0.25, 7.2, W, -3.75, 3.2, -3, 0.02));                          // plancher de l'étage et balcon
+  // Rez-de-chaussée enduit anthracite côté jardin (parement posé 1 cm devant l'enduit blanc).
+  for (const [a, b] of [[-8, -6.8], [-4.4, -2.2], [3.4, 5]]) g.add(slab(a, b, 0, 3.2, 0.5, 0.52, m.render));
+  g.add(slab(-6.8, -4.4, 2.7, 3.2, 0.5, 0.52, m.render), slab(-2.2, 3.4, 2.7, 3.2, 0.5, 0.52, m.render));
+  // Aile basse (séjour côté est) couverte de tuiles.
+  g.add(hipRoof(4.6, 7.2, 1.1, Object.assign(m.tile, { soffit: m.soffit }), 2.75, 3.2, -3));
   const ceil = slab(-7.75, 4.75, 3.18, 3.2, -6.25, 0.25, m.inner); ceil.castShadow = false; g.add(ceil);
   g.add(slider(-2.2, 3.4, 0.12, 2.7, 0.38, 4, m, [2, 3]));                     // grande baie, deux vantaux ouverts (passage de 2,5 m)
   g.add(slider(-6.8, -4.4, 0.12, 2.7, 0.38, 2, m));
@@ -341,27 +463,29 @@ export function villa(night = 0) {
   // Pas d'ombre de lune à l'intérieur : elle n'y entre pas, et ses ombres projetées y faisaient des motifs.
   const inside = interior(m); inside.traverse((o) => { if (o.isMesh) o.receiveShadow = false; }); g.add(inside);
 
-  // Étage : volume plein, baies éclairées.
+  // Étage : volume enduit blanc, baies éclairées, toit de tuiles en croupe.
   g.add(box(8, 2.9, 6, W, -3.5, 3.45, -3.8));
-  g.add(box(8.2, 0.25, 6.2, W, -3.5, 6.35, -3.8, 0.02));
+  g.add(box(8.1, 0.12, 6.1, W, -3.5, 6.35, -3.8, 0.01));
+  g.add(hipRoof(8, 6, 1.7, m.tile, -3.5, 6.47, -3.8, 0.55));
   g.add(litBay(4.4, 2.1, m, -2.6, 3.65, -0.78), litBay(1.2, 2.1, m, -6.6, 3.65, -0.78));
-  g.add(box(6.6, 0.18, 1.6, W, 0.6, 3.0, 1.2, 0.02));                          // casquette au-dessus de la grande baie
-  // Garde-corps vitré sur le toit du rez.
-  g.add(slab(0.5, 5, 3.45, 4.45, 0.45, 0.5, m.clear));
+  // Balcon : garde-corps en métal noir à lisses horizontales.
+  for (const y of [3.75, 4.05, 4.35]) g.add(slab(-8, 0.4, y, y + 0.04, 0.42, 0.46, m.frame));
+  for (let x = -8; x <= 0.4; x += 1.2) g.add(slab(x, x + 0.05, 3.45, 4.45, 0.41, 0.47, m.frame));
+  g.add(slab(-8, 0.4, 4.42, 4.47, 0.38, 0.5, m.frame));
+  // Store banne gris déroulé au-dessus de la terrasse.
+  const awn = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 2.6), m.awning);
+  awn.rotation.x = -Math.PI / 2 + 0.17; awn.position.set(0.6, 2.95, 1.75); awn.castShadow = true; g.add(awn);
+  g.add(slab(-2.2, 3.4, 3.0, 3.12, 0.5, 0.68, m.frame), slab(-2.2, 3.4, 2.68, 2.74, 2.95, 3.05, m.frame));
 
-  // Annexe en bois : bardage vertical d'ipé à claire-voie.
+  // Aile en pierre : garage à porte sectionnelle grise, mur enduit anthracite, toit de tuiles.
   const ax = 8.6, az = -3.4;
-  g.add(box(4.6, 3, 4.2, m.ipeDark, ax, 0, az));
-  g.add(box(4.9, 0.2, 4.5, W, ax, 3, az, 0.02));
-  const slats = new THREE.InstancedMesh(new THREE.BoxGeometry(0.07, 2.9, 0.09), m.ipe, 52);
-  let k = 0;
-  for (let i = 0; i < 26; i++) {
-    const mm = new THREE.Matrix4(); mm.setPosition(ax - 2.3 + 0.09 + i * 0.176, 1.45, az + 2.16); slats.setMatrixAt(k++, mm);
-    const mm2 = new THREE.Matrix4(); mm2.makeRotationY(Math.PI / 2); mm2.setPosition(ax + 2.36, 1.45, az - 2.0 + i * 0.155); slats.setMatrixAt(k++, mm2);
-  }
-  slats.castShadow = slats.receiveShadow = true;
-  g.add(slats);
-  g.add(litBay(1.6, 2.3, m, ax - 0.6, 0.15, az + 2.26));
+  g.add(box(4.6, 3, 4.2, m.render, ax, 0, az, 0.01));
+  g.add(slab(ax - 2.3, ax + 0.2, 0, 3, az + 2.1, az + 2.13, m.stone));
+  g.add(slab(ax + 2.3, ax + 2.33, 0, 3, az - 2.1, az + 2.1, m.stone));
+  g.add(slab(ax - 2.0, ax - 0.2, 0, 2.3, az + 2.13, az + 2.17, m.garage));
+  for (let i = 1; i < 6; i++) g.add(slab(ax - 2.0, ax - 0.2, i * 0.38, i * 0.38 + 0.02, az + 2.17, az + 2.18, m.frame));
+  g.add(hipRoof(4.6, 4.2, 1.0, m.tile, ax, 3, az, 0.4));
+  g.add(litBay(1.6, 2.3, m, ax + 1.2, 0.15, az + 2.26));
 
   // Terrasse en ipé.
   const planks = new THREE.InstancedMesh(new THREE.BoxGeometry(0.16, 0.08, 16), m.ipe, 34);
@@ -371,8 +495,25 @@ export function villa(night = 0) {
 
   // Piscine.
   const px = 1.5, pz = 9.2, pw = 11, pd = 4;
-  g.add(box(pw + 1.2, 0.12, 0.6, m.coping, px, 0, pz - pd / 2 - 0.3, 0.02), box(pw + 1.2, 0.12, 0.6, m.coping, px, 0, pz + pd / 2 + 0.3, 0.02));
-  g.add(box(0.6, 0.12, pd, m.coping, px - pw / 2 - 0.3, 0, pz, 0.02), box(0.6, 0.12, pd, m.coping, px + pw / 2 + 0.3, 0, pz, 0.02));
+  g.add(box(pw + 1.2, 0.12, 0.6, m.poolStone, px, 0, pz - pd / 2 - 0.3, 0.02), box(pw + 1.2, 0.12, 0.6, m.poolStone, px, 0, pz + pd / 2 + 0.3, 0.02));
+  g.add(box(0.6, 0.12, pd, m.poolStone, px - pw / 2 - 0.3, 0, pz, 0.02), box(0.6, 0.12, pd, m.poolStone, px + pw / 2 + 0.3, 0, pz, 0.02));
+  // Bassin surélevé en pierre sèche côté maison : l'eau retombe en lames dans la piscine.
+  const bz = pz - pd / 2 - 0.95;
+  g.add(slab(px - 1.5, px + 5.2, 0, 0.62, bz - 0.35, bz + 0.35, m.stone));
+  g.add(slab(px - 1.55, px + 5.25, 0.62, 0.7, bz - 0.4, bz + 0.4, m.poolStone));
+  const basin = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 0.5), m.pool); basin.rotation.x = -Math.PI / 2; basin.position.set(px + 1.85, 0.71, bz); g.add(basin);
+  for (const cx of [px - 0.4, px + 1.8, px + 4.0]) {
+    const sheet = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.68), m.cascade);
+    sheet.position.set(cx, 0.36, pz - pd / 2 - 0.62); sheet.rotation.x = 0.12; g.add(sheet);
+  }
+  // Spa carré à l'angle, coque grise.
+  g.add(box(2.1, 0.85, 2.1, m.poolStone, px - pw / 2 - 2.0, 0, pz - 0.6, 0.06));
+  const spa = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.7), m.pool); spa.rotation.x = -Math.PI / 2; spa.position.set(px - pw / 2 - 2.0, 0.86, pz - 0.6); g.add(spa);
+  // Pataugeoire pour les enfants, à l'autre bout du bassin, à fleur de margelle.
+  g.add(box(2.6, 0.12, 2.0, m.poolStone, px + pw / 2 + 1.7, 0, pz + 0.4, 0.04));
+  const kid = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.6), m.pool); kid.rotation.x = -Math.PI / 2; kid.position.set(px + pw / 2 + 1.7, 0.13, pz + 0.4); g.add(kid);
+  // Olivier en pots blancs sur la terrasse.
+  g.add(potOlive(-3.2, 5.6, m, 0.55), potOlive(4.6, 5.4, m, 0.6), potOlive(-6.6, 3.2, m, 0.5));
   const water = new THREE.Mesh(new THREE.PlaneGeometry(pw, pd), m.pool);
   water.rotation.x = -Math.PI / 2; water.position.set(px, 0.05, pz); water.receiveShadow = true;
   g.add(water);
@@ -384,24 +525,26 @@ export function villa(night = 0) {
   const pole = slab(-4.53, -4.47, 0, 2.5, 12.6, 12.66, m.ipeDark); g.add(pole);
   const canopy = new THREE.Mesh(new THREE.ConeGeometry(1.5, 0.5, 8, 1, true), m.canvas); canopy.position.set(-4.5, 2.45, 12.63); canopy.castShadow = true; g.add(canopy);
 
-  // Pool house et pergola, avec une table.
+  // Studio indépendant au fond du jardin : bardage bois horizontal, toit plat à rive sombre, baie vitrée.
   const hx = 10.4, hz = 9.4;
-  g.add(box(3.4, 2.6, 3, W, hx, 0, hz), box(3.6, 0.18, 3.2, W, hx, 2.6, hz, 0.02));
-  for (let i = 0; i < 7; i++) g.add(box(0.08, 0.14, 3, m.ipe, hx - 4.6 + i * 0.36, 2.48, hz, 0.01));
-  g.add(box(0.14, 2.5, 0.14, m.ipeDark, hx - 4.6, 0, hz - 1.4, 0.02), box(0.14, 2.5, 0.14, m.ipeDark, hx - 4.6, 0, hz + 1.4, 0.02));
-  g.add(litBay(1.4, 2.0, m, hx - 1.72, 0.1, hz, 'x'));
-  g.add(box(1.6, 0.06, 0.9, m.ipe, hx - 3.4, 0.74, hz, 0.02), slab(hx - 3.45, hx - 3.35, 0, 0.74, hz - 0.05, hz + 0.05, m.ipeDark));
+  g.add(box(3.4, 2.6, 3, m.clad, hx, 0, hz, 0.01), box(3.7, 0.2, 3.3, m.soffit, hx, 2.6, hz, 0.01));
+  g.add(litBay(1.6, 2.0, m, hx - 1.72, 0.1, hz, 'x'));
+  // Salon de jardin et table ronde devant le studio.
+  const tbl = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.05, 32), m.linen); tbl.position.set(hx - 3.4, 0.74, hz); g.add(tbl);
+  g.add(slab(hx - 3.43, hx - 3.37, 0, 0.74, hz - 0.03, hz + 0.03, m.charcoal));
+  for (const dz of [-0.8, 0.8]) g.add(box(0.5, 0.45, 0.5, m.chair, hx - 3.4, 0, hz + dz, 0.05));
 
   // Allée de gravier, haies et lavandes.
   const path = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 9), m.gravel);
   path.rotation.x = -Math.PI / 2; path.position.set(-9.4, 0.015, 3.5); path.receiveShadow = true;
   g.add(path);
-  g.add(hedge(-8.3, 1.0, -8.3, 7.8, 16, m.lavender, 0.5), hedge(-10.5, 1.0, -10.5, 7.8, 16, m.lavender, 0.5));
+  g.add(hedge(-8.3, 1.0, -8.3, 7.8, 16, m.box, 0.55), hedge(-10.5, 1.0, -10.5, 7.8, 16, m.box, 0.7));
   g.add(hedge(5.6, 0.9, 5.6, 6.4, 12, m.box, 0.6), hedge(-4.5, 6.4, -1.2, 6.4, 8, m.box, 0.5));
 
-  // Arbres : rang de cyprès, cèdre au coin, oliviers dans le jardin.
-  for (const [x, z, h] of [[-12.2, -6.5, 7.5], [-12.4, -3.6, 8.2], [-12.3, -0.8, 7.2], [-12.5, 2.0, 7.9], [14.2, 4.0, 6.8], [14.0, 6.5, 7.4], [15.5, -2.0, 8.0]]) g.add(cypress(x, z, h, m));
-  g.add(cedar(-9.5, -11.2, m));
+  // Arbres : grands cèdres et pins autour de la pelouse, quelques cyprès, oliviers.
+  g.add(cedar(-12.3, -3.0, m), cedar(-9.5, -11.2, m), cedar(15.5, -2.0, m));
+  g.add(pine(-12.2, -6.8, 9, m), pine(-12.5, 2.0, 8.5, m), pine(14.2, 4.0, 8, m));
+  g.add(cypress(-12.4, -0.8, 7.2, m), cypress(14.0, 6.5, 7.4, m));
   g.add(olive(19.0, 13.0, 1.1, m), olive(18.5, -8.5, 0.95, m), olive(-17.0, -10.0, 1.2, m));
   return g;
 }
