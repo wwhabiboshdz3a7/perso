@@ -9,6 +9,7 @@ import { chrome, fancyTitle } from './lib/chrome.ts';
 import { eur, field, L, lang, longDate, name, t } from './lib/i18n.ts';
 import { revealLines, smoothScroll } from './lib/motion.ts';
 import { calendar } from './lib/calendar.ts';
+import { VILLA_PHOTOS } from './lib/photos.ts';
 
 chrome();
 const root = siteRoot();
@@ -30,12 +31,44 @@ function notFound() {
     h('a', { href: root }, L('Retour à l’accueil', 'Back to the home page'))));
 }
 
+/** Galerie des photos réelles : vignettes légères, agrandissement plein écran (flèches, glisser, Échap). */
+function realGallery() {
+  const src = (f: string, small = false) => `${root}photos/villa/${f}${small ? '-s' : ''}.webp`;
+  const cap = (i: number) => (lang === 'en' ? VILLA_PHOTOS[i].en : VILLA_PHOTOS[i].fr);
+  const big = h('img', { class: 'lb-img', alt: '' }) as HTMLImageElement;
+  const caption = h('p', { class: 'lb-cap' });
+  let cur = 0;
+  const show = (i: number) => {
+    cur = (i + VILLA_PHOTOS.length) % VILLA_PHOTOS.length;
+    const ph = VILLA_PHOTOS[cur];
+    big.src = src(ph.f); big.width = ph.w; big.height = ph.h; big.alt = cap(cur);
+    caption.textContent = `${cap(cur)} · ${cur + 1} / ${VILLA_PHOTOS.length}`;
+  };
+  const dlg = h('dialog', { class: 'lb', 'aria-label': L('Photos de la villa', 'Photos of the villa') },
+    h('button', { class: 'lb-x', type: 'button', 'aria-label': L('Fermer', 'Close'), onclick: () => dlg.close() }, '×'),
+    h('button', { class: 'lb-p', type: 'button', 'aria-label': L('Photo précédente', 'Previous photo'), onclick: () => show(cur - 1) }, '‹'),
+    big,
+    h('button', { class: 'lb-n', type: 'button', 'aria-label': L('Photo suivante', 'Next photo'), onclick: () => show(cur + 1) }, '›'),
+    caption) as HTMLDialogElement;
+  dlg.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') show(cur - 1); if (e.key === 'ArrowRight') show(cur + 1); });
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  let x0 = 0;
+  big.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+  big.addEventListener('touchend', (e) => { const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) show(cur + (dx < 0 ? 1 : -1)); });
+  return h('section', { class: 'photos', 'aria-label': L('Photos de la villa', 'Photos of the villa') },
+    h('p', { class: 'kicker' }, L(`${VILLA_PHOTOS.length} photos de la maison`, `${VILLA_PHOTOS.length} photos of the house`)),
+    h('div', { class: 'ph-grid' }, VILLA_PHOTOS.map((ph, i) => h('button', { class: 'ph', type: 'button', 'aria-label': cap(i), onclick: () => { show(i); dlg.showModal(); } },
+      h('img', { src: src(ph.f, true), alt: cap(i), loading: i < 6 ? 'eager' : 'lazy', width: Math.round(ph.w * 0.4), height: Math.round(ph.h * 0.4) })))),
+    dlg);
+}
+
 function render(p: Property, cat: Catalog) {
   const photos = cat.photos.filter((x) => x.property_id === p.id);
   const reviews = cat.reviews.filter((x) => x.property_id === p.id);
   const isVilla = p.id === 'villa';
   const cover = photos.find((x) => x.is_cover) ?? photos[0];
-  const img = cover ? api.photoUrl(cover.path) : isVilla ? `${root}renders/nuit/facade.webp` : null;
+  const real = isVilla && !photos.length;               // photos réelles livrées avec le site, tant que la console n'en a pas
+  const img = cover ? api.photoUrl(cover.path) : real ? `${root}photos/villa/01.webp` : null;
   const title = h('h1', { class: 'title' }, h('span', { class: 'l' }));
   fancyTitle(title.firstElementChild as HTMLElement, name(p));
   const line = field(p, 'line') || (isVilla ? t.villa_line : '');
@@ -46,7 +79,7 @@ function render(p: Property, cat: Catalog) {
       h('p', { class: 'kicker' }, p.district || t.place),
       title,
       line && h('p', { class: 'line' }, line)),
-    !cover && img && h('small', { class: 'synth' }, t.synth));
+    null);
 
   const facts = ([
     [L('Voyageurs', 'Guests'), p.capacity], [L('Chambres', 'Bedrooms'), p.bedrooms], [L('Salles de bain', 'Bathrooms'), p.bathrooms],
@@ -58,10 +91,7 @@ function render(p: Property, cat: Catalog) {
     head,
     photos.length ? h('section', { class: 'gallery', 'aria-label': L('Photos', 'Photos') },
       photos.map((ph) => h('figure', {}, h('img', { src: api.photoUrl(ph.path), alt: (lang === 'en' && ph.alt_en) || ph.alt_fr, loading: 'lazy', width: ph.width ?? undefined, height: ph.height ?? undefined }))))
-      : isVilla ? h('section', { class: 'gallery', 'aria-label': t.synth },
-        ['bassin', 'salon', 'repas', 'vue'].map((s, i) => h('figure', {},
-          h('img', { src: `${root}renders/nuit/${s}.webp`, alt: '', loading: 'lazy', width: 2400, height: 1350 }),
-          i === 0 && h('figcaption', { class: 'synth' }, t.synth)))) : null,
+      : real ? realGallery() : null,
     facts.length ? h('dl', { class: 'facts' }, facts.map(([k, v]) => h('div', {}, h('dt', {}, k), h('dd', {}, String(v))))) : null,
     field(p, 'description') ? h('p', { class: 'prose' }, field(p, 'description')) : null,
     amen.length ? h('ul', { class: 'amen', 'aria-label': L('Équipements', 'Amenities') }, amen.map((a) => h('li', {}, a))) : null,

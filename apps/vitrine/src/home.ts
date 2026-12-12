@@ -56,15 +56,15 @@ function build(cat: Catalog | null) {
   const list = $('.stay-list');
   props.forEach((p, i) => {
     const photo = cover(p)?.path;
-    const img = photo ? api.photoUrl(photo) : p.id === 'villa' ? `${root}renders/nuit/facade.webp` : null;
+    const img = photo ? api.photoUrl(photo) : p.id === 'villa' ? `${root}photos/villa/01.webp` : null;
     const facts = ([[p.capacity, t.guests], [p.bedrooms, t.bedrooms], [p.surface_m2 != null ? `${p.surface_m2} m²` : null, '']] as [unknown, string][])
       .filter(([v]) => v != null && v !== '').map(([v, l]) => `${v}${l ? ' ' + l : ''}`);
     const title = h('h3', { class: 'title title-s' }, h('span', { class: 'l' }));
     fancyTitle(title.firstElementChild as HTMLElement, name(p));
     list.append(h('article', { class: `stay${img ? '' : ' no-img'}` },
       h('a', { class: 'stay-media', href: `${root}logement/?id=${encodeURIComponent(p.id)}`, 'aria-label': name(p) },
-        img ? h('img', { src: img, alt: '', loading: 'lazy', decoding: 'async', width: 2400, height: 1350 }) : h('span', { class: 'stay-no' }, String(i + 1).padStart(2, '0')),
-        !photo && img && h('small', { class: 'synth' }, t.synth)),
+        img ? h('img', { src: img, alt: '', loading: 'lazy', decoding: 'async', width: photo ? 2400 : 1600, height: photo ? 1350 : 900 }) : h('span', { class: 'stay-no' }, String(i + 1).padStart(2, '0')),
+        null),
       h('div', { class: 'stay-text' },
         h('p', { class: 'kicker' }, h('span', { class: 'no' }, String(i + 1).padStart(2, '0')), ' ', p.district || t.place),
         title,

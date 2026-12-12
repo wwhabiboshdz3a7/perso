@@ -561,6 +561,42 @@ export function villa(night = 0) {
   const tbl2 = box(1.9, 0.06, 0.95, m.ipeDark, -2.2, 0.72, 2.3, 0.02); g.add(tbl2);
   for (const dx of [-0.75, 0.75]) g.add(slab(-2.2 + dx - 0.04, -2.2 + dx + 0.04, 0, 0.72, 2.26, 2.34, m.charcoal));
   for (const dx of [-0.55, 0.55]) for (const dz of [-0.75, 0.75]) g.add(box(0.46, 0.46, 0.46, m.chair, -2.2 + dx, 0, 2.3 + dz, 0.05));
+  // D'après les photos : guirlande guinguette au-dessus de la terrasse, lampadaires blancs, bouledogue rouge
+  // au bord du bassin, terrain de pétanque près du studio.
+  const bulbMat = mat(0xfff1d0, { roughness: 0.3, emissive: new THREE.Color(0xffc477), emissiveIntensity: night * 2.2 });
+  const bulbGeo = new THREE.SphereGeometry(0.03, 8, 6);
+  const wireMat = new THREE.LineBasicMaterial({ color: 0x1a1a1a });
+  const posts = [[-7.2, 6.2], [-1.4, 6.2], [4.6, 6.2]];
+  for (const [x, z] of posts) g.add(slab(x - 0.04, x + 0.04, 0, 2.7, z - 0.04, z + 0.04, m.charcoal));
+  const strands = [[[-7.4, 2.75, 0.62], [-1.4, 2.7, 6.2]], [[-1.4, 2.75, 0.62], [-7.2, 2.7, 6.2]], [[-1.4, 2.75, 0.62], [4.6, 2.7, 6.2]], [[4.4, 2.75, 0.62], [-1.4, 2.7, 6.2]]];
+  for (const [a, b] of strands) {
+    const pts = [];
+    for (let i = 0; i <= 24; i++) {
+      const t = i / 24, sag = Math.sin(Math.PI * t) * 0.4;
+      pts.push(new THREE.Vector3(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - sag, a[2] + (b[2] - a[2]) * t));
+    }
+    g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), wireMat));
+    const bulbs = new THREE.InstancedMesh(bulbGeo, bulbMat, 12);
+    for (let i = 0; i < 12; i++) { const q = pts[1 + i * 2]; const mm = new THREE.Matrix4(); mm.setPosition(q.x, q.y - 0.06, q.z); bulbs.setMatrixAt(i, mm); }
+    g.add(bulbs);
+  }
+  const shade = mat(0xf7f3ea, { roughness: 0.6, emissive: new THREE.Color(0xffd9a0), emissiveIntensity: night * 1.6 });
+  for (const [x, z] of [[-6.6, 5.4], [3.9, 5.6]]) {
+    g.add(slab(x - 0.02, x + 0.02, 0, 1.25, z - 0.02, z + 0.02, m.charcoal));
+    const l = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.22, 0.42, 20), shade); l.position.set(x, 1.45, z); g.add(l);
+  }
+  const red = mat(0xc8231d, { roughness: 0.25, metalness: 0.1 });
+  const dog = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 12), red); body.scale.set(1, 0.8, 1.35); body.position.y = 0.42;
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 12), red); head.scale.set(1.15, 0.95, 0.9); head.position.set(0, 0.68, 0.42);
+  dog.add(body, head);
+  for (const [dx, dz] of [[-0.16, 0.25], [0.16, 0.25], [-0.17, -0.25], [0.17, -0.25]]) { const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.24, 8), red); leg.position.set(dx, 0.12, dz); dog.add(leg); }
+  dog.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+  dog.position.set(px + pw / 2 + 0.9, 0.12, pz - pd / 2 - 0.9); dog.rotation.y = -2.3; g.add(dog);
+  const sand = new THREE.Mesh(new THREE.PlaneGeometry(8, 2.2), mat(0xd8c49a, { roughness: 1, map: noiseTex(0xd8c49a, 0.18, 8) }));
+  sand.rotation.x = -Math.PI / 2; sand.position.set(10, 0.02, 14.2); sand.receiveShadow = true; g.add(sand);
+  for (const dz of [-1.15, 1.15]) g.add(box(8.3, 0.12, 0.12, m.ipe, 10, 0, 14.2 + dz, 0.01));
+  for (const dx of [-4.1, 4.1]) g.add(box(0.12, 0.12, 2.42, m.ipe, 10 + dx, 0, 14.2, 0.01));
   return g;
 }
 

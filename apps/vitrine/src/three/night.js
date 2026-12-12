@@ -59,8 +59,9 @@ function silhouettes() {
   for (let i = 0; i < 34; i++) {
     const c = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 14), darker);
     const hh = 5 + ((i * 37) % 6);
-    c.scale.set(0.7 + (i % 3) * 0.5, hh, 0.7 + (i % 3) * 0.5);
-    c.position.set(-80 + i * 5.4 + ((i * 13) % 4), hh * 0.8, -48 - ((i * 7) % 12));
+    const w = 2.2 + (i % 3) * 0.9;
+    c.scale.set(w, hh * 0.55, w);
+    c.position.set(-80 + i * 5.4 + ((i * 13) % 4), hh * 0.35, -48 - ((i * 7) % 12));
     g.add(c);
   }
   g.userData.mats = [dark, darker];
@@ -125,6 +126,8 @@ export function buildNight(r, quality = 'high') {
   }
   // Un peu de lumière de la baie sur la terrasse (lumière d'appoint, sans ombre).
   const spill = new THREE.PointLight(LAMP, 0, 8, 2); spill.position.set(0.6, 1.6, 1.6 + Z); add(spill, 2.5);
+  // Guirlande de la terrasse : une lumière douce qui retombe sur les lames.
+  for (const x of [-4.3, 1.6]) { const gl = new THREE.PointLight(0xffc477, 0, 7, 2); gl.position.set(x, 2.3, 3.4 + Z); add(gl, lo ? 0 : 2.4); }
 
   const sconceMat = new THREE.MeshStandardMaterial({ color: 0x111111, emissive: GOLD, emissiveIntensity: 0.6 });
   glows.push(sconceMat);
@@ -162,11 +165,11 @@ export function buildNight(r, quality = 'high') {
     mirror.rotation.x = -Math.PI / 2; mirror.position.set(px, 0.04, pz);
     scene.add(mirror);
   }
-  const glowMat = new THREE.MeshBasicMaterial({ color: 0x1f8a9a, transparent: true, opacity: 0, depthWrite: false });
+  const glowMat = new THREE.MeshBasicMaterial({ color: 0x22b3c4, transparent: true, opacity: 0, depthWrite: false });
   const glow = new THREE.Mesh(new THREE.PlaneGeometry(pw, pd), glowMat);
   glow.rotation.x = -Math.PI / 2; glow.position.set(px, 0.05, pz);
   scene.add(glow);
-  for (const dx of lo ? [0] : [-3.5, 0, 3.5]) { const l = new THREE.PointLight(0x46c2d0, 0, 4, 2); l.position.set(px + dx, 0.3, pz); add(l, lo ? 3 : 1.2); }
+  for (const dx of lo ? [0] : [-3.5, 0, 3.5]) { const l = new THREE.PointLight(0x46d2e0, 0, 5, 2); l.position.set(px + dx, 0.3, pz); add(l, lo ? 4 : 2.2); }
 
   const bollard = new THREE.MeshStandardMaterial({ color: 0x15171a, roughness: 0.5, metalness: 0.4 });
   const lens = new THREE.MeshBasicMaterial({ color: 0xffd9a0 });
@@ -208,9 +211,9 @@ export function buildNight(r, quality = 'high') {
   r.toneMappingExposure = 0.95;
 
   const C = (h) => new THREE.Color(h);
-  const DAY = { top: C(0x2f6fbf), mid: C(0x8db7df), low: C(0xe4ecf0), fog: C(0xbfd2e2), hemi: 1.9, sun: C(0xfff0d8), sunI: 3.2, sky: C(0xcfe2ff), ground: C(0x5b5038), land: C(0x56703f), hill: C(0x7f93a6) };
-  const DUSK = { top: C(0x1d3358), mid: C(0x5d6f95), low: C(0xe0a56a), fog: C(0x4d5a78), hemi: 2.1, sun: C(0xffb27a), sunI: 1.6, sky: C(0x8a95c0), ground: C(0x2a2420), land: C(0x3a4a34), hill: C(0x1d2738) };
-  const NIGHT = { top: C(0x060d1a), mid: C(0x1b2c4a), low: C(0x6d5a58), fog: C(0x16233a), hemi: 1.35, sun: C(0x9db4e0), sunI: 0.9, sky: C(0x6a84b8), ground: C(0x141a22), land: C(0x2a3a30), hill: C(0x0b1320) };
+  const DAY = { top: C(0x2f6fbf), mid: C(0x8db7df), low: C(0xe4ecf0), fog: C(0xc9dcec), hemi: 1.9, sun: C(0xfff0d8), sunI: 3.2, sky: C(0xcfe2ff), ground: C(0x5b5038), land: C(0x56703f), hill: C(0x6f8a68), far: 900 };
+  const DUSK = { top: C(0x1d3358), mid: C(0x5d6f95), low: C(0xe0a56a), fog: C(0x4d5a78), hemi: 2.1, sun: C(0xffb27a), sunI: 1.6, sky: C(0x8a95c0), ground: C(0x2a2420), land: C(0x3a4a34), hill: C(0x1d2738), far: 420 };
+  const NIGHT = { top: C(0x060d1a), mid: C(0x1b2c4a), low: C(0x6d5a58), fog: C(0x16233a), hemi: 1.35, sun: C(0x9db4e0), sunI: 0.9, sky: C(0x6a84b8), ground: C(0x141a22), land: C(0x2a3a30), hill: C(0x0b1320), far: 340 };
   const u = sky.material.uniforms;
   const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
@@ -223,7 +226,7 @@ export function buildNight(r, quality = 'high') {
     for (const k of Object.keys(tmp)) tmp[k] = mixP(k, t);
     u.top.value.copy(tmp.top); u.mid.value.copy(tmp.mid); u.low.value.copy(tmp.low);
     u.stars.value = ss(0.75, 1, t);
-    scene.fog.color.copy(tmp.fog);
+    scene.fog.color.copy(tmp.fog); scene.fog.far = mixN('far', t);
     moon.color.copy(tmp.sun); moon.intensity = mixN('sunI', t);
     hemi.color.copy(tmp.sky); hemi.groundColor.copy(tmp.ground);
     land.material.color.copy(tmp.land);
@@ -233,7 +236,7 @@ export function buildNight(r, quality = 'high') {
     const on = ss(0.55, 0.9, t);
     for (const l of golden) l.intensity = l.userData.base * on;
     for (const m of glows) m.emissiveIntensity = (m === sconceMat ? 0.6 : 0.95) * (0.05 + 0.95 * on);
-    glowMat.opacity = 0.38 * on;
+    glowMat.opacity = 0.5 * on;
   }
   setNight(1);
 
