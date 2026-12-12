@@ -1,10 +1,10 @@
 // Page de retour du paiement : relit l'état (et Stripe si besoin), ne confirme jamais sur la foi du
 // navigateur. Accès par référence + clé privée (128 bits) reçue dans l'adresse de retour.
-// Action « pay_balance » : ouvre (ou rouvre) la page de paiement du solde.
+// Action « pay_balance » : ouvre (ou rouvre) le paiement du solde ; « checkout » : client_secret du formulaire intégré.
 import { HttpError, readJson, serve } from '../_shared/http.ts';
 import { limit } from '../_shared/guard.ts';
 import { admin, rpc, secret, siteUrl } from '../_shared/db.ts';
-import { createCheckout, sessionState, stripeEnabled } from '../_shared/stripe.ts';
+import { createCheckout, sessionClientSecret, sessionState, stripeEnabled } from '../_shared/stripe.ts';
 import { BookingStatusInput, firstIssue } from '../_shared/core/schemas.ts';
 import { derivedToken, statusKeyMatches } from '../_shared/core/booking.ts';
 import { toCents } from '../_shared/core/pricing.ts';
@@ -26,6 +26,14 @@ serve(async (req) => {
     }
   }
   const { data: f } = await admin.from('bookings').select('status, amount_paid, amount_total, balance_due_date, balance_paid_at').eq('id', b.id).single();
+
+  // Formulaire de paiement intégré : client_secret de la dernière session ouverte de cette réservation.
+  if (action === 'checkout') {
+    const { data: pay } = await admin.from('payments').select('stripe_session_id').eq('booking_id', b.id).eq('status', 'open').order('created_at', { ascending: false }).limit(1).maybeSingle();
+    const cs = pay?.stripe_session_id && stripeEnabled() ? await sessionClientSecret(pay.stripe_session_id).catch(() => null) : null;
+    if (!cs) throw new HttpError(410, 'Cette page de paiement a expiré. Reprenez la réservation.');
+    return { client_secret: cs };
+  }
 
   if (action === 'pay_balance') {
     const due = Number(f!.amount_total ?? 0) - Number(f!.amount_paid);

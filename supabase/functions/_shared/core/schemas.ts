@@ -38,7 +38,7 @@ export const CreateBookingInput = z.strictObject({
 export const BookingStatusInput = z.strictObject({
   ref: z.string().regex(/^[A-Z0-9]{8}$/),
   key: z.string().regex(/^[A-Za-z0-9_-]{22}$/),
-  action: z.enum(['status', 'pay_balance']).default('status'),
+  action: z.enum(['status', 'pay_balance', 'checkout']).default('status'),
 });
 
 /** Inscription : liste blanche stricte. Aucun rôle ne peut être choisi par l'utilisateur. */

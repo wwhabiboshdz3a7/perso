@@ -6,11 +6,13 @@ import { resolve } from 'node:path';
 const page = (p: string) => resolve(import.meta.dirname, p);
 
 /** CSP posée à la construction seulement (le serveur de dev injecte des styles en ligne). */
-function csp(supabase: string): Plugin {
+function csp(supabase: string, stripe: boolean): Plugin {
   const host = supabase ? new URL(supabase).origin : '';
+  // Stripe.js doit venir de js.stripe.com (exigence PCI) : autorisé seulement si une clé publiable est configurée.
+  const js = stripe ? ' https://js.stripe.com https://*.js.stripe.com' : '';
   const policy = [
-    "default-src 'self'", "script-src 'self'", "style-src 'self'", `img-src 'self' ${host}`.trim(), "font-src 'self'",
-    `connect-src 'self' ${host}`.trim(), "frame-src 'none'", "object-src 'none'", "base-uri 'self'", "form-action 'self'", 'upgrade-insecure-requests',
+    "default-src 'self'", `script-src 'self'${js}`, "style-src 'self'", `img-src 'self' ${host}`.trim(), "font-src 'self'",
+    `connect-src 'self' ${host}${stripe ? ' https://api.stripe.com https://merchant-ui-api.stripe.com' : ''}`.trim(), stripe ? `frame-src${js} https://hooks.stripe.com` : "frame-src 'none'", "object-src 'none'", "base-uri 'self'", "form-action 'self'", 'upgrade-insecure-requests',
   ].join('; ');
   return {
     name: 'csp', apply: 'build',
@@ -21,7 +23,7 @@ function csp(supabase: string): Plugin {
 const env = loadEnv('production', resolve(import.meta.dirname, '../..'), 'VITE_');
 
 export default defineConfig({
-  plugins: [csp(env.VITE_SUPABASE_URL ?? '')],
+  plugins: [csp(env.VITE_SUPABASE_URL ?? '', (env.VITE_STRIPE_PUBLISHABLE_KEY ?? '').startsWith('pk_'))],
   base: './',
   resolve: { alias: { '@core': resolve(import.meta.dirname, '../../supabase/functions/_shared/core') } },
   envDir: resolve(import.meta.dirname, '../..'),

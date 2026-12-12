@@ -48,7 +48,7 @@ export const api = {
   catalog: () => call<Catalog>('catalog'),
   quote: (b: { property_id: string; check_in: string; check_out: string; adults: number; children: number }) => call<QuoteResult>('quote', b),
   create: (b: Record<string, unknown>) => call<CreateResult>('create-booking', b),
-  status: (b: { ref: string; key: string; action?: 'status' | 'pay_balance' }) => call<Status & { url?: string }>('booking-status', b),
+  status: (b: { ref: string; key: string; action?: 'status' | 'pay_balance' | 'checkout' }) => call<Status & { url?: string; client_secret?: string }>('booking-status', b),
   guest: <T = unknown>(b: Record<string, unknown>) => call<T>('guest', b),
   /** Nuits occupées (dates seules, aucune donnée personnelle). */
   async unavailable(property: string, from: string, to: string): Promise<{ check_in: string; check_out: string }[]> {
