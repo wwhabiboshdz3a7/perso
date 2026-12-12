@@ -46,7 +46,7 @@ Paramètres gardés : `customer_email`, `client_reference_id`, `metadata`, `paym
      ```
 2. **Webhook** (Dashboard → Développeurs → Webhooks) :
    - adresse : `https://<projet>.supabase.co/functions/v1/stripe-webhook`
-   - événements : `checkout.session.completed`, `checkout.session.expired`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `charge.refunded`
+   - événements : `checkout.session.completed`, `checkout.session.expired`, `checkout.session.async_payment_succeeded`
    - version d'API du point de terminaison : `2026-03-25.dahlia`
 3. **Redéployer** les fonctions (`supabase functions deploy`) et reconstruire la vitrine avec la clé publiable : la CSP n'autorise `js.stripe.com` que si cette clé est présente.
 
