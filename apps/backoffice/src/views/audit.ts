@@ -6,7 +6,7 @@ import { propName, type View } from './types.ts';
 const ACTION: Record<string, string> = {
   insert: 'Création', update: 'Modification', delete: 'Suppression', cancel_booking: 'Annulation', accept_request: 'Demande acceptée',
   refuse_request: 'Demande refusée', view_guest_link: 'Lien voyageur consulté', export_guest_data: 'Export RGPD', regen_ical_export: 'Adresses iCal changées',
-  set_backup_code: 'Code de secours défini', clear_backup_code: 'Code de secours effacé', smart_create: 'Commande connectée créée', set_lock_token: 'Clé API de la serrure enregistrée', clear_lock_token: 'Clé API de la serrure retirée', lock_locate: 'Position lue sur la serrure', lock_code: 'Code de serrure renouvelé', create_user: 'Compte créé',
+  set_backup_code: 'Code de secours défini', clear_backup_code: 'Code de secours effacé', smart_create: 'Commande connectée créée', lock_code: 'Code de la porte saisi', clear_lock_code: 'Code de la porte retiré', create_user: 'Compte créé',
   grant_role: 'Rôle attribué', revoke_role: 'Rôle retiré', save_settings: 'Réglages', login_failed: 'Connexion refusée', account_locked: 'Compte bloqué',
   purge: 'Purge RGPD', refund: 'Remboursement',
 };

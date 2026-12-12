@@ -22,7 +22,7 @@ function seed(): DB {
     guest_messages: [], access_events: [], inspections: [], reviews: [], property_photos: [], property_staff: [], push_subscriptions: [],
     guest_modules: props.flatMap((p) => modules.map((m) => ({ property_id: p.id, module: m, enabled: false, settings: {} }))),
     property_guides: props.map((p) => ({ property_id: p.id, wifi_name: null, wifi_password: null, equipment: null, pool: null, trash: null, addresses: null, departure: null, rules: null, owner_phone: null, whatsapp: false, bt_name: null, bt_pin: null, tv_notes: null })),
-    locks: props.map((p) => ({ property_id: p.id, provider: 'none', device_id: null, label: null, has_backup_code: false, has_api_token: false, rotate_codes: true })),
+    locks: props.map((p) => ({ property_id: p.id, provider: 'bold', device_id: null, label: null, has_backup_code: false })),
     demo_codes: [],
     profiles: [{ id: 'demo-admin', display_name: 'Compte de démonstration', phone: null }],
     user_roles: [{ user_id: 'demo-admin', role: 'admin', granted_at: new Date().toISOString() }],
@@ -52,7 +52,7 @@ export class DemoStore implements Store {
     const { ...rest } = this.db;
     localStorage.setItem(K, JSON.stringify(rest));
   }
-  private bookings(): Row[] { return loadBookings().map((b) => ({ source: 'direct', amount_paid: 0, amount_refunded: 0, amount_total: null, ...b })); }
+  private bookings(): Row[] { return loadBookings().map((b) => ({ source: 'direct', amount_paid: 0, amount_refunded: 0, amount_total: null, ...b, has_lock_code: (this.db.demo_codes ?? []).some((x) => x.booking_id === b.id) })); }
   private audit(action: string, entity: string, entity_id: string | null, property_id: string | null, after: unknown = null) {
     this.db.audit_log.unshift({ id: crypto.randomUUID(), at: new Date().toISOString(), actor: 'demo-admin', action, entity, entity_id, property_id, after });
     this.save();
@@ -161,19 +161,11 @@ export class DemoStore implements Store {
         this.db.locks = this.db.locks.map((l) => (l.property_id === body.property_id ? { ...l, has_backup_code: !!body.code } : l));
         this.audit(body.code ? 'set_backup_code' : 'clear_backup_code', 'locks', body.property_id, body.property_id);
         return { ok: true } as T;
-      case 'lock_token':
-        this.db.locks = this.db.locks.map((l) => (l.property_id === body.property_id ? { ...l, has_api_token: !!body.token } : l));
-        this.audit(body.token ? 'set_lock_token' : 'clear_lock_token', 'locks', body.property_id, body.property_id);
-        return { ok: true } as T;
-      case 'lock_locate':
-        throw new Error('Démo : aucune serrure n’est reliée. Utilisez « Utiliser ma position » pour essayer le rayon.');
-      case 'lock_code': {
+      case 'set_stay_code': {
         if (!b) throw new Error('Réservation introuvable.');
-        // Démo : le code est tiré au hasard dans ce navigateur, aucune serrure n'est programmée.
-        const d = crypto.getRandomValues(new Uint8Array(6)), code = [...d].map((x) => String((x % 9) + 1)).join('');
-        this.db.demo_codes = [...(this.db.demo_codes ?? []).filter((x) => x.booking_id !== b.id), { booking_id: b.id, code }];
-        this.audit('lock_code', 'bookings', b.id, b.property_id);
-        return { code: `${code} (démo, serrure non programmée)` } as T;
+        this.db.demo_codes = [...(this.db.demo_codes ?? []).filter((x) => x.booking_id !== b.id), ...(body.code ? [{ booking_id: b.id, code: body.code }] : [])];
+        this.audit(body.code ? 'lock_code' : 'clear_lock_code', 'bookings', b.id, b.property_id);
+        return { ok: true } as T;
       }
       case 'smart_create':
         this.db.smart_actions.push({ id: crypto.randomUUID(), property_id: body.property_id, label: body.label, method: body.method, kind: body.kind ?? 'other', enabled: true, max_per_day: 30, position: 0 });

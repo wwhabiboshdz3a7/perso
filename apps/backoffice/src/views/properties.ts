@@ -215,14 +215,14 @@ const ical: Part = async (el, ctx, pid) => {
 // ------------------------------------------------------------------ espace voyageur
 const MODS: [string, string, string][] = [
   ['before_arrival', 'Avant l’arrivée', 'Formulaire : heure d’arrivée, voyageurs, plaque.'],
-  ['access', 'Accès', 'Code de la serrure (un nouveau à chaque séjour avec Nuki), le jour J, dans le rayon choisi.'],
+  ['access', 'Accès', 'Code de la porte du séjour, affiché le jour J quand le voyageur est dans le rayon (150 m par défaut).'],
   ['guide', 'Guide', 'Wi-Fi, enceinte Bluetooth, télévision, équipements, piscine, déchets, adresses, départ.'],
   ['call', 'Appel', 'Bouton d’appel ou WhatsApp vers votre numéro.'],
   ['smart', 'Maison connectée', 'Télécommande de la télé, climatisation, lumières, piscine, portail… reliés à vos webhooks.'],
   ['inspection', 'État des lieux', 'Photos par pièce et signature, à l’arrivée et au départ.'],
   ['review', 'Avis', 'Demande d’avis après le départ (publié seulement si vous le validez).'],
 ];
-/** Rayon d'accès : position lue sur la serrure (Nuki) ou sur ce téléphone, rayon au curseur, aperçu à l'échelle. */
+/** Rayon d'accès : position prise sur place avec le téléphone, rayon au curseur, aperçu à l'échelle. */
 function accessZone(ctx: Ctx, pid: string, p: Row) {
   let lat = p.lat as number | null, lng = p.lng as number | null;
   const radius = h('input', { type: 'range', min: 50, max: 2000, step: 10, value: p.geofence_m ?? 150, 'aria-label': 'Rayon en mètres' }) as HTMLInputElement;
@@ -244,26 +244,22 @@ function accessZone(ctx: Ctx, pid: string, p: Row) {
   radius.oninput = draw; draw();
   const save = (msg: string) => ctx.store.update('properties', { id: pid }, { lat, lng, geofence_m: Number(radius.value) }).then(() => toast(msg));
   return h('div', { class: 'zone-box' },
-    h('p', { class: 'muted small' }, 'Le voyageur touche « Je suis arrivé » : son téléphone envoie sa position, le serveur compare au rayon choisi. Le code ne s’affiche que dans ce rayon.'),
+    h('p', { class: 'muted small' }, 'Sur place, devant la porte, touchez « Prendre ma position », puis enregistrez. Le jour J, dès que le téléphone du voyageur entre dans le rayon (150 m conseillés), le code s’affiche.'),
     h('div', { class: 'row wrap end' }, h('label', { class: 'field' }, h('span', {}, 'Rayon'), radius), out),
     svg, pos,
     h('div', { class: 'row wrap' },
-      h('button', { class: 'b', type: 'button', onclick: async (e: Event) => {
-        const r = await act(e.target as HTMLButtonElement, () => ctx.store.fn<{ lat: number; lng: number }>('lock_locate', { property_id: pid }), 'Position lue sur la serrure et enregistrée.');
-        if (r) { lat = r.lat; lng = r.lng; draw(); }
-      } }, 'Récupérer la position de la serrure'),
       h('button', { class: 'b', type: 'button', onclick: () => {
         if (!navigator.geolocation) return toast('Position indisponible sur cet appareil.', true);
         navigator.geolocation.getCurrentPosition((g) => { lat = g.coords.latitude; lng = g.coords.longitude; draw(); toast('Position de ce téléphone prise : enregistrez le rayon.'); },
           () => toast('Autorisez la position pour ce site.', true), { enableHighAccuracy: true, timeout: 15000 });
-      } }, 'Utiliser ma position (sur place)'),
+      } }, 'Prendre ma position (devant la porte)'),
       h('button', { class: 'b primary', type: 'button', onclick: async (e: Event) => { await act(e.target as HTMLButtonElement, () => save('Zone d’accès enregistrée.')); } }, 'Enregistrer le rayon')));
 }
 
 const voyageur: Part = async (el, ctx, pid) => {
   const [mods, g, lock, place] = await Promise.all([
     ctx.store.list('guest_modules', { eq: { property_id: pid } }), one(ctx, 'property_guides', pid),
-    one(ctx, 'locks', pid, 'property_id, provider, device_id, label, has_backup_code, has_api_token, rotate_codes'),
+    one(ctx, 'locks', pid, 'property_id, provider, device_id, label, has_backup_code'),
     ctx.store.list('properties', { eq: { id: pid }, select: 'id, lat, lng, geofence_m' }).then((x) => x[0] ?? {}),
   ]);
   const on = (m: string) => mods.find((x) => x.module === m)?.enabled ?? false;
@@ -288,23 +284,14 @@ const voyageur: Part = async (el, ctx, pid) => {
   saveForm(gf, (v) => ctx.store.update('property_guides', { property_id: pid }, v));
 
   const lf = h('form', { class: 'grid2' },
-    field('Type de serrure', select('provider', lock.provider ?? 'none', [['none', 'Aucune (clés remises)'], ['nuki', 'Nuki (code de clavier par séjour)'], ['bold', 'Bold (ouverture depuis le téléphone)'], ['keybox', 'Boîte à clés (code)']])),
-    field('Identifiant de la serrure', txt('device_id', lock.device_id, { maxlength: 80 }), 'Nuki : web.nuki.io → la serrure → « Smartlock ID ». Bold : réglages de la serrure.'),
+    field('Type de serrure', select('provider', lock.provider ?? 'none', [['bold', 'Bold (code saisi ici)'], ['keybox', 'Boîte à clés (code)'], ['none', 'Aucune (clés remises)']])),
     field('Indication (où est la serrure, la boîte…)', txt('label', lock.label, { maxlength: 120 })),
-    h('label', { class: 'check' }, h('input', { type: 'checkbox', name: 'rotate_codes', checked: lock.rotate_codes ?? true }), 'Nouveau code pour chaque séjour (Nuki)'),
     submit('Enregistrer la serrure'));
-  saveForm(lf, (v) => ctx.store.update('locks', { property_id: pid }, { ...v, rotate_codes: !!v.rotate_codes }));
-  // Clé API : écrite ici, chiffrée par le serveur, jamais relue par le navigateur.
-  const key = txt('token', '', { maxlength: 400, autocomplete: 'off', placeholder: lock.has_api_token ? 'enregistrée : saisir pour remplacer' : 'non enregistrée' });
-  const keyRow = h('div', { class: 'row wrap end' }, field('Clé API de la serrure (Nuki : web.nuki.io → API → jeton)', key, 'Chiffrée sur le serveur ; elle ne réapparaît jamais ici.'),
-    h('button', { class: 'b', onclick: async (e: Event) => {
-      const v = key.value.trim();
-      if (!v && !(await confirmTyped({ title: 'Retirer la clé API', body: 'Les codes par séjour ne seront plus créés.', word: 'RETIRER', action: 'Retirer', danger: true }))) return;
-      if (await act(e.target as HTMLButtonElement, () => ctx.store.fn('lock_token', { property_id: pid, token: v }), v ? 'Clé enregistrée (chiffrée).' : 'Clé retirée.')) { key.value = ''; key.placeholder = v ? 'enregistrée : saisir pour remplacer' : 'non enregistrée'; }
-    } }, 'Enregistrer la clé'));
+  saveForm(lf, (v) => ctx.store.update('locks', { property_id: pid }, v));
+  const keyRow = h('p', { class: 'muted small' }, 'Serrure Bold : créez le code dans l’application Bold, puis saisissez-le dans la fiche de la réservation (« Code de la porte »). À défaut, le code général ci-dessous est montré.');
   const zone = accessZone(ctx, pid, place);
   const code = txt('code', '', { maxlength: 40, autocomplete: 'off', placeholder: lock.has_backup_code ? 'défini : saisir pour remplacer' : 'non défini' });
-  const backup = h('div', { class: 'row wrap end' }, field('Code de secours / boîte à clés', code, 'Chiffré sur le serveur. Montré au voyageur le jour J, près du logement.'),
+  const backup = h('div', { class: 'row wrap end' }, field('Code général de la porte (si pas de code pour le séjour)', code, 'Chiffré sur le serveur. Montré au voyageur le jour J, dans le rayon.'),
     h('button', { class: 'b', onclick: async (e: Event) => {
       const v = code.value.trim();
       if (!v && !(await confirmTyped({ title: 'Effacer le code de secours', body: 'Le voyageur n’aura plus de code de secours.', word: 'EFFACER', action: 'Effacer', danger: true }))) return;

@@ -14,7 +14,7 @@ type G = {
   place: { district: string; address: string | null; lat: number | null; lng: number | null };
   modules: {
     before_arrival: { rules: string | null } | null;
-    access: { label: string | null; provider: string; state: 'yes' | 'need_near' | 'no'; webkey: string | null; stay_code?: string | null; code: string | null; from: string; to: string } | null;
+    access: { label: string | null; provider: string; state: 'yes' | 'need_near' | 'no'; webkey: string | null; stay_code?: string | null; sample?: boolean; radius?: number | null; code: string | null; from: string; to: string } | null;
     guide: Record<string, string | null> | null;
     call: { phone: string; whatsapp: boolean } | null;
     smart: { id: string; label: string; kind?: string }[] | null;
@@ -53,7 +53,7 @@ function render(g: G) {
         h('dt', {}, L('Départ', 'Check-out')), h('dd', {}, L(`avant ${b.checkout_time}`, `by ${b.checkout_time}`)),
         h('dt', {}, L('Adresse', 'Address')), h('dd', {}, g.place.address ?? g.place.district,
           g.place.lat != null && g.place.lng != null ? [' · ', h('a', { href: `https://www.openstreetmap.org/?mlat=${g.place.lat}&mlon=${g.place.lng}#map=17/${g.place.lat}/${g.place.lng}`, target: '_blank', rel: 'noopener' }, L('plan', 'map'))] : null))),
-    m.access && access(m.access),
+    m.access && access(m.access, g.place),
     m.before_arrival && arrivalForm(m.before_arrival, b.form_done),
     m.guide && guide(m.guide, g.phase),
     m.smart?.length ? smart(m.smart) : null,
@@ -64,27 +64,59 @@ function render(g: G) {
   );
 }
 
-function access(a: NonNullable<G['modules']['access']>) {
+let watchId: number | null = null;
+const dist = (a: number, b: number, c: number, d: number) => {
+  const R = 6371000, t = Math.PI / 180, x = Math.sin(((c - a) * t) / 2) ** 2 + Math.cos(a * t) * Math.cos(c * t) * Math.sin(((d - b) * t) / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(x));
+};
+const fmt = (m: number) => (m >= 1000 ? `${(m / 1000).toFixed(1).replace('.', ',')} km` : `${Math.round(m / 10) * 10} m`);
+
+/** Carte du code, façon carte bancaire : les chiffres apparaissent un à un. */
+function codeCard(code: string, label: string | null, to: string, sample = false) {
+  const digits = h('div', { class: 'cc-digits', 'aria-label': code.split('').join(' ') }, [...code].map((c) => h('span', { class: 'cc-d' }, c)));
+  return h('div', { class: 'cc-wrap' },
+    h('div', { class: 'cc', role: 'group', 'aria-label': L('Code de la porte', 'Door code') },
+      h('div', { class: 'cc-top' }, h('span', { class: 'cc-chip', 'aria-hidden': 'true' }), h('span', { class: 'cc-brand' }, 'La Duranne')),
+      h('p', { class: 'cc-k' }, L('Code de la porte', 'Door code')),
+      digits,
+      h('div', { class: 'cc-bot' }, h('span', {}, L('Valable jusqu’au', 'Valid until'), h('b', {}, ` ${longDate(to.slice(0, 10))}, ${to.slice(11)}`)), h('span', { class: 'cc-lock' }, 'Bold'))),
+    h('p', { class: 'cc-tip' }, h('b', {}, L('Retenez bien ce code.', 'Remember this code.')), ' ', L('Tapez-le sur le clavier de la serrure. Il reste ici pendant tout votre séjour.', 'Enter it on the lock keypad. It stays here for your whole stay.')),
+    sample && h('p', { class: 'note' }, L('Démo : code d’exemple. Saisissez un code dans la console pour le voir ici.', 'Demo: sample code. Set a code in the console to see it here.')),
+    label && h('p', { class: 'note' }, label));
+}
+
+function access(a: NonNullable<G['modules']['access']>, place: G['place']) {
   const out = msg();
-  if (a.state === 'no') return block(L('Accès', 'Access'), h('p', {}, L(`Le code s’affichera ici le jour de votre arrivée, à partir de ${a.from.slice(11)}.`, `The code will appear here on your arrival day, from ${a.from.slice(11)}.`)));
+  if (watchId != null) { navigator.geolocation?.clearWatch(watchId); watchId = null; }
+  if (a.state === 'no') return block(L('Accès', 'Access'), h('div', { class: 'cc-wait' }, h('p', {}, L(`Le code de la porte s’affichera ici le jour de votre arrivée, à partir de ${a.from.slice(11)}, quand vous serez à moins de ${a.radius ?? 150} m de la maison.`, `The door code will appear here on your arrival day, from ${a.from.slice(11)}, once you are within ${a.radius ?? 150} m of the house.`))));
   if (a.state === 'need_near') {
-    const btn = h('button', { class: 'btn', type: 'button', onclick: () => {
-      if (!navigator.geolocation) { out.textContent = L('Position indisponible sur cet appareil. Appelez le propriétaire.', 'Location unavailable on this device. Call the owner.'); return; }
-      btn.disabled = true; out.textContent = L('Vérification de votre position…', 'Checking your location…');
-      navigator.geolocation.getCurrentPosition(async (pos) => {
-        try { await call({ action: 'near', lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy }); load(); }
-        catch (e) { out.textContent = (e as Error).message; btn.disabled = false; }
-      }, () => { out.textContent = L('Autorisez la position, ou appelez le propriétaire.', 'Allow location access, or call the owner.'); btn.disabled = false; }, { enableHighAccuracy: true, timeout: 15000 });
-    } }, L('Je suis arrivé', 'I have arrived')) as HTMLButtonElement;
-    return block(L('Accès', 'Access'), h('p', {}, L('Devant l’entrée, touchez le bouton : le code s’affiche si vous êtes bien sur place.', 'At the entrance, tap the button: the code appears once you are on site.')), btn, out);
+    const radar = h('div', { class: 'radar', 'aria-hidden': 'true' }, h('span', {}), h('span', {}), h('i', {}));
+    const status = h('p', { class: 'cc-status', role: 'status', 'aria-live': 'polite' }, L('Touchez le bouton : le code apparaîtra tout seul à l’approche de la maison.', 'Tap the button: the code will appear by itself as you approach the house.'));
+    let busy = false;
+    const start = () => {
+      if (!navigator.geolocation) { status.textContent = L('Position indisponible sur ce téléphone. Appelez le propriétaire.', 'Location unavailable on this phone. Call the owner.'); return; }
+      btn.hidden = true; radar.classList.add('on');
+      status.textContent = L('Recherche de votre position…', 'Finding your location…');
+      watchId = navigator.geolocation.watchPosition(async (pos) => {
+        const { latitude, longitude, accuracy } = pos.coords;
+        const r = a.radius ?? 150;
+        const d = place.lat != null && place.lng != null ? dist(latitude, longitude, place.lat, place.lng) : 0;
+        if (d > r + Math.min(accuracy, 100)) { status.textContent = L(`Vous êtes à ${fmt(d)} de la maison. Le code s’affichera à ${r} m.`, `You are ${fmt(d)} from the house. The code will show at ${r} m.`); return; }
+        if (busy) return; busy = true;
+        status.textContent = L('Vous y êtes presque…', 'Almost there…');
+        try { await call({ action: 'near', lat: latitude, lng: longitude, accuracy }); if (watchId != null) navigator.geolocation.clearWatch(watchId); watchId = null; load(); }
+        catch (e) { status.textContent = (e as Error).message; setTimeout(() => { busy = false; }, 20000); }
+      }, () => { status.textContent = L('Autorisez la position pour ce site (réglages du téléphone), ou appelez le propriétaire.', 'Allow location for this site (phone settings), or call the owner.'); btn.hidden = false; radar.classList.remove('on'); },
+      { enableHighAccuracy: true, maximumAge: 10000, timeout: 30000 });
+    };
+    const btn = h('button', { class: 'btn cc-go', type: 'button', onclick: start }, L('Afficher le code à mon arrivée', 'Show the code when I arrive')) as HTMLButtonElement;
+    return block(L('Accès', 'Access'), h('div', { class: 'cc-wait' }, radar, status, btn), out);
   }
+  const main = a.stay_code ?? (!a.webkey ? a.code : null);
   return block(L('Accès', 'Access'),
-    a.label && h('p', {}, a.label),
+    main ? codeCard(main, a.label, a.to, a.sample) : h('p', { class: 'note' }, L('Le propriétaire n’a pas encore saisi de code : appelez-le.', 'The owner has not set a code yet: please call them.')),
     a.webkey && h('p', {}, h('a', { class: 'btn', href: a.webkey, target: '_blank', rel: 'noopener noreferrer' }, L('Ouvrir la porte', 'Open the door'))),
-    a.stay_code && h('p', { class: 'g-code g-big' }, h('span', { class: 'label' }, L('Code de la porte, pour votre séjour', 'Door code, for your stay')), h('b', {}, a.stay_code)),
-    a.code && h('p', { class: 'g-code' }, h('span', { class: 'label' }, a.webkey || a.stay_code ? L('Code de secours', 'Backup code') : L('Code', 'Code')), h('b', {}, a.code)),
-    !a.stay_code && !a.code && !a.webkey && h('p', { class: 'note' }, L('Le propriétaire n’a pas encore saisi de code : appelez-le si besoin.', 'The owner has not set a code yet: call them if needed.')),
-    h('p', { class: 'note' }, L(`Valable jusqu’au départ, ${a.to.slice(11)}.`, `Valid until check-out, ${a.to.slice(11)}.`)));
+    a.stay_code && a.code && h('p', { class: 'g-code' }, h('span', { class: 'label' }, L('Code de secours', 'Backup code')), h('b', {}, a.code)));
 }
 
 function arrivalForm(o: { rules: string | null }, done: boolean) {

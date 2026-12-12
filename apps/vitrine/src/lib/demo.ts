@@ -131,11 +131,11 @@ async function demoGuest(b: Record<string, unknown>) {
     phase, now: parisNow().key, demo: true,
     booking: { ref: row.ref, status: row.status, property_id: row.property_id, property: p.name_fr, check_in: row.check_in, check_out: row.check_out,
       checkin_time: p.checkin_time, checkout_time: p.checkout_time, adults: row.adults, children: row.children, first_name: String(row.guest_name).split(' ')[0], form_done: false },
-    place: { district: p.district, address: null, lat: null, lng: null },
+    place: { district: p.district, address: null, lat, lng },
     modules: {
       before_arrival: null,
       access: { label: (lock.label as string) ?? null, provider: String(lock.provider ?? 'none'), state: reveal, webkey: null,
-        stay_code: reveal === 'yes' ? code : null, code: null, from: `${row.check_in} ${p.checkin_time}`, to: `${row.check_out} ${p.checkout_time}` },
+        stay_code: reveal === 'yes' ? code ?? '246810' : null, sample: !code, radius, code: null, from: `${row.check_in} ${p.checkin_time}`, to: `${row.check_out} ${p.checkout_time}` },
       guide: { wifi_name: v('wifi_name'), wifi_password: v('wifi_password'), bt_name: v('bt_name'), bt_pin: v('bt_pin'), tv_notes: v('tv_notes'),
         equipment: v('equipment'), pool: v('pool'), trash: v('trash'), addresses: v('addresses'), departure: v('departure'), rules: v('rules') },
       call: null,

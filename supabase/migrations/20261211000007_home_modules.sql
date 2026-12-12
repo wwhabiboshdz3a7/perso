@@ -1,18 +1,9 @@
--- Maison connectée : serrure Nuki pilotée par sa clé API (saisie dans la console, chiffrée), un code
--- de clavier neuf pour chaque séjour, et des commandes rangées par type (télé, climatisation…).
+-- Maison connectée : code de porte par séjour (saisi dans la console, chiffré) et commandes rangées par type.
 
--- Serrure : nouveau fournisseur, jeton d'API chiffré (jamais relu par un navigateur).
-alter table public.locks drop constraint if exists locks_provider_check;
-alter table public.locks add constraint locks_provider_check check (provider in ('bold', 'nuki', 'keybox', 'none'));
-alter table public.locks add column api_token_enc text;
-alter table public.locks add column has_api_token boolean generated always as (api_token_enc is not null) stored;
-alter table public.locks add column rotate_codes boolean not null default true;
-grant select (rotate_codes, has_api_token) on public.locks to authenticated;
-grant update (rotate_codes) on public.locks to authenticated;
-
--- Code du séjour : créé sur la serrure, limité aux dates, chiffré ici ; l'identifiant sert à le retirer.
+-- Code de la porte d'un séjour : saisi par le propriétaire dans la console (serrure Bold sans API),
+-- chiffré ici, montré au voyageur seulement le jour J et dans le rayon choisi.
 alter table public.bookings add column lock_code_enc text;
-alter table public.bookings add column lock_auth_id text;
+alter table public.bookings add column has_lock_code boolean generated always as (lock_code_enc is not null) stored;
 
 -- Commandes rangées par type : la page du voyageur en fait une télécommande, un panneau climatisation…
 alter table public.smart_actions add column kind text not null default 'other'

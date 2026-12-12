@@ -39,3 +39,59 @@ summary { cursor: pointer; font-weight: 600; }
 .g-key { aspect-ratio: 1; border: 1px solid var(--chalk-2); border-radius: 50%; background: transparent; color: inherit; font: inherit; font-size: .85rem; cursor: pointer; padding: .3rem; }
 .g-key:active { background: var(--ink); color: var(--chalk); }
 .g-key:disabled { opacity: .5; }
+
+/* ---------- Code de la porte : carte façon carte bancaire, optimisée téléphone ---------- */
+.cc-wrap { display: grid; gap: .9rem; justify-items: center; }
+.cc { position: relative; width: min(100%, 23rem); aspect-ratio: 1.586; border-radius: 1.1rem; padding: 1.2rem 1.3rem; box-sizing: border-box;
+  display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; color: #f4ecd8;
+  background: radial-gradient(120% 90% at 85% 0%, rgba(214, 170, 92, .35), transparent 55%), linear-gradient(135deg, #122641 0%, #1f3b5c 55%, #0c1a2e 100%);
+  box-shadow: 0 1.2rem 2.4rem rgba(12, 26, 46, .35), inset 0 0 0 1px rgba(214, 170, 92, .35);
+  animation: cc-in .9s cubic-bezier(.2, .8, .2, 1) both; transform-origin: 50% 60%; }
+.cc::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .22) 50%, transparent 65%);
+  transform: translateX(-120%); animation: cc-shine 2.6s 1s ease-in-out infinite; pointer-events: none; }
+.cc-top { display: flex; justify-content: space-between; align-items: center; }
+.cc-chip { width: 2.6rem; height: 1.9rem; border-radius: .35rem; background: linear-gradient(135deg, #e9c67a, #b88a3e 60%, #f0d495);
+  box-shadow: inset 0 0 0 1px rgba(80, 55, 15, .4); }
+.cc-brand { font: 300 italic 1rem/1 var(--serif); letter-spacing: .06em; opacity: .9; }
+.cc-k { margin: 0; font-size: .7rem; letter-spacing: .22em; text-transform: uppercase; opacity: .75; }
+.cc-digits { display: flex; gap: .35rem; justify-content: flex-start; flex-wrap: nowrap; }
+.cc-d { font: 500 clamp(2rem, 11vw, 2.8rem)/1 ui-monospace, 'SF Mono', Menlo, monospace; color: #f6deaa; text-shadow: 0 2px 0 rgba(0, 0, 0, .35);
+  opacity: 0; transform: translateY(.6rem) scale(.8); animation: cc-digit .45s cubic-bezier(.2, .9, .3, 1.3) forwards; }
+.cc-d:nth-child(1) { animation-delay: .7s; } .cc-d:nth-child(2) { animation-delay: .85s; } .cc-d:nth-child(3) { animation-delay: 1s; }
+.cc-d:nth-child(4) { animation-delay: 1.15s; } .cc-d:nth-child(5) { animation-delay: 1.3s; } .cc-d:nth-child(6) { animation-delay: 1.45s; }
+.cc-d:nth-child(7) { animation-delay: 1.6s; } .cc-d:nth-child(8) { animation-delay: 1.75s; } .cc-d:nth-child(n+9) { animation-delay: 1.9s; }
+.cc-bot { display: flex; justify-content: space-between; align-items: flex-end; font-size: .72rem; gap: .5rem; opacity: .9; }
+.cc-bot b { font-weight: 500; }
+.cc-lock { font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #e9c67a; }
+.cc-tip { margin: 0; text-align: center; max-width: 23rem; font-size: 1rem; animation: cc-fade .6s 2s both; }
+.cc-tip b { display: block; font: 300 italic 1.4rem/1.2 var(--serif); margin-bottom: .2rem; }
+
+/* Attente : radar qui pulse pendant que le téléphone suit sa position. */
+.cc-wait { display: grid; justify-items: center; gap: 1rem; text-align: center; padding: .5rem 0; }
+.cc-status { margin: 0; max-width: 22rem; font-size: 1rem; }
+.cc-go { width: 100%; max-width: 22rem; min-height: 3.2rem; font-size: 1rem; }
+.radar { position: relative; width: 7rem; height: 7rem; border-radius: 50%; border: 1px solid var(--chalk-2); display: grid; place-items: center; }
+.radar i { width: .8rem; height: .8rem; border-radius: 50%; background: #c49a52; }
+.radar span { position: absolute; inset: 0; border-radius: 50%; border: 2px solid #c49a52; opacity: 0; }
+.radar.on span { animation: radar 2.2s ease-out infinite; } .radar.on span:nth-child(2) { animation-delay: 1.1s; }
+
+@keyframes cc-in { from { opacity: 0; transform: perspective(900px) rotateX(55deg) translateY(1.5rem) scale(.9); } to { opacity: 1; transform: none; } }
+@keyframes cc-shine { 0%, 60% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+@keyframes cc-digit { to { opacity: 1; transform: none; } }
+@keyframes cc-fade { from { opacity: 0; transform: translateY(.4rem); } to { opacity: 1; transform: none; } }
+@keyframes radar { from { transform: scale(.3); opacity: .9; } to { transform: scale(1.35); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .cc, .cc::after, .cc-d, .cc-tip, .radar.on span { animation: none; opacity: 1; transform: none; } }
+
+/* Téléphone : blocs pleine largeur, boutons confortables au pouce. */
+@media (max-width: 640px) {
+  .g-head { padding: 2rem 0 1.4rem; gap: .8rem; }
+  .g-head .title { font-size: 2.8rem; }
+  .g-block { padding: 2rem 0; gap: 1rem; }
+  .g-demo { font-size: .8rem; margin-top: 1rem; }
+  .g-row { display: grid; grid-template-columns: 1fr; gap: .6rem; }
+  .g-row .btn { width: 100%; min-height: 3rem; }
+  .g-remote { grid-template-columns: repeat(3, 1fr); }
+  .g-cards { grid-template-columns: 1fr; }
+  .g-times { font-size: .95rem; }
+  .field input, .field select, .field textarea { font-size: 16px; }
+}

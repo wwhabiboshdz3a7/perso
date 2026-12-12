@@ -12,8 +12,6 @@ import { fetchFeed, syncFeed } from '../_shared/jobs.ts';
 import { firstIssue } from '../_shared/core/schemas.ts';
 import { derivedToken } from '../_shared/core/booking.ts';
 import { icalExportToken, seal, unseal } from '../_shared/core/crypto.ts';
-import { lockPosition } from '../_shared/nuki.ts';
-import { nukiLock, renewStayCode } from '../_shared/lockcodes.ts';
 
 const uuid = z.string().uuid();
 const prop = z.string().regex(/^[a-z0-9-]{2,40}$/);
@@ -30,10 +28,8 @@ const Input = z.discriminatedUnion('action', [
   z.strictObject({ action: z.literal('set_backup_code'), property_id: prop, code: z.string().trim().max(40) }),
   z.strictObject({ action: z.literal('smart_create'), property_id: prop, label: z.string().trim().min(2).max(60), method: z.enum(['GET', 'POST']), url: httpsUrl, token: z.string().max(500).default(''),
     kind: z.enum(['tv', 'climate', 'light', 'pool', 'gate', 'music', 'other']).default('other') }),
-  // Serrure connectée : jeton d'API (écrit, jamais relu), position lue sur la serrure, code du séjour renouvelé.
-  z.strictObject({ action: z.literal('lock_token'), property_id: prop, token: z.string().trim().max(400) }),
-  z.strictObject({ action: z.literal('lock_locate'), property_id: prop }),
-  z.strictObject({ action: z.literal('lock_code'), booking_id: uuid }),
+  // Code de la porte pour un séjour (serrure Bold : le propriétaire le crée dans l'application Bold puis le saisit ici).
+  z.strictObject({ action: z.literal('set_stay_code'), booking_id: uuid, code: z.string().trim().regex(/^[0-9A-Za-z#*]{0,12}$/, 'Code : 12 caractères au plus, chiffres et lettres.') }),
   z.strictObject({ action: z.literal('smart_test'), id: uuid }),
   z.strictObject({ action: z.literal('guest_link'), booking_id: uuid }),
   z.strictObject({ action: z.literal('create_user'), email: z.string().trim().toLowerCase().email().max(160), role: z.enum(['owner', 'staff', 'admin']),
@@ -169,31 +165,14 @@ serve(async (req) => {
       return { id };
     }
 
-    case 'lock_token': {
-      await assertManages(c, i.property_id);
-      const enc = i.token ? await seal(i.token, secret(), `lock-token:${i.property_id}`) : null;
-      await admin.from('locks').upsert({ property_id: i.property_id, api_token_enc: enc, updated_at: new Date().toISOString() }, { onConflict: 'property_id' });
-      await audit(c, i.token ? 'set_lock_token' : 'clear_lock_token', 'locks', i.property_id, i.property_id);
-      return { ok: true };
-    }
-
-    case 'lock_locate': {
-      await assertManages(c, i.property_id);
-      await limit(req, 'lock-api', 20, 600, c.id);
-      const lock = await nukiLock(i.property_id);
-      const pos = await lockPosition(lock.token, lock.device_id).catch((e) => { throw new HttpError(502, (e as Error).message); });
-      await admin.from('properties').update({ lat: pos.lat, lng: pos.lng }).eq('id', i.property_id);
-      await audit(c, 'lock_locate', 'properties', i.property_id, i.property_id);
-      return pos;
-    }
-
-    case 'lock_code': {
-      await limit(req, 'lock-api', 20, 600, c.id);
+    case 'set_stay_code': {
       const b = await booking(i.booking_id);
       await assertManages(c, b.property_id);
-      const code = await renewStayCode(b);
-      await audit(c, 'lock_code', 'bookings', b.id, b.property_id);
-      return { code };
+      if (b.status !== 'confirmed') throw new HttpError(400, 'Le code se saisit pour un séjour confirmé.');
+      const enc = i.code ? await seal(i.code, secret(), `lock-code:${b.id}`) : null;
+      await admin.from('bookings').update({ lock_code_enc: enc }).eq('id', b.id);
+      await audit(c, i.code ? 'lock_code' : 'clear_lock_code', 'bookings', b.id, b.property_id);
+      return { ok: true };
     }
 
     case 'smart_test': {
@@ -252,7 +231,7 @@ serve(async (req) => {
         admin.from('inspections').select('phase, rooms, signer, signed_at').eq('booking_id', b.id),
         admin.from('reviews').select('rating, text, created_at').eq('booking_id', b.id),
       ]);
-      const { guest_token_hash: _a, guest_token_enc: _b, status_key_hash: _c, idempotency_key: _d, request_hash: _e, webkey_enc: _f, bold_share_id: _g, lock_code_enc: _h, lock_auth_id: _k, ...safe } = b;
+      const { guest_token_hash: _a, guest_token_enc: _b, status_key_hash: _c, idempotency_key: _d, request_hash: _e, webkey_enc: _f, bold_share_id: _g, lock_code_enc: _h, ...safe } = b;
       await audit(c, 'export_guest_data', 'bookings', b.id, b.property_id);
       return { booking: safe, payments: pays, messages: msgs, inspections: insp, reviews: rev };
     }

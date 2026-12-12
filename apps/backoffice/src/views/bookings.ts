@@ -83,11 +83,13 @@ export async function openBooking(ctx: Ctx, b: Row, reload: () => void) {
       const r = await act(e.target as HTMLButtonElement, () => ctx.store.fn<{ url: string }>('guest_link', { booking_id: b.id }));
       if (r) { await navigator.clipboard?.writeText(r.url).catch(() => undefined); toast('Lien de l’espace séjour copié (consultation journalisée).'); }
     } }, 'Copier le lien voyageur'),
-    direct && b.status === 'confirmed' && ctx.canManage && h('button', { class: 'b', onclick: async (e: Event) => {
-      if (!(await confirmTyped({ title: 'Nouveau code de serrure', body: 'L’ancien code de ce séjour est retiré de la serrure Nuki et un nouveau est créé. Pensez à prévenir le voyageur : il le voit dans son espace séjour.', word: 'CODE', action: 'Renouveler' }))) return;
-      const r = await act(e.target as HTMLButtonElement, () => ctx.store.fn<{ code: string }>('lock_code', { booking_id: b.id }));
-      if (r) toast(`Nouveau code du séjour : ${r.code}`);
-    } }, 'Nouveau code serrure'),
+    direct && b.status === 'confirmed' && ctx.canManage && (() => {
+      const inp = h('input', { maxlength: 12, inputmode: 'numeric', autocomplete: 'off', placeholder: b.has_lock_code ? 'défini : saisir pour remplacer' : 'code créé dans Bold', 'aria-label': 'Code de la porte' }) as HTMLInputElement;
+      return h('span', { class: 'row' }, inp, h('button', { class: 'b', onclick: async (e: Event) => {
+        const v = inp.value.trim();
+        if (await act(e.target as HTMLButtonElement, () => ctx.store.fn('set_stay_code', { booking_id: b.id, code: v }), v ? 'Code de la porte enregistré : le voyageur le verra le jour J, à 150 m.' : 'Code retiré.')) { inp.value = ''; inp.placeholder = v ? 'défini : saisir pour remplacer' : 'code créé dans Bold'; }
+      } }, 'Code de la porte'));
+    })(),
     direct && ctx.canManage && h('button', { class: 'b', onclick: async (e: Event) => {
       const r = await act(e.target as HTMLButtonElement, () => ctx.store.fn('export_guest', { booking_id: b.id }));
       if (r) download(`donnees-${b.ref}.json`, JSON.stringify(r, null, 2));
