@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="NODEA">
+  <rect x="4" y="4" width="92" height="92" rx="24" fill="#14324A"/>
+  <path d="M31 31 V69 M31 31 L69 69 M69 69 V31" stroke="#9CC6E6" stroke-width="7.5" stroke-linecap="round" fill="none"/>
+  <circle cx="31" cy="31" r="8" fill="#FFFFFF"/>
+  <circle cx="69" cy="69" r="8" fill="#FFFFFF"/>
+  <circle cx="31" cy="69" r="8" fill="#3A9A6E"/>
+  <circle cx="69" cy="31" r="8" fill="#3A9A6E"/>
+</svg>

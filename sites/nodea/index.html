@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14324A">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="NODEA">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="logo.svg">
+  <link rel="apple-touch-icon" href="icone-180.png">
+  <title>NODEA Manager</title>
+  <style>
+    @font-face { font-family: 'DM Sans'; font-weight: 400; src: url(dm-sans-latin-400-normal.woff2) format('woff2'); }
+    @font-face { font-family: 'DM Sans'; font-weight: 500; src: url(dm-sans-latin-500-normal.woff2) format('woff2'); }
+    @font-face { font-family: 'Lora'; font-weight: 600; src: url(lora-latin-600-normal.woff2) format('woff2'); }
+    html, body { margin: 0; height: 100%; }
+    .accueil { min-height: 100%; display: grid; place-items: center; background: #FAF6EF; font-family: 'DM Sans', -apple-system, sans-serif; color: #33495A; padding: 24px; box-sizing: border-box; position: relative; overflow: hidden; }
+    .accueil::before { content: ''; position: absolute; width: 520px; height: 520px; border-radius: 50%; background: #E6EFF7; top: -240px; right: -160px; }
+    .accueil::after { content: ''; position: absolute; width: 360px; height: 360px; border-radius: 50%; background: #DFF0E6; bottom: -160px; left: -80px; opacity: .7; }
+    .accueil .boite { position: relative; z-index: 1; background: #fff; border: 1px solid #EFE4D2; border-radius: 22px; padding: 36px; width: 100%; max-width: 440px; box-sizing: border-box; }
+    .accueil .marque { display: flex; align-items: center; gap: 12px; margin-bottom: 28px; }
+    .accueil .marque span { font-weight: 500; letter-spacing: .28em; color: #14324A; }
+    .accueil h1 { font-family: 'Lora', Georgia, serif; color: #14324A; font-size: 30px; margin: 0 0 8px; }
+    .accueil h1 em { color: #3A9A6E; font-weight: 400; }
+    .accueil p { margin: 0 0 18px; line-height: 1.5; }
+    .accueil label { display: block; font-weight: 500; color: #14324A; margin: 16px 0 6px; }
+    .accueil input, .accueil select { font: 16px 'DM Sans', sans-serif; width: 100%; box-sizing: border-box; padding: 12px 14px; border: 1px solid #EFE4D2; border-radius: 12px; color: #14324A; background: #fff; }
+    .accueil button { margin-top: 22px; width: 100%; padding: 14px; border: 0; border-radius: 999px; background: #14324A; color: #fff; font: 500 15px 'DM Sans', sans-serif; cursor: pointer; }
+    .accueil .aide { font-size: 13px; color: #6B7C89; margin-top: 8px; }
+    .accueil .erreur { color: #B4443A; font-size: 14px; margin-top: 12px; }
+    .accueil .chargement { text-align: center; }
+    .accueil .roue { width: 34px; height: 34px; border: 3px solid #E6EFF7; border-top-color: #14324A; border-radius: 50%; margin: 0 auto 18px; animation: t 0.9s linear infinite; }
+    @keyframes t { to { transform: rotate(360deg); } }
+    .accueil .installer { margin-top: 24px; padding: 16px 18px; border-radius: 14px; background: #E6EFF7; color: #14324A; font-size: 14px; }
+    .accueil .installer p { margin: 6px 0 0; }
+    .accueil .installer button { margin-top: 10px; background: #3A9A6E; padding: 11px; }
+    .accueil .installer .ico { display: inline-block; border: 1px solid #9CC6E6; border-radius: 6px; padding: 0 5px; }
+  </style>
+</head>
+<body>
+  <div class="accueil" id="accueil">
+    <div class="boite chargement"><div class="roue"></div><p>Ouverture de NODEA…</p></div>
+  </div>
+  <script src="adaptateur.js"></script>
+  <script src="chargeur.js"></script>
+</body>
+</html>
