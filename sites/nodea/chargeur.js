@@ -53,7 +53,7 @@
       <select id="u"><option ${c.utilisateur === 'Ibra' ? 'selected' : ''}>Ibra</option><option ${c.utilisateur === 'Elias' ? 'selected' : ''}>Elias</option></select>
       <label for="t">Jeton GitHub</label>
       <input id="t" type="password" autocomplete="off" placeholder="github_pat_…" required>
-      <p class="aide">Le même jeton que sur l'ordinateur. Il reste dans ce navigateur et ne sert qu'à parler à GitHub.</p>
+      <p class="aide">Le jeton NODEA, le même sur tous les appareils. Il reste dans ce navigateur et ne sert qu'à parler à GitHub.</p>
       ${message ? `<p class="erreur">${message}</p>` : ''}
       <button type="submit">Ouvrir</button>
       ${htmlInstall()}
