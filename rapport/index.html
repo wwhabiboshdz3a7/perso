@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Projet 1 · Comment on construit la solution</title>
+<meta name="description" content="Rapport technique du logiciel de prévention de la démarque : fonctionnement, architecture, données, moteur de score, IA, conformité, plan en 8 sprints et coûts.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--k:#111;--g:#666;--l:#ddd;--s:#f4f4f4}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:#e9e9e9}
+body{color:var(--k);font:15.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--k)}
+.page{max-width:900px;margin:24px auto;background:#fff;padding:clamp(28px,6vw,72px);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.cover{background:var(--k);color:#fff;min-height:88vh;display:flex;flex-direction:column;justify-content:space-between}
+.cover .sq{width:44px;height:44px;background:#fff}
+.cover h1{font-size:clamp(34px,5.4vw,58px);line-height:1.05;font-weight:600;margin:0 0 18px;letter-spacing:-.01em}
+.cover p{color:#bbb;max-width:46ch;margin:0}
+.eyebrow{font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--g);margin:0 0 10px}
+.cover .eyebrow{color:#aaa}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:6px 24px;font-size:13px;color:#bbb;border-top:1px solid #333;padding-top:16px}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13.5px;padding:14px 0;border-bottom:1px solid var(--k);margin-bottom:8px}
+nav.toc a{text-decoration:none;color:var(--g)}nav.toc a:hover{color:var(--k)}
+h2{font-size:clamp(24px,3.2vw,32px);line-height:1.12;font-weight:600;margin:0 0 14px;letter-spacing:-.01em}
+h3{font-size:16px;margin:26px 0 8px;font-weight:600}
+section{padding:40px 0;border-bottom:1px solid var(--l)}section:last-of-type{border:0}
+p{margin:0 0 12px;max-width:70ch}
+.lead{font-size:18px;line-height:1.5}
+.scroll{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--l);vertical-align:top}
+th{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--g);font-weight:600;border-bottom:1px solid var(--k)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;border-top:1px solid var(--k);border-bottom:1px solid var(--k);margin:22px 0}
+.kpis div{padding:16px 14px 14px 0}
+.kpis b{display:block;font-size:30px;font-weight:600;line-height:1.1}
+.kpis span{font-size:13px;color:var(--g)}
+.box{background:var(--k);color:#fff;padding:20px 22px;margin:20px 0}
+.box p{margin:0;max-width:none}
+.formula{background:var(--s);padding:16px 18px;font:500 15px/1.5 ui-monospace,Menlo,monospace;overflow-x:auto;margin:14px 0}
+ul,ol{padding-left:20px;margin:0 0 12px}li{margin:4px 0;max-width:68ch}
+.check li{list-style:none;margin-left:-20px;padding-left:28px;position:relative}
+.check li::before{content:"";position:absolute;left:2px;top:6px;width:13px;height:13px;border:1.5px solid var(--k)}
+figure{margin:20px 0}figure svg{width:100%;height:auto;display:block}
+figcaption{font-size:12.5px;color:var(--g);margin-top:8px}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;border:1px solid var(--k);text-decoration:none;font-weight:600}
+.btn.p{background:var(--k);color:#fff}
+.foot{font-size:12.5px;color:var(--g);text-align:center;padding:0 16px 30px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--l)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--g);font-size:12px}.meta{grid-template-columns:1fr}}
+@media print{html,body{background:#fff}.page{box-shadow:none;margin:0}.cover{min-height:auto;page-break-after:always}section{page-break-inside:avoid}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<div class="page cover">
+  <div class="sq"></div>
+  <div>
+    <p class="eyebrow">Rapport technique · décembre 2026</p>
+    <h1>Comment on construit le logiciel de prévention de la démarque</h1>
+    <p>Fonctionnement, architecture, données, moteur de score, IA, conformité, plan en 8 sprints et coûts. Complète le dossier projet, l'étude, les 10 directions artistiques et les maquettes.</p>
+  </div>
+  <div class="meta"><span>Ibrahim · produit, technique, données</span><span>Walid · vente, partenariats, pilotes</span><span>Nom du logiciel en cours de choix</span><span>Données des exemples fictives</span></div>
+</div>
+
+<div class="page">
+<nav class="toc">
+  <a href="#synthese">Synthèse</a><a href="#fonctionnement">Fonctionnement</a><a href="#architecture">Architecture</a><a href="#donnees">Données</a><a href="#moteur">Moteur de score</a><a href="#ia">IA et voix</a><a href="#conformite">Conformité</a><a href="#plan">Plan en 8 sprints</a><a href="#couts">Coûts et suite</a>
+</nav>
+
+<section id="synthese">
+  <p class="eyebrow">01 · Synthèse</p>
+  <h2>Un MVP fin février 2027, trois pilotes en mars et avril</h2>
+  <p class="lead">Ibrahim construit le produit seul, en 8 sprints de 2 semaines, avec une stack standard. Pendant les pilotes, la technique coûte environ 40 à 125 € par mois. La démo montre déjà toute la boucle, avec un vrai moteur de calcul.</p>
+  <div class="kpis"><div><b>8</b><span>sprints de 2 semaines</span></div><div><b>15</b><span>tables en base</span></div><div><b>5</b><span>règles métier en V1</span></div><div><b>40 à 125 €</b><span>par mois pendant les pilotes</span></div></div>
+  <h3>Ce que fait la démo</h3>
+  <ol>
+    <li><b>Carte de chaleur</b> : score de risque de 0 à 100 par zone, jour et heure, avec le détail du calcul de chaque case.</li>
+    <li><b>Recommandations</b> : 5 règles produisent les ordres de travail du matin. Le responsable les valide et les affecte, les modifie ou les refuse.</li>
+    <li><b>App agent</b> : mission, ronde avec contrôles horodatés, signalement à la voix (simulé) qui remplit le formulaire, compte rendu rédigé tout seul.</li>
+    <li><b>Rapport client</b> : démarque contre l'année précédente, effet des missions mesuré contre des zones témoins.</li>
+    <li><b>Import CSV</b> avec rapport de contrôle, <b>journal des décisions</b> et réglages du client.</li>
+  </ol>
+  <p>Un sélecteur applique l'une des 10 directions artistiques du dossier, ou une version noir et blanc. Pour un rendez-vous, montrer dans l'ordre : carte de chaleur, recommandations, app agent, rapport client.</p>
+  <div class="links"><a class="btn p" href="../demo/">Ouvrir la démo</a></div>
+  <h3>Décisions à prendre ensemble</h3>
+  <ul class="check">
+    <li>Choisir le nom et la direction artistique.</li>
+    <li>Valider le périmètre du MVP avant de lancer le sprint 1.</li>
+    <li>Choisir le fournisseur d'IA générative hébergé en Union européenne.</li>
+    <li>Faire relire le journal des décisions et l'information des agents par un juriste avant les pilotes.</li>
+  </ul>
+</section>
+
+<section id="fonctionnement">
+  <p class="eyebrow">02 · Fonctionnement</p>
+  <h2>Chaque mission mesurée rend la recommandation suivante plus juste</h2>
+  <p>Sur une journée type, les données de la veille donnent un score à 7 h 30, le responsable valide les ordres à 8 h, les agents les exécutent pendant leur service, et le résultat est mesuré en fin de mois.</p>
+  <figure>
+    <svg viewBox="0 0 760 230" role="img" aria-label="La boucle du produit en cinq étapes" font-family="Inter,sans-serif" font-size="13">
+      <defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#111"/></marker></defs>
+      <g fill="none" stroke="#111" stroke-width="1.25">
+        <path d="M152 92H170" marker-end="url(#a1)"/><path d="M298 92H316" marker-end="url(#a1)"/><path d="M444 92H462" marker-end="url(#a1)"/><path d="M590 92H608" marker-end="url(#a1)"/>
+        <path d="M672 144V186H234V144" marker-end="url(#a1)"/>
+      </g>
+      <g fill="none" stroke="#111" stroke-width="1.25"><rect x="24" y="40" width="128" height="104"/><rect x="170" y="40" width="128" height="104"/><rect x="462" y="40" width="128" height="104"/><rect x="608" y="40" width="128" height="104"/></g>
+      <rect x="316" y="40" width="128" height="104" fill="#111"/>
+      <g fill="#111"><text x="36" y="64" font-weight="600">Importer</text><text x="36" y="82" font-size="11.5">inventaires,</text><text x="36" y="98" font-size="11.5">incidents,</text><text x="36" y="114" font-size="11.5">fréquentation</text><text x="36" y="134" font-size="11.5" fill="#666">chaque nuit</text>
+      <text x="182" y="64" font-weight="600">Analyser</text><text x="182" y="82" font-size="11.5">score 0 à 100</text><text x="182" y="98" font-size="11.5">par zone, jour</text><text x="182" y="114" font-size="11.5">et heure</text><text x="182" y="134" font-size="11.5" fill="#666">7 h 30</text>
+      <text x="474" y="64" font-weight="600">Exécuter</text><text x="474" y="82" font-size="11.5">mission, ronde</text><text x="474" y="98" font-size="11.5">et signalement</text><text x="474" y="114" font-size="11.5">à la voix</text><text x="474" y="134" font-size="11.5" fill="#666">en service</text>
+      <text x="620" y="64" font-weight="600">Mesurer</text><text x="620" y="82" font-size="11.5">avant et après,</text><text x="620" y="98" font-size="11.5">contre zones</text><text x="620" y="114" font-size="11.5">témoins</text><text x="620" y="134" font-size="11.5" fill="#666">fin de mois</text></g>
+      <g fill="#fff"><text x="328" y="64" font-weight="600">Proposer</text><text x="328" y="82" font-size="11.5">5 règles, ordres</text><text x="328" y="98" font-size="11.5">validés par le</text><text x="328" y="114" font-size="11.5">responsable</text><text x="328" y="134" font-size="11.5" fill="#bbb">8 h 00</text></g>
+      <text x="453" y="210" text-anchor="middle" font-size="11.5" fill="#666">le résultat mesuré revient dans le score et les seuils des règles</text>
+    </svg>
+    <figcaption>La seule étape où un humain décide est « Proposer » (en noir). Tout le reste est automatique.</figcaption>
+  </figure>
+  <p>Ce choix garde le temps passé par le responsable sous 5 minutes par matin, et répond au règlement européen sur l'IA, qui exige un contrôle humain.</p>
+</section>
+
+<section id="architecture">
+  <p class="eyebrow">03 · Architecture</p>
+  <h2>Une seule base Supabase en Europe sépare les données de chaque société</h2>
+  <p>La stack reprend celle du dossier et celle qu'Ibrahim utilise déjà : Next.js, Supabase, un petit service Python, des modèles d'IA appelés par API. Tout est hébergé dans l'Union européenne.</p>
+  <figure>
+    <svg viewBox="0 0 760 500" role="img" aria-label="Architecture technique en quatre couches" font-family="Inter,sans-serif" font-size="13">
+      <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#111"/></marker></defs>
+      <g fill="none" stroke="#111" stroke-width="1.25">
+        <path d="M194 80V118" marker-end="url(#a2)"/><path d="M566 80V118" marker-end="url(#a2)"/><path d="M244 176V214" marker-end="url(#a2)"/><path d="M612 176V214" marker-end="url(#a2)"/><path d="M488 252H466" marker-end="url(#a2)"/><path d="M736 148H750V352H738" marker-end="url(#a2)"/>
+        <rect x="24" y="24" width="340" height="56"/><rect x="396" y="24" width="340" height="56"/><rect x="24" y="120" width="712" height="56"/>
+        <rect x="24" y="216" width="440" height="176" stroke-width="2"/>
+        <rect x="40" y="256" width="196" height="56"/><rect x="252" y="256" width="196" height="56"/><rect x="40" y="320" width="196" height="56"/><rect x="252" y="320" width="196" height="56"/>
+        <rect x="488" y="216" width="248" height="80"/><rect x="488" y="312" width="248" height="80"/>
+      </g>
+      <rect x="24" y="416" width="712" height="40" fill="#111"/>
+      <g fill="#111">
+        <text x="36" y="46" font-weight="600">Écrans web</text><text x="36" y="66" font-size="11.5" fill="#666">direction, responsable de site, client en lecture</text>
+        <text x="408" y="46" font-weight="600">Application agent (PWA)</text><text x="408" y="66" font-size="11.5" fill="#666">téléphone, notifications, micro, sans store</text>
+        <text x="36" y="142" font-weight="600">Application Next.js · Netlify ou Vercel, région UE</text><text x="36" y="162" font-size="11.5" fill="#666">pages, API, rapports PDF, envoi des notifications, appels aux modèles d'IA</text>
+        <text x="40" y="240" font-weight="600">Supabase · région UE</text>
+        <text x="52" y="278" font-weight="600">Postgres</text><text x="52" y="298" font-size="11.5" fill="#666">tables, sécurité par ligne</text>
+        <text x="264" y="278" font-weight="600">Authentification</text><text x="264" y="298" font-size="11.5" fill="#666">lien magique, 2FA direction</text>
+        <text x="52" y="342" font-weight="600">Stockage</text><text x="52" y="362" font-size="11.5" fill="#666">fichiers importés, audio</text>
+        <text x="264" y="342" font-weight="600">Temps réel</text><text x="264" y="362" font-size="11.5" fill="#666">missions suivies en direct</text>
+        <text x="500" y="240" font-weight="600">Service d'analyse</text><text x="500" y="260" font-size="11.5" fill="#666">Python, FastAPI, pandas</text><text x="500" y="276" font-size="11.5" fill="#666">score, règles, mesure d'effet</text>
+        <text x="500" y="336" font-weight="600">Modèles d'IA hébergés en UE</text><text x="500" y="356" font-size="11.5" fill="#666">rédaction des textes</text><text x="500" y="372" font-size="11.5" fill="#666">transcription de la voix</text>
+      </g>
+      <text x="380" y="440" text-anchor="middle" fill="#fff">Suivi : Sentry pour les erreurs, PostHog pour l'usage, sauvegardes quotidiennes</text>
+    </svg>
+    <figcaption>Le service d'analyse lit et écrit dans Postgres. Next.js appelle les modèles d'IA côté serveur : les clés ne sont jamais sur le téléphone.</figcaption>
+  </figure>
+  <h3>Pourquoi ces choix</h3>
+  <ul>
+    <li><b>Une base de code pour le web et l'agent</b> : l'app agent est une application web installable (PWA), sans passage par les stores au début.</li>
+    <li><b>Supabase</b> : authentification, sécurité par ligne et temps réel sans serveur à gérer, ce qui convient à un développeur seul.</li>
+    <li><b>Python séparé</b> : le score et la mesure d'effet sont des calculs de données ; pandas puis scikit-learn sont les bons outils, testables à part. Le service tourne dans un conteneur en région UE (Scaleway ou équivalent).</li>
+    <li><b>Mode dégradé sur le téléphone</b> : mission et check-list restent utilisables sans réseau dans une réserve ; les contrôles partent au retour de la connexion.</li>
+  </ul>
+</section>
+
+<section id="donnees">
+  <p class="eyebrow">04 · Modèle de données</p>
+  <h2>Quinze tables, et chaque société ne voit que ses sites</h2>
+  <p>Chaque table métier porte une colonne <code>org_id</code>. La sécurité par ligne de Postgres garantit la séparation entre sociétés de sécurité clientes.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Table</th><th>Contenu</th><th>Champs clés</th></tr></thead><tbody>
+    <tr><td>organizations</td><td>sociétés de sécurité clientes</td><td>nom, plan tarifaire</td></tr>
+    <tr><td>clients</td><td>enseignes gardées</td><td>org_id, nom</td></tr>
+    <tr><td>sites</td><td>magasins</td><td>client, fuseau, horaires d'ouverture</td></tr>
+    <tr><td>zones</td><td>zones et rayons du plan</td><td>code (A, B…), famille, valeur moyenne d'un article</td></tr>
+    <tr><td>members</td><td>comptes et rôles</td><td>rôle (direction, responsable, agent, client lecture), sites autorisés</td></tr>
+    <tr><td>imports</td><td>fichiers déposés</td><td>type, statut, rapport de contrôle</td></tr>
+    <tr><td>inventory_counts</td><td>écarts d'inventaire</td><td>zone, date, quantité théorique et réelle, valeur</td></tr>
+    <tr><td>losses</td><td>démarque déclarée</td><td>famille, période, valeur</td></tr>
+    <tr><td>footfall</td><td>fréquentation</td><td>date, heure, visiteurs ou tickets</td></tr>
+    <tr><td>incidents</td><td>signalements</td><td>zone, date et heure, type, gravité, source, mission liée</td></tr>
+    <tr><td>risk_scores</td><td>score calculé</td><td>zone, jour, heure, score, 4 composantes, version du calcul</td></tr>
+    <tr><td>recommendations</td><td>propositions des règles</td><td>règle, zone, créneau, motifs, texte, statut</td></tr>
+    <tr><td>work_orders</td><td>ordres validés</td><td>agent, créneau, actions, statut, début, fin, compte rendu</td></tr>
+    <tr><td>checkpoints</td><td>contrôles cochés</td><td>ordre, libellé, heure</td></tr>
+    <tr><td>decision_log</td><td>journal d'audit, en ajout seul</td><td>qui, quand, action, objet, avant et après</td></tr>
+  </tbody></table></div>
+  <ul>
+    <li><b>Le journal des décisions est en ajout seul</b> : ni modification ni suppression en base. C'est la pièce exigée par le règlement européen sur l'IA.</li>
+    <li><b>Les scores gardent leur version de calcul</b> : on peut toujours expliquer une recommandation passée, même après un changement de poids.</li>
+    <li><b>Aucune donnée sur les clients du magasin</b> : ni photo ni description physique.</li>
+  </ul>
+</section>
+
+<section id="moteur">
+  <p class="eyebrow">05 · Moteur de score et règles</p>
+  <h2>Une formule transparente, réglable par le client</h2>
+  <p>Chaque case de la carte affiche ses 4 composantes, et le client règle lui-même les poids. C'est exactement ce que calcule la démo.</p>
+  <div class="formula">score(zone, jour, heure) = 100 × (35·P + 35·S + 15·T + 15·F) / 100</div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Composante</th><th>Ce qu'elle mesure</th><th>Calcul V1</th><th>Poids</th></tr></thead><tbody>
+    <tr><td>P · pertes</td><td>valeur perdue, répartie sur les créneaux à incidents</td><td>pertes 12 mois de la famille × part des incidents du créneau</td><td>35</td></tr>
+    <tr><td>S · signalements</td><td>activité récente</td><td>incidents des 12 dernières semaines, pondérés par leur fraîcheur</td><td>35</td></tr>
+    <tr><td>T · tendance</td><td>ce qui s'aggrave</td><td>4 dernières semaines contre les 8 précédentes</td><td>15</td></tr>
+    <tr><td>F · fréquentation</td><td>exposition</td><td>visiteurs moyens du créneau</td><td>15</td></tr>
+  </tbody></table></div>
+  <p>Chaque composante est ramenée entre 0 et 1. Pour ne pas réagir à un incident isolé, chaque case est lissée : 30 % de sa propre valeur, 70 % du profil « jour × heure » de la zone. Les taux pour 1 000 visiteurs restent affichés pour comparer un samedi chargé et un mardi calme.</p>
+  <h3>Les cinq règles</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th>Règle</th><th>Déclencheur</th><th>Ordre proposé</th><th>Priorité</th></tr></thead><tbody>
+    <tr><td>R1</td><td>famille dans le top 3 des pertes et au moins 3 signalements en 4 semaines</td><td>surveillance renforcée sur la fenêtre de 4 h la plus risquée</td><td>haute</td></tr>
+    <tr><td>R2</td><td>écart d'inventaire en hausse sur 2 inventaires de suite</td><td>contrôle des antivols et de la présentation</td><td>moyenne</td></tr>
+    <tr><td>R3</td><td>pic de fréquentation prévu (samedi, soldes, fêtes)</td><td>passages rapprochés sur la zone la plus chargée</td><td>moyenne</td></tr>
+    <tr><td>R4</td><td>incident grave dans les dernières 24 h</td><td>débrief et ronde de contrôle le jour même</td><td>haute</td></tr>
+    <tr><td>R5</td><td>aucune action depuis 30 jours sur une zone dont le score dépasse 45</td><td>ronde de vérification</td><td>basse</td></tr>
+  </tbody></table></div>
+  <p>Le calcul tourne chaque nuit et à chaque nouvel import.</p>
+  <div class="box"><p><b>Mesure honnête de l'effet.</b> Le rapport compare les signalements pour 100 000 visiteurs 8 semaines avant et après le début des missions, sur les zones traitées et sur des zones témoins sans action (différence de différences). Les zones très saisonnières, comme les jouets en décembre, sont exclues des témoins.</p></div>
+  <p>Après 6 mois de missions et de résultats, un modèle statistique (régression de Poisson ou gradient boosting) prédira les incidents par case. Il remplacera la formule seulement s'il fait mieux sur des semaines mises de côté.</p>
+</section>
+
+<section id="ia">
+  <p class="eyebrow">06 · IA générative et voix</p>
+  <h2>L'IA rédige, elle ne décide pas</h2>
+  <p>Les règles et le score choisissent la zone et le créneau. Le modèle de langage transforme ces chiffres en texte clair, et un humain valide tout ce qui part vers un agent.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Usage</th><th>Entrée</th><th>Sortie</th><th>Quand</th></tr></thead><tbody>
+    <tr><td>Rédiger l'ordre de travail</td><td>règle, zone, créneau, motifs</td><td>3 lignes de consigne</td><td>pilotes</td></tr>
+    <tr><td>Transcrire le signalement vocal</td><td>audio de 10 à 30 s</td><td>texte</td><td>pilotes</td></tr>
+    <tr><td>Remplir le formulaire</td><td>texte du signalement</td><td>type, zone, gravité</td><td>pilotes</td></tr>
+    <tr><td>Compte rendu de mission</td><td>contrôles, heures, signalements</td><td>un paragraphe</td><td>pilotes</td></tr>
+    <tr><td>Rapport client</td><td>chiffres du mois, effet mesuré</td><td>1 page, relue avant envoi</td><td>pilotes</td></tr>
+    <tr><td>Assistant en français</td><td>question du responsable</td><td>réponse chiffrée, ordres prêts</td><td>version 2</td></tr>
+  </tbody></table></div>
+  <p>En MVP, ces textes viennent de modèles de phrases, comme dans la démo. Le produit marche donc sans IA générative, ce qui protège le calendrier.</p>
+  <p><b>Fournisseur.</b> Un modèle appelé par API, hébergé dans l'UE, sans réutilisation des données pour l'entraînement. Deux options à comparer sur 50 cas réels : Mistral ou Claude via un hébergement européen. Pour la voix, un modèle de type Whisper, en service UE ou auto-hébergé.</p>
+  <h3>Garde-fous</h3>
+  <ul>
+    <li>Aucun ordre ne part sans validation humaine.</li>
+    <li>Le motif chiffré est affiché à côté du texte rédigé, pour vérifier que l'IA n'invente rien.</li>
+    <li>Les signalements vocaux sont filtrés : les descriptions physiques de personnes sont retirées avant stockage. On décrit un fait, pas une personne.</li>
+    <li>Les entrées du modèle sont des zones, des familles et des horaires, jamais l'identité d'un client du magasin.</li>
+    <li>Chaque texte généré est enregistré avec la version du modèle et du prompt.</li>
+  </ul>
+</section>
+
+<section id="conformite">
+  <p class="eyebrow">07 · Sécurité, RGPD, règlement IA</p>
+  <h2>La conformité est dans le produit dès le sprint 1</h2>
+  <p>L'affectation de tâches à des salariés par une IA est un usage à haut risque du règlement européen, applicable au 2 décembre 2027 selon le dossier projet.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Exigence</th><th>Ce que fait le produit</th><th>Sprint</th></tr></thead><tbody>
+    <tr><td>Séparation des clients</td><td>sécurité par ligne sur org_id, testée à chaque déploiement</td><td>1</td></tr>
+    <tr><td>Comptes</td><td>lien magique pour les agents, double authentification pour la direction</td><td>1</td></tr>
+    <tr><td>Hébergement</td><td>région UE, sauvegardes quotidiennes, chiffrement en transit et au repos</td><td>1</td></tr>
+    <tr><td>Minimisation</td><td>pas de géolocalisation continue, pas de note individuelle, rien sur les clients du magasin</td><td>1</td></tr>
+    <tr><td>Contrôle humain</td><td>aucun ordre sans validation, refus avec motif</td><td>3</td></tr>
+    <tr><td>Traçabilité</td><td>journal en ajout seul, versions du score et des prompts</td><td>3</td></tr>
+    <tr><td>Conservation</td><td>incidents 3 ans, comptes rendus 1 an, audio supprimé après transcription (à valider)</td><td>7</td></tr>
+    <tr><td>Documents</td><td>registre, accord de traitement, information des agents et du CSE, documentation du modèle</td><td>7</td></tr>
+    <tr><td>Droits des personnes</td><td>export et suppression des données d'un agent</td><td>7</td></tr>
+  </tbody></table></div>
+  <p>À faire valider par un juriste avant le premier pilote : la base légale du traitement des données des agents, et le texte remis aux agents.</p>
+</section>
+
+<section id="plan">
+  <p class="eyebrow">08 · Plan de construction</p>
+  <h2>Huit sprints, du premier commit aux pilotes mesurés</h2>
+  <p>Le sprint 1 démarre quand 3 pilotes sont acceptés. Chaque critère de passage reprend celui du dossier projet.</p>
+  <figure>
+    <svg viewBox="0 0 760 590" role="img" aria-label="Plan en huit sprints" font-family="Inter,sans-serif" font-size="13">
+      <rect x="24" y="20" width="712" height="24" fill="#111"/><text x="36" y="36" font-size="12" font-weight="600" fill="#fff">MVP · janvier à février 2027</text>
+      <g fill="none" stroke="#111" stroke-width="1.25"><rect x="190" y="52" width="546" height="44"/><rect x="190" y="104" width="546" height="44"/><rect x="190" y="156" width="546" height="44"/><rect x="190" y="208" width="546" height="44"/>
+      <rect x="190" y="344" width="546" height="44"/><rect x="190" y="396" width="546" height="44"/><rect x="190" y="448" width="546" height="44"/><rect x="190" y="500" width="546" height="44"/>
+      <path d="M38 264L52 278L38 292L24 278z"/></g>
+      <path d="M38 556L52 570L38 584L24 570z" fill="#111"/>
+      <rect x="24" y="312" width="712" height="24" fill="#111"/><text x="36" y="328" font-size="12" font-weight="600" fill="#fff">Pilotes · mars à avril 2027</text>
+      <g fill="#111">
+        <text x="24" y="71" font-weight="600">Sprint 1</text><text x="24" y="88" font-size="11.5" fill="#666">4 au 15 janvier</text><text x="202" y="79">Supabase UE, comptes et rôles, sites et zones, séparation des clients</text>
+        <text x="24" y="123" font-weight="600">Sprint 2</text><text x="24" y="140" font-size="11.5" fill="#666">18 au 29 janvier</text><text x="202" y="131">Import CSV contrôlé, fréquentation, score de risque, carte de chaleur</text>
+        <text x="24" y="175" font-weight="600">Sprint 3</text><text x="24" y="192" font-size="11.5" fill="#666">1er au 12 février</text><text x="202" y="183">Règles R1 à R5, boîte de réception, validation, journal des décisions</text>
+        <text x="24" y="227" font-weight="600">Sprint 4</text><text x="24" y="244" font-size="11.5" fill="#666">15 au 26 février</text><text x="202" y="235">App agent installable : mission, contrôles, notifications, compte rendu</text>
+        <text x="66" y="274" font-weight="600">Passage aux pilotes</text><text x="66" y="291" font-size="11.5" fill="#666">Critère : un site utilise l'app chaque jour pendant 2 semaines</text>
+        <text x="24" y="363" font-weight="600">Sprint 5</text><text x="24" y="380" font-size="11.5" fill="#666">1er au 12 mars</text><text x="202" y="371">Premier pilote installé, signalement vocal, tableau de bord direction</text>
+        <text x="24" y="415" font-weight="600">Sprint 6</text><text x="24" y="432" font-size="11.5" fill="#666">15 au 26 mars</text><text x="202" y="423">Ordres rédigés par l'IA, pilotes 2 et 3, corrections au fil de l'eau</text>
+        <text x="24" y="467" font-weight="600">Sprint 7</text><text x="24" y="484" font-size="11.5" fill="#666">29 mars au 9 avril</text><text x="202" y="475">Rapport client PDF, mesure avant et après, documents RGPD</text>
+        <text x="24" y="519" font-weight="600">Sprint 8</text><text x="24" y="536" font-size="11.5" fill="#666">12 au 23 avril</text><text x="202" y="527">Multi-sociétés, facturation, durcissement sécurité, avis du juriste</text>
+        <text x="66" y="566" font-weight="600">Passage au lancement payant (mai à juin)</text><text x="66" y="583" font-size="11.5" fill="#666">Critère : résultat mesurable ou 70 % de recommandations jugées utiles</text>
+      </g>
+    </svg>
+    <figcaption>Chaque sprint se termine par une démo à Walid. Si un pilote glisse, on décale le sprint 8 plutôt que de couper la mesure avant et après : c'est elle qui fait signer.</figcaption>
+  </figure>
+</section>
+
+<section id="couts">
+  <p class="eyebrow">09 · Coûts et prochaines étapes</p>
+  <h2>La technique reste sous 1 % du revenu dès les premiers clients</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>Poste, par mois</th><th>Pilotes (3 sites)</th><th>100 sites, fin 2027</th></tr></thead><tbody>
+    <tr><td>Supabase</td><td>25 €</td><td>25 à 100 €</td></tr>
+    <tr><td>Hébergement front et service Python</td><td>0 à 20 €</td><td>40 à 80 €</td></tr>
+    <tr><td>IA générative (textes)</td><td>10 à 30 €</td><td>100 à 250 €</td></tr>
+    <tr><td>Transcription vocale</td><td>5 à 20 €</td><td>60 à 150 €</td></tr>
+    <tr><td>Suivi des erreurs et de l'usage</td><td>0 €</td><td>50 €</td></tr>
+    <tr><td>E-mails et notifications</td><td>0 €</td><td>20 €</td></tr>
+    <tr><td><b>Total</b></td><td><b>40 à 125 €</b></td><td><b>300 à 650 €</b></td></tr>
+  </tbody></table></div>
+  <p>Ordres de grandeur à confirmer avec les grilles tarifaires du moment. À 100 sites, le revenu mensuel visé dans le dossier est de 7 860 €.</p>
+  <h3>Ibrahim, maintenant</h3>
+  <ul class="check">
+    <li>Montrer la démo à Walid et caler le Loom de 3 minutes sur le parcours carte, recommandations, agent, rapport.</li>
+    <li>Préparer un fichier CSV d'exemple à demander aux prospects pendant les entretiens.</li>
+    <li>Créer le dépôt et le projet Supabase en région UE, puis lancer le sprint 1 dès que 3 pilotes sont acceptés.</li>
+  </ul>
+  <h3>Walid, avec la démo</h3>
+  <ul class="check">
+    <li>L'ouvrir sur une tablette en rendez-vous, sans installation.</li>
+    <li>Demander au prospect quelles colonnes il peut exporter, en montrant l'onglet Import.</li>
+    <li>Faire réagir sur le rapport client : c'est l'écran qui fait payer.</li>
+  </ul>
+</section>
+</div>
+<p class="foot">Projet avec Walid · décembre 2026 · <a href="../">Accueil du projet</a></p>
+</body>
+</html>

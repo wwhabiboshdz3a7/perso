@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Démo prévention de la démarque</title>
+<meta name="claude:search" content="Démo cliquable d'un logiciel de prévention de la démarque pour sociétés de sécurité. On y voit une carte de chaleur du risque par zone et par heure, des ordres de travail proposés à valider, l'application mobile de l'agent avec signalement, un rapport client avant/après, un import CSV et un journal des décisions. Un sélecteur applique l'une des dix directions artistiques (couleurs et polices) ou une version noir et blanc. Données fictives.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link id="fontLink" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--top:#0F1B2D;--topInk:#F6F4EF;--bg:#F6F4EF;--card:#fff;--ink:#0F1B2D;--mute:#5B6575;--line:#E3DED3;--accent:#F2A33A;--onAccent:#0F1B2D;--accentText:#8A5208;--green:#2E9E6B;--red:#D64545;--h1:#F2A33A;--h2:#D64545;--hotInk:#0F1B2D;--cold:#F1ECE1;--soft:#FBF8F2;--fT:"Space Grotesk";--fB:Manrope;--tt:none;--radius:14px;
+--panel:color-mix(in oklab,var(--top) 86%,#fff);--panelLine:color-mix(in oklab,var(--top) 72%,#fff);--panelMute:color-mix(in oklab,var(--topInk) 62%,var(--top))}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--fB),system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num,.brand{font-family:var(--fT),system-ui,sans-serif}
+h1,h2,.brand b{text-transform:var(--tt)}
+h1{font-size:clamp(26px,3.4vw,40px);line-height:1.08;margin:0 0 6px;font-weight:600}
+h2{font-size:20px;margin:0 0 10px;font-weight:600}h3{font-size:16px;margin:0 0 6px;font-weight:600}
+p{margin:0 0 10px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+header{background:var(--top);color:var(--topInk);padding:10px max(3vw,16px);display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
+.brand{font-weight:700;letter-spacing:.02em;font-size:20px;display:flex;align-items:center;gap:8px}
+.brand i{width:12px;height:12px;border-radius:50%;background:var(--accent);display:inline-block;box-shadow:0 0 0 4px color-mix(in oklab,var(--accent) 30%,transparent)}
+.brand small{font:500 12px var(--fB);opacity:.75;letter-spacing:0}
+.ctx{font-size:13px;opacity:.85}
+.daPick{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:13px}
+.daPick select{background:var(--panel);color:var(--topInk);border:1px solid var(--panelLine);border-radius:9px;padding:6px 10px;min-height:38px;font-size:14px;width:auto}
+nav{display:flex;gap:4px;overflow-x:auto;background:var(--top);padding:0 max(3vw,16px) 8px}
+nav a{flex:none;color:var(--panelMute);text-decoration:none;padding:9px 14px;border-radius:8px;font-weight:600;font-size:14px;min-height:40px;display:flex;align-items:center;gap:6px}
+nav a.on{background:var(--topInk);color:var(--top)}
+nav a b{background:var(--accent);color:var(--onAccent);border-radius:10px;padding:0 7px;font-size:12px}
+main{padding:22px max(3vw,16px) 40px;max-width:1320px;margin:0 auto}
+.sub{color:var(--mute);margin-bottom:18px;max-width:75ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:7px 13px;min-height:38px;font-weight:600;font-size:13px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.heat{display:grid;grid-template-columns:44px repeat(12,minmax(0,1fr));gap:3px;font-size:12px}
+.heat .h{color:var(--mute);text-align:center;padding-bottom:2px}
+.heat .d{color:var(--mute);align-self:center;font-weight:600}
+.cell{aspect-ratio:1.25;border-radius:5px;border:0;padding:0;font:600 11px var(--fT);color:var(--ink);display:flex;align-items:center;justify-content:center}
+.cell.sel{outline:3px solid var(--ink);outline-offset:1px}
+.legend{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--mute);margin-top:10px;flex-wrap:wrap}
+.legend span{width:90px;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--cold),var(--h1),var(--h2))}
+.bar{height:8px;background:var(--cold);border-radius:4px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--h1);border-radius:4px}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.fam{padding:8px 0;border-bottom:1px solid var(--line)}.fam:last-child{border:0}
+.mute{color:var(--mute)}.small{font-size:13px}
+.up{color:var(--red);font-weight:700}.down{color:var(--green);font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.kpi .num{font-size:30px;font-weight:600;line-height:1.1}
+.syn{background:var(--top);color:var(--topInk);border-radius:var(--radius);padding:16px 18px;margin-top:16px;display:flex;gap:12px;align-items:flex-start}
+.syn i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--accent);margin-top:7px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 16px;min-height:44px;font-weight:700}
+.btn.p{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.a{background:var(--accent);color:var(--onAccent);border-color:var(--accent)}
+.btn.g{background:var(--green);color:#fff;border-color:var(--green)}
+.btn:disabled{opacity:.45;cursor:default}
+.inbox{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:16px}
+@media(max-width:820px){.inbox{grid-template-columns:minmax(0,1fr)}}
+.item{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px;margin-bottom:8px}
+.item.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px}
+.t-haute{background:color-mix(in oklab,var(--red) 14%,transparent);color:var(--red)}.t-moyenne{background:color-mix(in oklab,var(--accent) 20%,transparent);color:var(--accentText)}.t-basse{background:var(--cold);color:var(--mute)}
+.t-ok{background:color-mix(in oklab,var(--green) 15%,transparent);color:var(--green)}.t-no{background:var(--cold);color:var(--mute)}
+.ot-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin:14px 0}
+ul{margin:0;padding-left:18px}li{margin:3px 0}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.why{background:var(--soft);border:1px dashed var(--line);border-radius:10px;padding:10px 12px;font-size:13px;margin-top:12px}
+label{font-size:13px;font-weight:600;display:block;margin:10px 0 4px}
+select,input[type=text],input[type=number],input[type=time],textarea{width:100%;border:1px solid var(--line);background:var(--card);border-radius:9px;padding:9px 10px;font-size:16px;min-height:44px}
+textarea{min-height:120px;font:14px/1.45 ui-monospace,Menlo,monospace}
+.panel{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px;background:var(--soft)}
+.phoneWrap{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:820px){.phoneWrap{grid-template-columns:minmax(0,1fr)}}
+.phone{background:var(--top);border-radius:38px;padding:12px;box-shadow:0 20px 50px rgba(0,0,0,.22);max-width:380px;width:100%;margin:0 auto}
+.screen{background:var(--bg);color:var(--ink);border-radius:28px;min-height:640px;padding:18px 16px;display:flex;flex-direction:column;gap:12px}
+.screen.dark{background:color-mix(in oklab,var(--top) 92%,#000);color:var(--topInk)}
+.screen .m{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;color:var(--ink)}
+.screen.dark .m{background:var(--panel);border-color:var(--panelLine);color:var(--topInk)}
+.big{width:100%;min-height:56px;border-radius:14px;border:0;font:700 17px var(--fB)}
+.chk{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:12px;border-radius:12px;border:1px solid var(--panelLine);background:var(--panel);color:var(--topInk);min-height:52px}
+.chk i{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--panelMute);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:14px}
+.chk.done i{background:var(--green);border-color:var(--green);color:#fff}
+.chk small{margin-left:auto;color:var(--panelMute)}
+.ring{width:120px;height:120px;margin:4px auto}
+.mic{width:76px;height:76px;border-radius:50%;border:0;background:var(--red);color:#fff;font:700 13px var(--fB);margin:6px auto;display:block}
+.mic.live{animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 14px color-mix(in oklab,var(--red) 22%,transparent)}}
+@media(prefers-reduced-motion:reduce){.mic.live{animation:none}}
+.wave{display:flex;gap:3px;justify-content:center;height:34px;align-items:center}
+.wave b{width:4px;background:var(--red);border-radius:2px}
+.kv{display:grid;grid-template-columns:90px minmax(0,1fr);gap:4px 10px;font-size:14px}
+.kv dt{color:var(--mute)}.screen.dark .kv dt{color:var(--panelMute)}.kv dd{margin:0;font-weight:700}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--top);color:var(--topInk);padding:12px 18px;border-radius:12px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:9;max-width:90vw;display:none}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mute);font-weight:700}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.chart{width:100%;height:220px;display:block}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:8;padding:16px}
+.modal .card{max-width:480px;width:100%}
+kbd{border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:12px;background:var(--soft)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <div class="brand"><i></i><b id="bName">NOCTIS</b> <small id="bTag">DA Nocturne</small></div>
+  <div class="ctx">Garonne Sécurité · Hyper Blagnac · <span id="now">samedi 19 décembre 2026, 8 h 00</span> · Karim D., responsable</div>
+  <div class="daPick"><label for="daSel" style="margin:0;font-weight:600">Direction artistique</label><select id="daSel"></select></div>
+</header>
+<nav id="nav">
+  <a href="#chaleur">Carte de chaleur</a>
+  <a href="#recos">Recommandations <b id="nReco">0</b></a>
+  <a href="#agent">App agent</a>
+  <a href="#rapport">Rapport client</a>
+  <a href="#import">Import des données</a>
+  <a href="#journal">Journal et réglages</a>
+</nav>
+<main id="app"></main>
+<p class="note" style="text-align:center;padding:0 16px 24px">Démo avec données fictives (société, magasin, agents et chiffres inventés). Les scores et recommandations sont réellement calculés dans la page. <button class="btn" id="reset" style="min-height:36px;padding:4px 12px">Réinitialiser la démo</button></p>
+<div class="modal" id="modal"><div class="card" id="mbody"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const DAS=[
+ {id:'noctis',nom:'NOCTIS',da:'Nocturne',tag:'Loss Prevention Intelligence',fT:'Space Grotesk',fB:'Manrope',top:'#0F1B2D',topInk:'#F6F4EF',bg:'#F6F4EF',card:'#FFFFFF',ink:'#0F1B2D',accent:'#F2A33A',onAccent:'#0F1B2D',green:'#2E9E6B',red:'#D64545'},
+ {id:'faro',nom:'FARO',da:'Phare',tag:'Voir le risque avant les autres',fT:'Unbounded',fB:'Manrope',top:'#0B2545',topInk:'#FFFFFF',bg:'#F3F6FA',card:'#FFFFFF',ink:'#0B2545',accent:'#FFC93C',onAccent:'#0B2545',green:'#2E8F6A',red:'#E4572E',line:'#D3DEEA'},
+ {id:'baliz',nom:'BALIZ',da:'Signal',tag:'Missions terrain. Résultats mesurés.',fT:'Archivo Black',fB:'IBM Plex Sans',top:'#1E1E1E',topInk:'#F2F0EC',bg:'#F2F0EC',card:'#FFFFFF',ink:'#1E1E1E',accent:'#FF6B00',onAccent:'#FFFFFF',green:'#1F9D55',red:'#C62828',upper:1},
+ {id:'pulsar',nom:'PULSAR',da:'Radar',tag:'Le risque, en temps réel',fT:'Space Grotesk',fB:'JetBrains Mono',top:'#070D14',topInk:'#E6F3F7',bg:'#0B141F',card:'#141F2C',ink:'#E6F3F7',mute:'#8FA3B5',line:'#22324A',accent:'#19D3E0',onAccent:'#070D14',green:'#3EE6A1',red:'#FF5D5D',dark:1,cold:'#17263A'},
+ {id:'egide',nom:'ÉGIDE',da:'Maison',tag:'La sûreté, avec discrétion',fT:'DM Serif Display',fB:'Manrope',top:'#14342B',topInk:'#F4EEE2',bg:'#F4EEE2',card:'#FFFDF8',ink:'#14342B',accent:'#B08D57',onAccent:'#FFFFFF',green:'#4E7D63',red:'#7A2E3A',line:'#E2D8C4'},
+ {id:'quadra',nom:'QUADRA',da:'Grille',tag:'Données. Missions. Résultats.',fT:'IBM Plex Sans',fB:'IBM Plex Sans',top:'#111111',topInk:'#FFFFFF',bg:'#F4F4F4',card:'#FFFFFF',ink:'#111111',accent:'#E30613',onAccent:'#FFFFFF',green:'#111111',red:'#E30613',h1:'#CCCCCC',h2:'#E30613',hotInk:'#FFFFFF',line:'#CCCCCC',radius:'0px'},
+ {id:'garant',nom:'GARANT',da:'Bouclier',tag:'Prévention certifiée, résultats prouvés',fT:'Manrope',fB:'Manrope',top:'#123C8C',topInk:'#FFFFFF',bg:'#F5F8FD',card:'#FFFFFF',ink:'#0E2A5C',accent:'#2D6BF0',onAccent:'#FFFFFF',green:'#17A673',red:'#D64545',h1:'#BFD0F2',h2:'#123C8C',hotInk:'#FFFFFF',line:'#D6E1F5'},
+ {id:'ronda',nom:'RONDA',da:'Terrain',tag:"L'outil des agents de terrain",fT:'Bricolage Grotesque',fB:'IBM Plex Sans',top:'#2F3A26',topInk:'#EDE6D3',bg:'#EDE6D3',card:'#F8F4EA',ink:'#1F241A',accent:'#D9A21B',onAccent:'#1F241A',green:'#4F6B3A',red:'#B4472C',line:'#D8CFB8'},
+ {id:'opsia',nom:'OPSIA',da:'Prisme',tag:"L'intelligence qui prévient les pertes",fT:'Syne',fB:'Manrope',top:'#1D1446',topInk:'#FFFFFF',bg:'#F6F4FF',card:'#FFFFFF',ink:'#1D1446',accent:'#7B5CFF',onAccent:'#FFFFFF',green:'#16A37A',red:'#FF4F7B',h1:'#D9CFFF',h2:'#7B5CFF',hotInk:'#FFFFFF',line:'#E3DDFB'},
+ {id:'halte',nom:'HALTE',da:'Impact',tag:'Moins de pertes. Point.',fT:'Archivo Black',fB:'Space Grotesk',top:'#111111',topInk:'#FFE500',bg:'#FFFBD6',card:'#FFFFFF',ink:'#111111',accent:'#FFE500',onAccent:'#111111',green:'#11803D',red:'#FF3B30',line:'#E9E2A8',upper:1},
+ {id:'nb',nom:'NOM',da:'Noir et blanc',tag:'Maquette sobre, avant les couleurs',fT:'Inter',fB:'Inter',top:'#111111',topInk:'#FFFFFF',bg:'#FFFFFF',card:'#FFFFFF',ink:'#111111',accent:'#111111',onAccent:'#FFFFFF',green:'#111111',red:'#111111',h1:'#BBBBBB',h2:'#111111',hotInk:'#FFFFFF',line:'#DDDDDD',cold:'#F2F2F2'}];
+
+let DA='noctis';try{const q=new URLSearchParams(location.search).get('da');DA=(q&&DAS.find(d=>d.id===q))?q:(localStorage.getItem('demarque-da')||'noctis')}catch(e){}
+function applyDA(id){const t=DAS.find(d=>d.id===id)||DAS[0];DA=t.id;const r=document.documentElement,st=r.style;
+  const v={top:t.top,topInk:t.topInk,bg:t.bg,card:t.card,ink:t.ink,accent:t.accent,onAccent:t.onAccent,green:t.green,red:t.red,
+    mute:t.mute||`color-mix(in oklab,${t.ink} 62%,${t.bg})`,line:t.line||`color-mix(in oklab,${t.ink} 14%,${t.bg})`,
+    h1:t.h1||t.accent,h2:t.h2||t.red,hotInk:t.hotInk||t.ink,cold:t.cold||`color-mix(in oklab,${t.ink} 6%,${t.bg})`,
+    soft:`color-mix(in oklab,${t.ink} 3%,${t.card})`,accentText:t.dark?t.accent:`color-mix(in oklab,${t.accent} 55%,#000)`,
+    fT:`"${t.fT}"`,fB:`"${t.fB}"`,tt:t.upper?'uppercase':'none',radius:t.radius||'14px'};
+  for(const k in v)st.setProperty('--'+k,v[k]);r.style.colorScheme=t.dark?'dark':'light';
+  const fams=[...new Set([t.fT,t.fB])].map(f=>'family='+f.replace(/ /g,'+')+':wght@400;500;600;700').join('&');
+  document.getElementById('fontLink').href='https://fonts.googleapis.com/css2?'+fams+'&display=swap';
+  document.getElementById('bName').textContent=t.nom;document.getElementById('bTag').textContent='DA '+t.da+(t.id==='nb'?' · nom à choisir':'');
+  document.title=(t.id==='nb'?'Démo':t.nom)+' · prévention de la démarque';
+  try{localStorage.setItem('demarque-da',t.id)}catch(e){}}
+{const sel=document.getElementById('daSel');sel.innerHTML=DAS.map((d,i)=>`<option value="${d.id}">${d.id==='nb'?'Noir et blanc':(i+1)+' · '+d.nom+' ('+d.da+')'}</option>`).join('');
+ sel.onchange=e=>{applyDA(e.target.value);typeof render==='function'&&render()};applyDA(DA);sel.value=DA;}
+{
+/* ---------- outils ---------- */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=v=>Math.round(v).toLocaleString('fr-FR')+' €';
+const pct=(v,d=1)=>(v).toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d})+' %';
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R=rng(20261219);
+const pois=l=>{let L=Math.exp(-l),k=0,p=1;do{k++;p*=R()}while(p>L);return k-1};
+const pick=a=>a[Math.floor(R()*a.length)];
+let toastT;const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',2600)};
+const hhmm=()=>{const d=new Date();return d.getHours()+' h '+String(d.getMinutes()).padStart(2,'0')};
+
+/* ---------- référentiel fictif ---------- */
+const ZONES=[
+ {id:'A',nom:'Textile de marque',r:1.0,v:55},
+ {id:'B',nom:'Multimédia',r:0.7,v:85},
+ {id:'C',nom:'Parfumerie',r:1.2,v:75},
+ {id:'D',nom:'Cave et alcools',r:0.9,v:38},
+ {id:'E',nom:'Jouets',r:0.6,v:30},
+ {id:'F',nom:'Épicerie fine',r:0.4,v:22},
+ {id:'G',nom:'Caisses automatiques',r:0.8,v:18}];
+const ZI=Object.fromEntries(ZONES.map((z,i)=>[z.id,i]));
+const DAYS=['Lun','Mar','Mer','Jeu','Ven','Sam'];
+const DAYL=['lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+const HOURS=[9,10,11,12,13,14,15,16,17,18,19,20];
+const dF=[.7,.75,1,.8,1.1,1.6];
+const hF=[.4,.55,.7,.9,.85,.6,.7,.9,1.1,1.3,1.2,.8];
+const fF=[.5,.7,.9,1.1,1,.7,.8,1,1.2,1.35,1.2,.7];
+const AGENTS=[{id:'yb',nom:'Yanis B.',role:'chef de poste',shift:'14 h à 21 h'},{id:'mk',nom:'Mehdi K.',role:'agent',shift:'9 h à 17 h'},{id:'sl',nom:'Sarah L.',role:'agent',shift:'12 h à 20 h'},{id:'jp',nom:'Julien P.',role:'agent',shift:'15 h à 21 h'}];
+const TYPES=['Vol constaté','Emballage vide','Comportement suspect','Antivol arraché'];
+const W=52, TREAT_W=40, START=new Date(2025,11,22); // lundi 22/12/2025
+const season=(w,z)=>(w>=47?1.25:1)*(z==='E'&&w>=44?2:1);
+const treat=(w,z)=>(w>=TREAT_W&&(z==='A'||z==='C'))?0.75:1;
+
+/* ---------- génération des données ---------- */
+const INC=[]; // {w,d,h,z,type,grave}
+const VIS=[]; // VIS[w][d][h]
+for(let w=0;w<W;w++){VIS[w]=[];for(let d=0;d<6;d++){VIS[w][d]=[];for(let h=0;h<12;h++){
+  if(w===W-1&&d===5){VIS[w][d][h]=0;continue}
+  VIS[w][d][h]=Math.round(900*dF[d]*fF[h]*(w>=47?1.2:1)*(0.9+R()*0.2));
+  for(const z of ZONES){const n=pois(0.06*z.r*dF[d]*hF[h]*season(w,z.id)*treat(w,z.id));
+    for(let k=0;k<n;k++){const t=R();INC.push({w,d,h,z:z.id,type:TYPES[t<.35?0:t<.7?1:t<.9?2:3],grave:false})}}}}}
+INC.push({w:W-1,d:4,h:9,z:'B',type:'Vol avec violence',grave:true}); // vendredi 18 h
+const INV={A:[1.4,1.5,1.4],B:[0.9,1.0,0.9],C:[2.1,2.6,3.2],D:[1.6,1.9,2.3],E:[1.1,1.3,1.2],F:[0.6,0.6,0.7],G:[1.8,1.7,1.8]}; // écarts % 3 derniers inventaires (oct, nov, déc)
+const CA_YEAR=38e6;
+const monthOf=(w,d)=>{const dt=new Date(START);dt.setDate(dt.getDate()+w*7+d);return dt.getMonth()+(dt.getFullYear()-2026)*12};
+
+/* ---------- état ---------- */
+const KEY='noctis-demo-v1';
+const DEF={settings:{wP:35,wI:35,wT:15,wF:15,topN:3,minSig:3,graveH:24,idle:30},ots:null,journal:[],extra:[],seq:248,agent:'yb',mission:null};
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||structuredClone(DEF)}catch(e){S=structuredClone(DEF)}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ---------- moteur de score ---------- */
+let M; // résultats du calcul
+function compute(){
+  const all=INC.concat(S.extra);
+  const lossW={};ZONES.forEach(z=>lossW[z.id]=0);
+  const cellAll={},cellRec={},vis={};
+  const z4={},z8={};ZONES.forEach(z=>{z4[z.id]=0;z8[z.id]=0});
+  for(const i of all){
+    lossW[i.z]+=ZONES[ZI[i.z]].v;
+    const k=i.z+i.d+'-'+i.h;cellAll[k]=(cellAll[k]||0)+1;
+    const age=W-1-i.w;
+    if(age<12)cellRec[k]=(cellRec[k]||0)+Math.exp(-age/8);
+    if(age<4)z4[i.z]++;else if(age<12)z8[i.z]++;
+  }
+  for(let d=0;d<6;d++)for(let h=0;h<12;h++){let s=0;for(let w=W-12;w<W;w++)s+=VIS[w][d][h]||VIS[w-1][d][h];vis[d+'-'+h]=s}
+  // pertes 12 mois calibrées à 1,9 % du CA
+  const rawT=Object.values(lossW).reduce((a,b)=>a+b,0),k=CA_YEAR*0.019/rawT;
+  const loss={};ZONES.forEach(z=>loss[z.id]=lossW[z.id]*k);
+  const trend={};ZONES.forEach(z=>trend[z.id]=(z4[z.id]/4)/Math.max(.5,z8[z.id]/8));
+  const zAll={};ZONES.forEach(z=>zAll[z.id]=0);for(const kk in cellAll)zAll[kk[0]]+=cellAll[kk];
+  // lissage : on mélange la case avec le modèle « zone × jour × heure » pour éviter le bruit des petits nombres
+  const zd={},zh={},rd={},rh={},zr={};
+  for(const kk in cellAll){const z=kk[0],[d,h]=kk.slice(1).split('-');zd[z+d]=(zd[z+d]||0)+cellAll[kk];zh[z+'-'+h]=(zh[z+'-'+h]||0)+cellAll[kk]}
+  for(const kk in cellRec){const z=kk[0],[d,h]=kk.slice(1).split('-');rd[z+d]=(rd[z+d]||0)+cellRec[kk];rh[z+'-'+h]=(rh[z+'-'+h]||0)+cellRec[kk];zr[z]=(zr[z]||0)+cellRec[kk]}
+  const smA=(z,d,h)=>{const t=zAll[z]||1;return .3*(cellAll[z+d+'-'+h]||0)+.7*(zd[z+d]||0)*(zh[z+'-'+h]||0)/t};
+  const smR=(z,d,h)=>{const t=zr[z]||1;return .3*(cellRec[z+d+'-'+h]||0)+.7*(rd[z+d]||0)*(rh[z+'-'+h]||0)/t};
+  const cells=[];
+  for(const z of ZONES)for(let d=0;d<6;d++)for(let h=0;h<12;h++){
+    const kk=z.id+d+'-'+h,v=vis[d+'-'+h];
+    cells.push({z:z.id,d,h,P:loss[z.id]*smA(z.id,d,h)/Math.max(1,zAll[z.id]),I:smR(z.id,d,h),T:trend[z.id],F:v,inc:cellAll[kk]||0,pv:(cellAll[kk]||0)/(v/12*52)*1000});
+  }
+  const p95=key=>{const a=cells.map(c=>c[key]).sort((x,y)=>x-y);return a[a.length-1]||1};
+  const n={P:p95('P'),I:p95('I'),F:p95('F')};
+  const st=S.settings,tw=st.wP+st.wI+st.wT+st.wF||1;
+  for(const c of cells){c.nP=clamp(c.P/n.P);c.nI=clamp(c.I/n.I);c.nT=clamp((c.T-0.6)/1.0);c.nF=clamp(c.F/n.F);
+    c.s=Math.round(100*(st.wP*c.nP+st.wI*c.nI+st.wT*c.nT+st.wF*c.nF)/tw)}
+  const sig4={};ZONES.forEach(z=>sig4[z.id]=z4[z.id]);
+  M={cells,loss,trend,sig4,all};
+}
+const cellOf=(z,d,h)=>M.cells[ZI[z]*72+d*12+h];
+const zoneAvg=(z,d)=>{let s=0;for(let h=0;h<12;h++)s+=cellOf(z,d,h).s;return s/12};
+function bestWindow(z,d,len=4){let b=0,bs=-1;for(let h=0;h<=12-len;h++){let s=0;for(let j=0;j<len;j++)s+=cellOf(z,d,h+j).s;if(s>bs){bs=s;b=h}}return{from:HOURS[b],to:HOURS[b]+len,score:Math.round(bs/len)}}
+
+/* ---------- règles → ordres de travail ---------- */
+function genOTs(){
+  const st=S.settings,d=5,out=[];
+  const rank=ZONES.map(z=>z.id).sort((a,b)=>M.loss[b]-M.loss[a]);
+  const top=rank.slice(0,st.topN);
+  const nid=()=>'OT-'+String(S.seq++).padStart(4,'0');
+  for(const z of top){ if(M.sig4[z]>=st.minSig){const w=bestWindow(z,d);
+    out.push({id:nid(),rule:'R1',prio:'haute',z,titre:'Surveillance renforcée, '+ZONES[ZI[z]].nom.toLowerCase(),from:w.from,to:w.to,agents:1,score:w.score,
+      motifs:[eur(M.loss[z])+' de pertes sur 12 mois ('+(rank.indexOf(z)+1)+'e famille la plus touchée)',M.sig4[z]+' signalements en 4 semaines','Score de risque moyen '+w.score+'/100 sur ce créneau'],
+      actions:['Passages toutes les 20 minutes','Vérifier les antivols des présentoirs','Signaler selon la procédure','Compte rendu de fin de mission']})}}
+  for(const z of ZONES.map(z=>z.id)){const v=INV[z];if(v[2]>v[1]&&v[1]>v[0]&&!out.find(o=>o.z===z)){const w=bestWindow(z,d,2);
+    out.push({id:nid(),rule:'R2',prio:'moyenne',z,titre:'Contrôle des antivols et du rayon, '+ZONES[ZI[z]].nom.toLowerCase(),from:w.from,to:w.to,agents:1,score:w.score,
+      motifs:['Écart d\'inventaire en hausse sur 2 inventaires de suite : '+v.map(x=>pct(x)).join(' → '),'Score de risque moyen '+w.score+'/100'],
+      actions:['Contrôler chaque antivol du rayon','Vérifier la présentation (produits hors présentoir)','Photographier les anomalies','Compte rendu de fin de mission']})}}
+  { const hot=ZONES.map(z=>({z:z.id,s:bestWindow(z.id,d,3)})).sort((a,b)=>b.s.score-a.s.score).filter(x=>!out.find(o=>o.z===x.z)).slice(0,1)[0];
+    if(hot) out.push({id:nid(),rule:'R3',prio:'moyenne',z:hot.z,titre:'Passages rapprochés, pic de fréquentation',from:hot.s.from,to:hot.s.to,agents:1,score:hot.s.score,
+      motifs:['Samedi avant Noël : fréquentation prévue +20 %','Créneau le plus chargé de la journée sur la zone '+hot.z],
+      actions:['Poste fixe 15 minutes par heure en entrée de zone','Passages toutes les 30 minutes','Compte rendu de fin de mission']}) }
+  for(const i of M.all.filter(i=>i.grave&&i.w>=W-1)){
+    out.push({id:nid(),rule:'R4',prio:'haute',z:i.z,titre:'Débrief et ronde de contrôle après incident grave',from:9,to:10,agents:2,score:cellOf(i.z,5,0).s,
+      motifs:['Incident grave signalé '+DAYL[i.d]+' à '+HOURS[i.h]+' h : '+i.type.toLowerCase(),'Procédure : débrief le jour même'],
+      actions:['Débrief de 10 minutes avec l\'équipe','Ronde de contrôle de la zone '+i.z,'Vérifier les accès réserve','Compte rendu de fin de mission']})}
+  { const z=ZONES.map(z=>z.id).filter(z=>!out.find(o=>o.z===z)).map(z=>({z,w:bestWindow(z,d,2)})).filter(x=>x.w.score>=45).sort((a,b)=>b.w.score-a.w.score)[0];
+    if(z) out.push({id:nid(),rule:'R5',prio:'basse',z:z.z,titre:'Ronde de vérification, '+ZONES[ZI[z.z]].nom.toLowerCase(),from:z.w.from,to:z.w.to,agents:1,score:z.w.score,
+      motifs:['Aucune action sur cette zone depuis '+S.settings.idle+' jours','Score de risque '+z.w.score+'/100'],
+      actions:['Ronde complète de la zone','Vérifier les antivols','Compte rendu de fin de mission']})}
+  out.forEach(o=>{o.status='à valider';o.agent=null;o.texte=redige(o)});
+  return out;
+}
+function redige(o){return 'Le '+DAYL[5]+' de '+o.from+' h à '+o.to+' h, zone '+o.z+' ('+ZONES[ZI[o.z]].nom.toLowerCase()+') : '+o.titre.charAt(0).toLowerCase()+o.titre.slice(1)+'. Motif principal : '+o.motifs[0].charAt(0).toLowerCase()+o.motifs[0].slice(1)+'. '+o.actions.slice(0,2).join(', ')+'.'}
+const log=(action,ot,motif)=>{S.journal.unshift({t:hhmm(),qui:'Karim D.',action,ot,motif:motif||''});save()};
+
+/* ---------- vues ---------- */
+const V={};
+let selZone='all',selCell=null,selOT=null;
+const heatBg=s=>(s<50?`color-mix(in oklab,var(--h1) ${s*2}%,var(--cold))`:`color-mix(in oklab,var(--h2) ${(s-50)*2}%,var(--h1))`)+(s>=72?';color:var(--hotInk)':'');
+
+V.chaleur=()=>{
+  const zs=selZone==='all'?ZONES.map(z=>z.id):[selZone];
+  const g=[];for(let d=0;d<6;d++){g[d]=[];for(let h=0;h<12;h++){let m=0;for(const z of zs)m=Math.max(m,cellOf(z,d,h).s);g[d][h]=m}}
+  let best={s:-1};for(let d=0;d<6;d++)for(let h=0;h<12;h++)if(g[d][h]>best.s)best={s:g[d][h],d,h};
+  const bz=zs.map(z=>cellOf(z,best.d,best.h)).sort((a,b)=>b.s-a.s)[0];
+  const tot=Object.values(M.loss).reduce((a,b)=>a+b,0);
+  const fams=ZONES.map(z=>({...z,l:M.loss[z.id],t:M.trend[z.id]})).sort((a,b)=>b.l-a.l);
+  const c=selCell?cellOf(...selCell):bz;
+  const st=S.settings;
+  return `<h1>Le risque se concentre le samedi entre ${HOURS[best.h]} h et ${HOURS[best.h]+2} h</h1>
+  <p class="sub">Score de risque de 0 à 100 par zone, jour et heure : pertes sur 12 mois, signalements des 12 dernières semaines, tendance et fréquentation, avec un lissage pour ne pas réagir à un incident isolé. Cliquez une case pour voir le détail du calcul.</p>
+  <div class="chips">${['all',...ZONES.map(z=>z.id)].map(z=>`<button class="chip ${selZone===z?'on':''}" data-zone="${z}">${z==='all'?'Toutes les zones':z+' · '+ZONES[ZI[z]].nom}</button>`).join('')}</div>
+  <div class="grid2"><div class="card">
+   <div class="heat"><div></div>${HOURS.map(h=>`<div class="h">${h}h</div>`).join('')}
+   ${g.map((r,d)=>`<div class="d">${DAYS[d]}</div>`+r.map((s,h)=>`<button class="cell ${selCell&&selCell[1]===d&&selCell[2]===h?'sel':''}" style="background:${heatBg(s)}" data-cell="${d}-${h}" aria-label="${DAYL[d]} ${HOURS[h]} h, score ${s}">${s}</button>`).join('')).join('')}
+   </div>
+   <div class="legend">0 <span></span> 100 · ${selZone==='all'?'chaque case montre la zone la plus à risque':'zone '+selZone}</div>
+   <div class="panel"><h3>${DAYL[c.d].replace(/^./,x=>x.toUpperCase())} ${HOURS[c.h]} h · zone ${c.z} (${ZONES[ZI[c.z]].nom}) · score ${c.s}/100</h3>
+    ${[['Pertes affectées au créneau',c.nP,st.wP],['Signalements récents (12 semaines, pondérés)',c.nI,st.wI],['Tendance 4 semaines contre 8 précédentes',c.nT,st.wT],['Fréquentation du créneau',c.nF,st.wF]].map(([l,v,w])=>`<div style="margin:8px 0"><div class="row small"><span>${l} <span class="mute">· poids ${w}</span></span><b>${Math.round(v*100)}</b></div><div class="bar"><i style="width:${v*100}%"></i></div></div>`).join('')}
+    <p class="small mute" style="margin:6px 0 0">${c.inc} signalements sur ce créneau en 12 mois, soit ${c.pv.toLocaleString('fr-FR',{maximumFractionDigits:2})} pour 1 000 visiteurs · ${Math.round(c.F/12).toLocaleString('fr-FR')} visiteurs en moyenne par semaine</p>
+   </div>
+  </div>
+  <div class="card"><h2>Familles les plus touchées</h2><p class="small mute">Pertes estimées sur 12 mois : ${eur(tot)}, soit 1,9 % du chiffre d'affaires</p>
+   ${fams.map(f=>`<div class="fam"><div class="row"><span><b>${f.id}</b> ${f.nom}</span><span class="num">${eur(f.l)}</span></div><div class="bar" style="margin:5px 0"><i style="width:${f.l/fams[0].l*100}%"></i></div><div class="small ${f.t>1.1?'up':f.t<0.9?'down':'mute'}">${f.t>1.1?'en hausse':f.t<0.9?'en baisse':'stable'} : ${f.t>=1?'+':''}${Math.round((f.t-1)*100)} % de signalements sur 4 semaines</div></div>`).join('')}
+  </div></div>
+  <div class="syn"><i></i><div><b>À retenir.</b> ${fams[0].nom} et ${fams[1].nom.toLowerCase()} concentrent ${Math.round((fams[0].l+fams[1].l)/tot*100)} % des pertes. Un agent placé en zone ${bz.z} le ${DAYL[best.d]} de ${HOURS[best.h]} h à ${HOURS[best.h]+2} h couvre le créneau le plus exposé du magasin.</div></div>`;
+};
+V.chaleur.bind=()=>{
+  document.querySelectorAll('[data-zone]').forEach(b=>b.onclick=()=>{selZone=b.dataset.zone;selCell=null;render()});
+  document.querySelectorAll('[data-cell]').forEach(b=>b.onclick=()=>{const[d,h]=b.dataset.cell.split('-').map(Number);
+    const zs=selZone==='all'?ZONES.map(z=>z.id):[selZone];const z=zs.map(z=>cellOf(z,d,h)).sort((a,b)=>b.s-a.s)[0].z;selCell=[z,d,h];render()});
+};
+
+V.recos=()=>{
+  const list=S.ots;
+  if(!selOT||!list.find(o=>o.id===selOT))selOT=(list.find(o=>o.status==='à valider')||list[0]||{}).id;
+  const o=list.find(x=>x.id===selOT);
+  const todo=list.filter(o=>o.status==='à valider').length;
+  const tagS=s=>s==='à valider'?'<span class="tag t-moyenne">à valider</span>':s==='refusé'?'<span class="tag t-no">refusé</span>':`<span class="tag t-ok">${s}</span>`;
+  return `<h1>${todo?todo+' recommandation'+(todo>1?'s':'')+' à traiter ce matin':'Tout est traité pour aujourd\'hui'}</h1>
+  <p class="sub">Les ordres de travail sont proposés par les règles et rédigés par l'IA. Aucun n'est envoyé sans votre validation. Raccourcis : <kbd>J</kbd> <kbd>K</kbd> pour naviguer, <kbd>V</kbd> valider, <kbd>M</kbd> modifier, <kbd>R</kbd> refuser.</p>
+  <div class="inbox"><div>${list.map(x=>`<button class="item ${x.id===selOT?'on':''}" data-ot="${x.id}"><div class="row small"><span class="mute">${x.id} · ${x.rule}</span><span class="tag t-${x.prio}">${x.prio}</span></div><b>${esc(x.titre)}</b><div class="row small mute"><span>${x.from} h à ${x.to} h · zone ${x.z}</span>${tagS(x.status)}</div></button>`).join('')}</div>
+  ${o?`<div class="card"><div class="ot-head"><span class="mute">${o.id} · proposé par l'IA · règle ${o.rule}</span><span class="tag t-${o.prio}">Priorité ${o.prio}</span></div>
+   <h1 style="font-size:28px">${esc(o.titre)}</h1><div class="mute">Samedi, ${o.from} h à ${o.to} h · zone ${o.z} · ${o.agents} agent${o.agents>1?'s':''}</div>
+   <div class="two"><div><h3>Motif</h3><ul>${o.motifs.map(m=>`<li>${esc(m)}</li>`).join('')}</ul></div><div><h3>Actions demandées</h3><ul>${o.actions.map(m=>`<li>${esc(m)}</li>`).join('')}</ul></div></div>
+   <div class="why"><b>Texte envoyé à l'agent</b> (rédigé par l'IA, modifiable) : ${esc(o.texte)}</div>
+   ${o.status==='à valider'?`<div class="actions"><button class="btn p" id="bV">Valider et affecter</button><button class="btn" id="bM">Modifier</button><button class="btn" id="bR">Refuser</button></div>`
+   :`<p style="margin-top:14px">${tagS(o.status)} ${o.agent?'· affecté à '+AGENTS.find(a=>a.id===o.agent).nom:''} ${o.motifRefus?'· motif : '+esc(o.motifRefus):''}</p>${o.cr?`<div class="why"><b>Compte rendu de l'agent</b><br>${esc(o.cr)}</div>`:''}`}
+  </div>`:'<div class="card">Aucune recommandation.</div>'}</div>`;
+};
+function modal(html,bind){$('#mbody').innerHTML=html;$('#modal').style.display='flex';bind&&bind();const f=$('#mbody').querySelector('select,input,textarea,button');f&&f.focus()}
+const closeM=()=>$('#modal').style.display='none';
+function doValider(o){modal(`<h2>Affecter ${o.id}</h2><label for="ag">Agent</label><select id="ag">${AGENTS.map(a=>`<option value="${a.id}">${a.nom} · ${a.role} · ${a.shift}</option>`).join('')}</select>
+ <div class="actions"><button class="btn p" id="ok">Valider et envoyer</button><button class="btn" id="ko">Annuler</button></div>`,()=>{
+ $('#ok').onclick=()=>{o.status='affecté';o.agent=$('#ag').value;log('Validé et affecté à '+AGENTS.find(a=>a.id===o.agent).nom,o.id);closeM();toast('Mission envoyée sur le téléphone de '+AGENTS.find(a=>a.id===o.agent).nom);render()};$('#ko').onclick=closeM})}
+function doModifier(o){modal(`<h2>Modifier ${o.id}</h2><div class="two" style="margin:0"><div><label for="f1">Début</label><select id="f1">${HOURS.map(h=>`<option ${h===o.from?'selected':''}>${h}</option>`).join('')}</select></div><div><label for="f2">Fin</label><select id="f2">${HOURS.map(h=>h+1).map(h=>`<option ${h===o.to?'selected':''}>${h}</option>`).join('')}</select></div></div>
+ <label for="f3">Nombre d'agents</label><input id="f3" type="number" min="1" max="4" value="${o.agents}"><label for="f4">Texte pour l'agent</label><textarea id="f4">${esc(o.texte)}</textarea>
+ <div class="actions"><button class="btn p" id="ok">Enregistrer</button><button class="btn" id="ko">Annuler</button></div>`,()=>{
+ $('#ok').onclick=()=>{const a=+$('#f1').value,b=+$('#f2').value;if(b<=a){toast('La fin doit être après le début');return}
+  const ch=[];if(a!==o.from||b!==o.to)ch.push('créneau '+o.from+'-'+o.to+' h → '+a+'-'+b+' h');if(+$('#f3').value!==o.agents)ch.push('agents '+o.agents+' → '+$('#f3').value);if($('#f4').value!==o.texte)ch.push('texte modifié');
+  o.from=a;o.to=b;o.agents=+$('#f3').value||1;o.texte=$('#f4').value;log('Modifié',o.id,ch.join(', ')||'sans changement');closeM();render()};$('#ko').onclick=closeM})}
+function doRefuser(o){modal(`<h2>Refuser ${o.id}</h2><label for="mr">Motif (sert à améliorer les recommandations)</label><select id="mr"><option>Déjà couvert par le planning</option><option>Pas assez d'agents aujourd'hui</option><option>Recommandation non pertinente</option><option>Autre</option></select>
+ <div class="actions"><button class="btn p" id="ok">Refuser</button><button class="btn" id="ko">Annuler</button></div>`,()=>{
+ $('#ok').onclick=()=>{o.status='refusé';o.motifRefus=$('#mr').value;log('Refusé',o.id,o.motifRefus);closeM();render()};$('#ko').onclick=closeM})}
+V.recos.bind=()=>{
+  document.querySelectorAll('[data-ot]').forEach(b=>b.onclick=()=>{selOT=b.dataset.ot;render()});
+  const o=S.ots.find(x=>x.id===selOT);
+  $('#bV')&&($('#bV').onclick=()=>doValider(o));$('#bM')&&($('#bM').onclick=()=>doModifier(o));$('#bR')&&($('#bR').onclick=()=>doRefuser(o));
+};
+document.addEventListener('keydown',e=>{
+  if(route()!=='recos'||$('#modal').style.display==='flex'||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+  const l=S.ots,i=l.findIndex(o=>o.id===selOT),o=l[i];const k=e.key.toLowerCase();
+  if(k==='j'&&i<l.length-1){selOT=l[i+1].id;render()}else if(k==='k'&&i>0){selOT=l[i-1].id;render()}
+  else if(o&&o.status==='à valider'){if(k==='v')doValider(o);else if(k==='m')doModifier(o);else if(k==='r')doRefuser(o)}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
+
+/* ---------- app agent ---------- */
+const PHRASES=['Emballage de parfum vide retrouvé derrière les coffrets de Noël, le boîtier antivol a été forcé, pas de témoin.','Deux personnes au comportement suspect au rayon parfumerie, elles sont parties quand je suis passé.','Antivol arraché sur une bouteille de whisky en cave, produit remis en rayon sécurisé.','Vol constaté au textile, une veste de marque, la personne a été interpellée en sortie de caisse.'];
+function extract(t){const s=t.toLowerCase();
+  const type=/emballage|vide/.test(s)?'Emballage vide':/arrach|antivol/.test(s)?'Antivol arraché':/suspect/.test(s)?'Comportement suspect':/vol|interpell/.test(s)?'Vol constaté':'Autre';
+  const z=/parfum/.test(s)?'C':/whisky|cave|alcool|vin/.test(s)?'D':/textile|veste|vêtement/.test(s)?'A':/jouet/.test(s)?'E':/téléphone|multim|console/.test(s)?'B':/caisse/.test(s)?'G':null;
+  return{type,z}}
+let rec={on:false,txt:'',timer:null};
+V.agent=()=>{
+  const ag=AGENTS.find(a=>a.id===S.agent);
+  const mine=S.ots.filter(o=>o.agent===S.agent&&o.status!=='refusé');
+  const m=S.mission&&S.ots.find(o=>o.id===S.mission.id);
+  let scr;
+  if(m&&S.mission.step==='signal'){const ex=extract(rec.txt);
+    scr=`<div class="screen dark"><div class="row small"><button class="chip" id="back" style="background:var(--panel);color:var(--topInk);border-color:var(--panelLine)">Annuler</button><b>Signalement</b><span style="color:var(--red)">${rec.on?'● écoute':''}</span></div>
+    <div class="m" style="min-height:110px;font-size:16px">${rec.txt?'« '+esc(rec.txt)+(rec.on?'▍':'')+' »':'<span style="color:var(--panelMute)">Appuyez sur le micro et parlez normalement. Le texte s\'écrit et le formulaire se remplit tout seul.</span>'}</div>
+    <div class="m"><dl class="kv"><dt>Type</dt><dd>${rec.txt?ex.type:'…'}</dd><dt>Zone</dt><dd>${rec.txt?(ex.z?ex.z+' · '+ZONES[ZI[ex.z]].nom:'à préciser'):'…'}</dd><dt>Heure</dt><dd>${hhmm()}</dd><dt>Mission</dt><dd>${m.id}</dd></dl></div>
+    ${rec.on?`<div class="wave">${Array.from({length:22},(_, i)=>`<b style="height:${8+Math.round(Math.abs(Math.sin(i*1.7+rec.txt.length))*24)}px"></b>`).join('')}</div>`:''}
+    <button class="mic ${rec.on?'live':''}" id="mic">${rec.on?'Stop':'Parler'}</button>
+    <button class="big" id="sendSig" style="background:var(--green);color:#fff" ${rec.txt&&!rec.on?'':'disabled'}>Envoyer le signalement</button>
+    <p style="font-size:12px;color:var(--panelMute);margin:0">Dans la démo, la voix est simulée. Dans le produit, la transcription se fait sur le téléphone puis côté serveur.</p></div>`;
+  }else if(m&&S.mission.step==='run'){const done=S.mission.checks.filter(Boolean).length,n=m.actions.length,C=2*Math.PI*50;
+    scr=`<div class="screen dark"><div class="row small"><span style="color:var(--panelMute)">Ronde · zone ${m.z}</span><span>${m.from} h à ${m.to} h</span></div>
+    <svg class="ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--panelLine)" stroke-width="10"/><circle cx="60" cy="60" r="50" fill="none" stroke="var(--accent)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C*done/n} ${C}" transform="rotate(-90 60 60)"/><text x="60" y="66" text-anchor="middle" fill="var(--topInk)" style="font-family:var(--fT)" font-size="26" font-weight="600">${done}/${n}</text></svg>
+    ${m.actions.map((a,i)=>`<button class="chk ${S.mission.checks[i]?'done':''}" data-ck="${i}"><i>${S.mission.checks[i]?'✓':''}</i>${esc(a)}<small>${S.mission.checks[i]||''}</small></button>`).join('')}
+    <div style="display:flex;gap:8px"><button class="big" id="sig" style="background:var(--panel);color:var(--topInk);border:1px solid var(--panelLine)">Signaler à la voix</button></div>
+    <button class="big" id="close" style="background:var(--accent);color:var(--onAccent)">Terminer et envoyer le compte rendu</button>
+    <p style="font-size:12px;color:var(--panelMute);margin:0">${S.mission.sigs.length} signalement(s) pendant la mission</p></div>`;
+  }else{const next=mine.find(o=>o.status==='affecté');
+    scr=`<div class="screen"><div class="row"><div><div class="small" style="color:var(--mute)">Samedi 19 déc. · Hyper Blagnac</div><h2 style="margin:0">Bonjour ${ag.nom.split(' ')[0]}</h2></div><span class="tag t-moyenne">${mine.filter(o=>o.status==='affecté').length} mission(s)</span></div>
+    ${next?`<div class="m"><div class="row small"><span style="color:var(--mute)">${next.id}</span><span class="tag t-${next.prio}">Priorité ${next.prio}</span></div><h2 style="margin:6px 0 2px">${esc(next.titre)}</h2><div style="color:var(--mute)" class="small">${next.from} h à ${next.to} h · zone ${next.z}</div>
+      <p class="small" style="margin:10px 0 0;background:var(--soft);border-radius:10px;padding:10px">${esc(next.texte)}</p>
+      <p class="small" style="color:var(--mute);margin:8px 0 0">Pourquoi : ${esc(next.motifs[0])}</p></div>
+      <button class="big" id="start" style="background:var(--top);color:var(--topInk)">Démarrer la mission</button>`
+    :`<div class="m">Aucune mission en attente pour ${ag.nom}.<br><span class="small" style="color:var(--mute)">Validez une recommandation dans l'onglet Recommandations et affectez-la à cet agent.</span></div>`}
+    ${mine.filter(o=>o.status==='exécuté').map(o=>`<div class="m small"><b>${o.id}</b> terminée · ${esc(o.titre)}</div>`).join('')}</div>`;
+  }
+  return `<h1>L'application de l'agent</h1><p class="sub">Utilisée debout, d'une main, dans un magasin bondé : une mission à la fois, une seule action principale, le signalement à la voix et un compte rendu rédigé automatiquement.</p>
+  <div class="phoneWrap"><div class="phone">${scr}</div>
+  <div class="card"><label for="agSel">Voir l'application en tant que</label><select id="agSel">${AGENTS.map(a=>`<option value="${a.id}" ${a.id===S.agent?'selected':''}>${a.nom} · ${a.role} · ${a.shift}</option>`).join('')}</select>
+   <h3 style="margin-top:16px">Ce que voit le responsable en direct</h3>
+   <table class="stack"><thead><tr><th>Ordre</th><th>Agent</th><th>Statut</th></tr></thead><tbody>${S.ots.filter(o=>o.agent).map(o=>`<tr><td>${o.id} · zone ${o.z}</td><td>${AGENTS.find(a=>a.id===o.agent).nom}</td><td>${o.status}${S.mission&&S.mission.id===o.id?' · '+S.mission.checks.filter(Boolean).length+'/'+o.actions.length+' contrôles':''}</td></tr>`).join('')||'<tr><td colspan="3" class="mute">Aucun ordre affecté pour l\'instant.</td></tr>'}</tbody></table>
+   <p class="note">Pas de géolocalisation continue ni de note individuelle : seules les heures de contrôle et les signalements liés à la mission sont enregistrés.</p></div></div>`;
+};
+V.agent.bind=()=>{
+  $('#agSel').onchange=e=>{S.agent=e.target.value;save();render()};
+  $('#start')&&($('#start').onclick=()=>{const o=S.ots.find(o=>o.agent===S.agent&&o.status==='affecté');o.status='en cours';o.debut=hhmm();S.mission={id:o.id,step:'run',checks:o.actions.map(()=>null),sigs:[]};save();render()});
+  document.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ck;S.mission.checks[i]=S.mission.checks[i]?null:hhmm();save();render()});
+  $('#sig')&&($('#sig').onclick=()=>{S.mission.step='signal';rec={on:false,txt:'',timer:null};render()});
+  $('#back')&&($('#back').onclick=()=>{clearInterval(rec.timer);S.mission.step='run';render()});
+  $('#mic')&&($('#mic').onclick=()=>{
+    if(rec.on){clearInterval(rec.timer);rec.on=false;render();return}
+    const ph=PHRASES[S.mission.sigs.length%PHRASES.length];rec={on:true,txt:'',timer:null};let i=0;
+    rec.timer=setInterval(()=>{i+=2;rec.txt=ph.slice(0,i);if(i>=ph.length){clearInterval(rec.timer);rec.on=false}render()},45);render()});
+  $('#sendSig')&&($('#sendSig').onclick=()=>{const m=S.ots.find(o=>o.id===S.mission.id),ex=extract(rec.txt),now=new Date();
+    const h=clamp(now.getHours()-9,0,11);const inc={w:W-1,d:5,h,z:ex.z||m.z,type:ex.type,grave:false,txt:rec.txt,src:'app'};
+    S.extra.push(inc);S.mission.sigs.push(inc);S.mission.step='run';compute();save();toast('Signalement enregistré, il nourrit déjà la carte de chaleur');render()});
+  $('#close')&&($('#close').onclick=()=>{const m=S.ots.find(o=>o.id===S.mission.id),c=S.mission.checks,done=c.filter(Boolean).length;
+    m.status='exécuté';m.fin=hhmm();
+    m.cr=`Mission ${m.id} (${m.titre.toLowerCase()}) réalisée par ${AGENTS.find(a=>a.id===m.agent).nom}, zone ${m.z}, de ${m.debut} à ${m.fin}. ${done} contrôle(s) sur ${c.length} effectué(s)${done<c.length?' ; non fait : '+m.actions.filter((a,i)=>!c[i]).join(', ').toLowerCase():''}. `+(S.mission.sigs.length?S.mission.sigs.length+' signalement(s) : '+S.mission.sigs.map(s=>s.type.toLowerCase()+' en zone '+s.z).join(' ; ')+'.':'Aucun incident signalé.');
+    log('Mission clôturée par l\'agent',m.id,done+'/'+c.length+' contrôles');S.mission=null;save();toast('Compte rendu envoyé au responsable');render()});
+};
+
+/* ---------- rapport client ---------- */
+V.rapport=()=>{
+  // démarque mensuelle 2026 calculée, N-1 fictive
+  const lossM=Array(12).fill(0),k=CA_YEAR*0.019/M.all.reduce((a,i)=>a+ZONES[ZI[i.z]].v,0);
+  for(const i of M.all){const m=monthOf(i.w,i.d);if(m>=0&&m<12)lossM[m]+=ZONES[ZI[i.z]].v*k}
+  const caM=[.075,.07,.08,.08,.08,.08,.085,.08,.08,.085,.09,.115].map(x=>x*CA_YEAR);
+  const raw=lossM.map((l,i)=>l/caM[i]),ref=raw.slice(0,9).reduce((a,b)=>a+b,0)/9;
+  const R2=rng(7);const r25=raw.map((v,i)=>2.12+(R2()-.5)*.16);
+  const r26=raw.map((v,i)=>2.1*(1+0.6*(v/ref-1)));
+  // différence de différences : zones traitées vs témoins, 8 semaines avant / après
+  const rate=(zs,w0,w1)=>{let n=0,v=0;for(const i of M.all)if(zs.includes(i.z)&&i.w>=w0&&i.w<w1&&!i.src)n++;for(let w=w0;w<w1;w++)for(let d=0;d<6;d++)for(let h=0;h<12;h++)v+=VIS[w][d][h]||0;return n/v*1e5};
+  const T=['A','C'],Cz=['B','D','F','G'];
+  const tb=rate(T,TREAT_W-8,TREAT_W),ta=rate(T,TREAT_W,TREAT_W+8),cb=rate(Cz,TREAT_W-8,TREAT_W),ca=rate(Cz,TREAT_W,TREAT_W+8);
+  const dT=(ta/tb-1)*100,dC=(ca/cb-1)*100,eff=dT-dC;
+  const lossT=(M.loss.A+M.loss.C);const evite=lossT/12*2*(-eff/100);
+  const ex=S.ots.filter(o=>o.status==='exécuté').length,hist=318;
+  const ytd=(r26[9]+r26[10])/2,ytd25=(r25[9]+r25[10])/2;
+  const txt=`Rapport mensuel · Hyper Blagnac · novembre 2026. Démarque d'octobre-novembre : ${pct(ytd)} contre ${pct(ytd25)} un an plus tôt (${(ytd-ytd25).toLocaleString('fr-FR',{maximumFractionDigits:1})} pt). Depuis le début des missions ciblées (zones A textile et C parfumerie), les signalements pour 100 000 visiteurs y ont évolué de ${Math.round(dT)} %, contre ${dT<0&&dC>=0?'+':''}${Math.round(dC)} % sur les zones sans action. Effet attribué aux missions : ${Math.round(eff)} points, soit environ ${eur(evite)} de pertes évitées sur 8 semaines. ${hist+ex} ordres de travail exécutés depuis le début du contrat.`;
+  V.rapport.data={r25,r26};
+  return `<h1>Depuis les missions ciblées, la démarque a perdu ${(ytd25-ytd).toLocaleString('fr-FR',{maximumFractionDigits:1})} point</h1>
+  <p class="sub">Le rapport que Garonne Sécurité envoie chaque mois à son client. Il est généré à partir des missions réellement exécutées et compare les zones traitées aux zones sans action, pour ne pas s'attribuer une baisse due à autre chose.</p>
+  <div class="kpis">
+   <div class="card kpi"><div class="small mute">Démarque oct.-nov. 2026</div><div class="num">${pct(ytd)}</div><div class="small down">contre ${pct(ytd25)} un an plus tôt</div></div>
+   <div class="card kpi"><div class="small mute">Effet mesuré des missions</div><div class="num">${Math.round(eff)} pts</div><div class="small mute">zones traitées contre zones témoins</div></div>
+   <div class="card kpi"><div class="small mute">Pertes évitées, 8 semaines</div><div class="num">${eur(evite)}</div><div class="small mute">estimation, zones A et C</div></div>
+   <div class="card kpi"><div class="small mute">Ordres exécutés</div><div class="num">${hist+ex}</div><div class="small mute">depuis le début du contrat</div></div>
+  </div>
+  <div class="grid2"><div class="card"><h2>Démarque mensuelle, 2026 contre 2025</h2><svg class="chart" id="ch"></svg>
+   <div class="legend"><b style="display:inline-block;width:12px;height:12px;background:var(--line);border-radius:3px"></b> 2025 <b style="display:inline-block;width:12px;height:12px;background:var(--accent);border-radius:3px"></b> 2026 · trait : début des missions ciblées (octobre)</div></div>
+  <div class="card"><h2>Mesure honnête de l'effet</h2>
+   <table><thead><tr><th>Signalements pour 100 000 visiteurs</th><th class="n">8 sem. avant</th><th class="n">8 sem. après</th><th class="n">Évolution</th></tr></thead><tbody>
+   <tr><td>Zones avec missions (A, C)</td><td class="n">${tb.toFixed(1)}</td><td class="n">${ta.toFixed(1)}</td><td class="n down">${Math.round(dT)} %</td></tr>
+   <tr><td>Zones témoins (B, D, F, G)</td><td class="n">${cb.toFixed(1)}</td><td class="n">${ca.toFixed(1)}</td><td class="n">${dC>0?'+':''}${Math.round(dC)} %</td></tr>
+   <tr><td><b>Effet attribué</b></td><td></td><td></td><td class="n"><b>${Math.round(eff)} pts</b></td></tr></tbody></table>
+   <p class="note">Méthode : différence de différences. La zone E (jouets) est exclue des témoins car sa saisonnalité de fin d'année fausserait la comparaison.</p></div></div>
+  <div class="card" style="margin-top:16px"><div class="row"><h2>Texte du rapport</h2><button class="btn" id="copy">Copier le texte</button></div><p id="rtxt">${esc(txt)}</p>
+   ${S.ots.filter(o=>o.cr).map(o=>`<p class="small"><b>${o.id}</b> · ${esc(o.cr)}</p>`).join('')}</div>`;
+};
+V.rapport.bind=()=>{
+  const svg=$('#ch');const draw=()=>{const{r25,r26}=V.rapport.data,w=svg.clientWidth,h=220,pad=28,bw=(w-pad)/12,mx=2.6;
+    const y=v=>h-22-(v/mx)*(h-40);const mo=['J','F','M','A','M','J','J','A','S','O','N','D'];let s='';
+    for(const g of [0,1,2]){s+=`<line x1="${pad}" x2="${w}" y1="${y(g)}" y2="${y(g)}" stroke="var(--line)"/><text x="0" y="${y(g)+4}" font-size="11" fill="var(--mute)">${g} %</text>`}
+    r25.forEach((v,i)=>{const x=pad+i*bw;s+=`<rect x="${x+bw*.12}" y="${y(v)}" width="${bw*.36}" height="${y(0)-y(v)}" fill="var(--line)" rx="2"/>`;
+      if(i<11){const u=r26[i];s+=`<rect x="${x+bw*.5}" y="${y(u)}" width="${bw*.36}" height="${y(0)-y(u)}" fill="var(--accent)" rx="2"><title>${mo[i]} 2026 : ${u.toFixed(2)} %</title></rect>`}
+      s+=`<text x="${x+bw/2}" y="${h-6}" font-size="11" text-anchor="middle" fill="var(--mute)">${mo[i]}</text>`});
+    const xo=pad+9*bw+bw*.02;s+=`<line x1="${xo}" x2="${xo}" y1="10" y2="${y(0)}" stroke="var(--ink)" stroke-dasharray="4 3"/>`;
+    svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.innerHTML=s};
+  const ro=new ResizeObserver(draw);ro.observe(svg);
+  $('#copy').onclick=()=>{navigator.clipboard.writeText($('#rtxt').textContent).then(()=>toast('Texte copié'),()=>toast('Copie refusée par le navigateur'))};
+};
+
+/* ---------- import ---------- */
+const SAMPLE=`date;heure;zone;type
+14/12/2026;17:20;C;Emballage vide
+15/12/2026;18:05;C;Vol constaté
+15/12/2026;11:40;Z;Emballage vide
+16/12/2026;25:10;D;Antivol arraché
+17/12/2026;19:30;A;Comportement suspect
+17/12/2026;19:30;A;Comportement suspect
+18/12/2026;16:45;D;Antivol arraché`;
+let imp=null;
+function parseCSV(t){const lines=t.trim().split(/\r?\n/);const sep=lines[0].includes(';')?';':',';const head=lines[0].split(sep).map(s=>s.trim().toLowerCase());
+  const need=['date','heure','zone','type'],miss=need.filter(n=>!head.includes(n));const rows=[],seen=new Set();
+  if(miss.length)return{miss,rows};
+  lines.slice(1).forEach((l,i)=>{if(!l.trim())return;const c=l.split(sep).map(s=>s.trim()),o={};head.forEach((h,j)=>o[h]=c[j]||'');const err=[];
+    const dm=o.date.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);let dt=null;if(!dm)err.push('date illisible');else{dt=new Date(+dm[3],+dm[2]-1,+dm[1]);if(dt.getMonth()!==+dm[2]-1)err.push('date impossible')}
+    const hm=o.heure.match(/^(\d{1,2})[:h](\d{2})$/);if(!hm||+hm[1]>23)err.push('heure incohérente');else if(+hm[1]<9||+hm[1]>20)err.push('hors horaires d\'ouverture');
+    if(!(o.zone.toUpperCase() in ZI))err.push('zone inconnue');
+    const key=o.date+o.heure+o.zone+o.type;if(seen.has(key))err.push('doublon');seen.add(key);
+    if(dt&&dt.getDay()===0)err.push('dimanche, magasin fermé');
+    rows.push({n:i+2,o,err,dt,h:hm?+hm[1]:0})});
+  return{miss,rows}}
+V.import=()=>`<h1>Un fichier suffit pour démarrer</h1>
+  <p class="sub">Le client dépose un export CSV ou Excel. Chaque import est contrôlé avant analyse : colonnes manquantes, dates incohérentes, zones inconnues, doublons. Le client voit le rapport et corrige.</p>
+  <div class="grid2"><div class="card"><label for="csv">Coller un CSV (séparateur ; ou ,) · colonnes attendues : date, heure, zone, type</label><textarea id="csv" rows="9">${esc(imp?imp.raw:SAMPLE)}</textarea>
+   <label for="file">Ou choisir un fichier .csv</label><input type="file" id="file" accept=".csv,text/csv">
+   <div class="actions"><button class="btn p" id="chk">Contrôler le fichier</button><button class="btn" id="cpy">Copier le modèle</button></div></div>
+  <div class="card"><h2>Rapport d'import</h2>${!imp?'<p class="mute">Lancez le contrôle pour voir le rapport.</p>':imp.miss.length?`<p class="up">Colonnes manquantes : ${imp.miss.map(esc).join(', ')}</p>`:
+   `<p><b class="down">${imp.rows.filter(r=>!r.err.length).length} lignes valides</b> · <b class="up">${imp.rows.filter(r=>r.err.length).length} à corriger</b></p>
+   <div class="scroll"><table><thead><tr><th>Ligne</th><th>Contenu</th><th>Contrôle</th></tr></thead><tbody>${imp.rows.map(r=>`<tr><td>${r.n}</td><td>${esc(r.o.date+' '+r.o.heure+' · '+r.o.zone+' · '+r.o.type)}</td><td class="${r.err.length?'up':'down'}">${r.err.length?esc(r.err.join(', ')):'ok'}</td></tr>`).join('')}</tbody></table></div>
+   <div class="actions"><button class="btn g" id="go" ${imp.rows.some(r=>!r.err.length)&&!imp.done?'':'disabled'}>${imp.done?'Lignes intégrées':'Intégrer les lignes valides'}</button></div>`}</div></div>
+  <div class="card" style="margin-top:16px"><h2>Les sources prévues</h2><div class="scroll"><table><thead><tr><th>Source</th><th>Champs minimum</th><th>Fréquence</th><th>Méthode V1</th></tr></thead><tbody>
+  ${[['Inventaires','référence, famille, quantité théorique et réelle, date, magasin','à chaque inventaire','import CSV ou Excel'],['Démarque','valeur de la perte, famille, période, magasin','mensuelle','import CSV'],['Incidents','date et heure, zone, type, suite donnée','continue','app agent ou import'],['Plannings','agent, créneau, zones','hebdomadaire','import ou saisie'],['Fréquentation','visiteurs ou tickets par jour et heure','quotidienne','import CSV'],['Plan du magasin','zones et rayons','une fois','saisie à l\'installation']].map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+V.import.bind=()=>{
+  $('#chk').onclick=()=>{const raw=$('#csv').value;imp={raw,...parseCSV(raw)};render()};
+  $('#cpy').onclick=()=>navigator.clipboard.writeText(SAMPLE.split('\n')[0]+'\n').then(()=>toast('En-têtes copiés'),()=>toast('Copie refusée'));
+  $('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{imp={raw:t,...parseCSV(t)};render()})};
+  $('#go')&&($('#go').onclick=()=>{let n=0;for(const r of imp.rows)if(!r.err.length){const wd=(r.dt.getDay()+6)%7,w=Math.floor((r.dt-START)/864e5/7);if(w>=0&&w<W&&wd<6){S.extra.push({w,d:wd,h:r.h-9,z:r.o.zone.toUpperCase(),type:r.o.type,grave:false,src:'import'});n++}}
+    imp.done=true;compute();log('Import de fichier','—',n+' lignes intégrées');toast(n+' signalements intégrés, scores recalculés');render()});
+};
+
+/* ---------- journal et réglages ---------- */
+V.journal=()=>{const st=S.settings;const sl=(id,l,v,min,max)=>`<label for="${id}">${l} : <b id="${id}v">${v}</b></label><input type="range" id="${id}" min="${min}" max="${max}" value="${v}" style="width:100%;min-height:32px">`;
+ return `<h1>Chaque décision est tracée</h1><p class="sub">Qui a validé, modifié ou refusé chaque recommandation, et quand. C'est ce qui permet de répondre au RGPD et au règlement européen sur l'IA (usage à haut risque : affectation de tâches à des salariés).</p>
+ <div class="grid2"><div class="card"><h2>Journal des décisions</h2><div class="scroll"><table class="stack"><thead><tr><th>Heure</th><th>Qui</th><th>Action</th><th>Ordre</th><th>Détail</th></tr></thead><tbody>
+ ${S.journal.map(j=>`<tr><td>${esc(j.t)}</td><td>${esc(j.qui)}</td><td>${esc(j.action)}</td><td>${esc(j.ot)}</td><td>${esc(j.motif)}</td></tr>`).join('')||'<tr><td colspan="5" class="mute">Aucune décision pour l\'instant : traitez une recommandation.</td></tr>'}</tbody></table></div></div>
+ <div class="card"><h2>Réglages du client</h2><p class="small mute">Les poids du score et les seuils des règles sont réglables par client. La carte et les recommandations se recalculent.</p>
+ ${sl('wP','Poids des pertes',st.wP,0,60)}${sl('wI','Poids des signalements',st.wI,0,60)}${sl('wT','Poids de la tendance',st.wT,0,60)}${sl('wF','Poids de la fréquentation',st.wF,0,60)}
+ <label for="topN">Règle R1 : familles du top</label><input type="number" id="topN" min="1" max="7" value="${st.topN}">
+ <label for="minSig">Règle R1 : signalements minimum en 4 semaines</label><input type="number" id="minSig" min="1" max="30" value="${st.minSig}">
+ <div class="actions"><button class="btn a" id="regen">Recalculer les recommandations</button></div>
+ <p class="note">Recalculer remplace les recommandations encore « à valider ». Celles déjà traitées restent dans le journal.</p></div></div>`};
+V.journal.bind=()=>{
+  ['wP','wI','wT','wF'].forEach(k=>$('#'+k).oninput=e=>{S.settings[k]=+e.target.value;$('#'+k+'v').textContent=e.target.value;compute();save()});
+  ['topN','minSig'].forEach(k=>$('#'+k).onchange=e=>{S.settings[k]=+e.target.value||1;save()});
+  $('#regen').onclick=()=>{compute();const kept=S.ots.filter(o=>o.status!=='à valider');const nw=genOTs().filter(n=>!kept.find(k=>k.z===n.z&&k.rule===n.rule));S.ots=kept.concat(nw);log('Recalcul des recommandations','—',nw.length+' nouvelle(s)');save();toast(nw.length+' recommandation(s) proposée(s)');location.hash='recos'}
+};
+
+/* ---------- routeur ---------- */
+const route=()=>{const h=location.hash.slice(1);return V[h]?h:'chaleur'};
+function render(){const r=route();$('#app').innerHTML=V[r]();V[r].bind&&V[r].bind();
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+r));
+  $('#nReco').textContent=S.ots.filter(o=>o.status==='à valider').length;save()}
+window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
+$('#reset').onclick=()=>{S=structuredClone(DEF);compute();S.ots=genOTs();imp=null;selOT=null;save();location.hash='chaleur';render();toast('Démo réinitialisée')};
+$('#modal').onclick=e=>{if(e.target.id==='modal')closeM()};
+compute();
+if(!S.ots){S.ots=genOTs();save()}
+render();
+}
+</script>
+</body>
+</html>
