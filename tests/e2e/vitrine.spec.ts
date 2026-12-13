@@ -52,6 +52,27 @@ test('cinquante clics : une seule demande enregistrée', async ({ page }, info) 
   expect(n).toBe(1);
 });
 
+test('changer adultes ou enfants garde le formulaire rempli', async ({ page }) => {
+  await page.goto('logement/?id=villa');
+  await page.locator('#reserver').scrollIntoViewIfNeeded();
+  const days = page.locator('#reserver .days button');
+  await days.nth(8).click(); await days.nth(11).click();
+  await page.fill('[name=guest_name]', 'Essai Voyageurs');
+  await page.fill('[name=guest_email]', 'essai@example.com');
+  await page.fill('[name=guest_phone]', '06 00 00 00 00');
+  await page.fill('[name=message]', 'Arrivée tardive');
+  await page.check('[name=accept_terms]');
+  await page.fill('[name=adults]', '4'); await page.locator('[name=adults]').dispatchEvent('change');
+  await page.fill('[name=children]', '2'); await page.locator('[name=children]').dispatchEvent('change');
+  await page.waitForTimeout(800);   // le devis est recalculé puis le formulaire reconstruit
+  await expect(page.locator('#reserver form')).toBeVisible();
+  await expect(page.locator('[name=guest_name]')).toHaveValue('Essai Voyageurs');
+  await expect(page.locator('[name=guest_email]')).toHaveValue('essai@example.com');
+  await expect(page.locator('[name=guest_phone]')).toHaveValue('06 00 00 00 00');
+  await expect(page.locator('[name=message]')).toHaveValue('Arrivée tardive');
+  await expect(page.locator('[name=accept_terms]')).toBeChecked();
+});
+
 test('dates déjà prises : refusées', async ({ page }, info) => {
   test.skip(info.project.name !== 'ordinateur');
   await requestStay(page, 'villa', 5, 8, 'Premier Voyageur');
