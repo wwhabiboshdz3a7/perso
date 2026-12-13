@@ -100,7 +100,8 @@ export function toast(msg: string, bad = false) {
 export async function act<T>(btn: HTMLButtonElement | null, fn: () => Promise<T>, ok?: string): Promise<T | undefined> {
   if (btn?.disabled) return;
   if (btn) btn.disabled = true;
-  try { const r = await fn(); if (ok) toast(ok); return r; }
+  // Une action réussie efface les erreurs encore affichées (ex. « Identifiants incorrects » après une bonne connexion).
+  try { const r = await fn(); toastBox?.querySelectorAll('.toast.bad').forEach((t) => t.remove()); if (ok) toast(ok); return r; }
   catch (e) { toast((e as Error).message || 'Erreur.', true); }
   finally { if (btn) btn.disabled = false; }
 }
