@@ -1,0 +1,21 @@
+# NODEA
+
+> NODEA est un studio de développement et de cybersécurité basé à Marseille, fondé par Ibrahim et Elias. Il conçoit, code et sécurise des sites, des applications, des automatisations et des assistants IA pour les entreprises de Marseille, d'Aix-en-Provence et de France. Le client reste propriétaire de son code. Contact : 07 51 63 52 23.
+
+## Services
+- [Sites web et plateformes](https://www.nodea.fr/services/sites-web/): NODEA conçoit et code des sites internet pour les artisans, les PME et les réseaux d’agences, depuis Marseille et Aix-en-Provence.
+- [Applications mobiles, web et PWA](https://www.nodea.fr/services/applications/): NODEA développe des applications web, mobiles et des logiciels métier pour les entreprises qui veulent un outil à elles plutôt qu’un tableur.
+- [E-commerce et paiement](https://www.nodea.fr/services/e-commerce/): NODEA construit des boutiques en ligne et des systèmes de commande pour les commerces et les restaurants, avec un paiement relié à votre propre compte marchand.
+- [Bornes de commande et caisses](https://www.nodea.fr/services/bornes/): NODEA conçoit le logiciel de bornes de commande tactiles pour la restauration et ouvre des projets pilotes avec des restaurateurs.
+- [Automatisation et intégrations](https://www.nodea.fr/services/automatisation/): NODEA automatise les tâches administratives répétitives des TPE et PME en reliant leurs outils entre eux, avec une validation humaine sur ce qui part chez un client.
+- [IA sur mesure](https://www.nodea.fr/services/ia-sur-mesure/): NODEA installe des assistants IA privés pour les entreprises, branchés sur leurs propres documents, avec un niveau de confidentialité choisi selon la sensibilité des données.
+- [Cybersécurité](https://www.nodea.fr/services/cybersecurite/): NODEA audite et sécurise les sites, applications et outils des TPE et PME, et ne teste jamais un système sans autorisation écrite et signée.
+- [Maintenance et hébergement](https://www.nodea.fr/services/maintenance/): NODEA assure l’hébergement et la maintenance de sites et d’applications, y compris ceux construits par un autre prestataire après un audit.
+- [Design, motion et 3D](https://www.nodea.fr/services/design-motion-3d/): NODEA crée des identités visuelles, des maquettes et des animations web, et n’ajoute de la 3D que lorsqu’elle sert le message.
+- [Visibilité : SEO, GEO et publicité](https://www.nodea.fr/services/visibilite/): NODEA travaille le référencement naturel, local et la lisibilité par les assistants IA des entreprises, avec un rapport mensuel qui cite la source de chaque chiffre.
+- [Conseil et cadrage](https://www.nodea.fr/services/conseil/): NODEA aide les dirigeants à cadrer un projet numérique avant de dépenser : besoin, scénarios, choix d’outils et budget, par écrit.
+
+## Studio
+- [Méthode](https://www.nodea.fr/methode/): les cinq étapes, de l'écoute à la mise en ligne.
+- [À propos](https://www.nodea.fr/a-propos/): les fondateurs, ce qui distingue NODEA, ce que NODEA ne fait pas.
+- [Contact](https://www.nodea.fr/contact/): téléphone, e-mail, zone d'intervention.
