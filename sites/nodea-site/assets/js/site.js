@@ -9,6 +9,10 @@
   function $$(sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); }
 
   pret(function () {
+    try { demarrer(); } catch (err) { doc.classList.remove('js-mouvement'); }
+  });
+
+  function demarrer() {
     /* ---------- Titres découpés en mots ---------- */
     $$('.revele-titre').forEach(function (h) {
       if (calme) return;
@@ -39,6 +43,11 @@
         entrees.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('est-visible'); io.unobserve(e.target); } });
       }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
       aReveler.forEach(function (el) { io.observe(el); });
+      // Filet de sécurité : si un navigateur ne déclenche pas l'observateur, le contenu s'affiche quand même.
+      setTimeout(function () {
+        aReveler.forEach(function (el) { var r = el.getBoundingClientRect(); if (r.top < window.innerHeight && r.bottom > 0) el.classList.add('est-visible'); });
+      }, 2500);
+      window.addEventListener('load', function () { setTimeout(function () { if (!document.querySelector('.est-visible')) aReveler.forEach(function (el) { el.classList.add('est-visible'); }); }, 1500); });
     } else aReveler.forEach(function (el) { el.classList.add('est-visible'); });
 
     /* ---------- En-tête ---------- */
@@ -123,13 +132,15 @@
         location.href = 'mailto:' + form.dataset.email + '?subject=' + encodeURIComponent('[Site NODEA] ' + libelle) + '&body=' + encodeURIComponent(corps);
       });
     }
-  });
+  }
 
   function signature(sig) {
     var svg = sig.querySelector('svg');
     var liens = $$('.sig-lien', svg);
     $$('[data-d]', svg).forEach(function (el) { el.style.setProperty('--d', el.dataset.d + 's'); });
     if (calme) return;
+    var en3d = false;
+    try { en3d = typeof window.NODEA_RESEAU_3D === 'function' && window.NODEA_RESEAU_3D(sig); } catch (e) { en3d = false; }
     liens.forEach(function (l) { l.style.setProperty('--l', Math.ceil(l.getTotalLength ? l.getTotalLength() : 400)); });
     sig.classList.add('anime');
     // Deux images plus tard, on lance la composition.
@@ -138,7 +149,7 @@
     // Impulsions : de petits points qui circulent le long des liens vers le cœur du logo.
     var NS = 'http://www.w3.org/2000/svg';
     var groupe = svg.querySelector('.sig-impulsions');
-    var chemins = liens.filter(function (l) { return l.dataset.flux; }).map(function (l) {
+    var chemins = en3d ? [] : liens.filter(function (l) { return l.dataset.flux; }).map(function (l) {
       return { x1: +l.getAttribute('x1'), y1: +l.getAttribute('y1'), x2: +l.getAttribute('x2'), y2: +l.getAttribute('y2'), rayon: l.dataset.flux === 'rayon' };
     });
     var nPath = [[224.3, 295.7], [224.3, 224.3], [295.7, 295.7], [295.7, 224.3]];
@@ -164,7 +175,7 @@
       if (!visible || document.hidden) return;
       var ecoule = t - debut;
       if (ecoule < 2600) return;
-      if (t > prochaine && impulsions.length < 7) { nouvelle(t); prochaine = t + 420 + Math.random() * 520; }
+      if (chemins.length && t > prochaine && impulsions.length < 7) { nouvelle(t); prochaine = t + 420 + Math.random() * 520; }
       impulsions = impulsions.filter(function (p) {
         var k = (t - p.t0) / p.duree;
         if (k >= 1) { p.el.remove(); return false; }
@@ -193,7 +204,7 @@
     // Inclinaison douce selon la position du pointeur (souris uniquement).
     var plateau = sig.querySelector('.plateau');
     var zone = sig.closest('.heros') || sig;
-    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    if (!en3d && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
       zone.addEventListener('pointermove', function (e) {
         var r = sig.getBoundingClientRect();
         var x = (e.clientX - (r.left + r.width / 2)) / r.width, y = (e.clientY - (r.top + r.height / 2)) / r.height;
