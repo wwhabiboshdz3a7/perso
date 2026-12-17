@@ -1,16 +1,12 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" class="v2">
 <head>
 <meta charset="utf-8">
-  <meta name="robots" content="noindex, nofollow">
+<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NODEA | Studio de développement et cybersécurité, Marseille</title>
-<meta name="description" content="NODEA conçoit, code et sécurise sites, applications, automatisations et assistants IA à Marseille et Aix-en-Provence. Vous restez propriétaire du code.">
+<meta name="description" content="NODEA conçoit, code et sécurise sites, applications, automatisations et assistants IA à Marseille. Tout est fait maison, et le code vous appartient.">
 <link rel="canonical" href="https://www.nodea.fr/">
-
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self' mailto:; base-uri 'self'; object-src 'none'">
-<meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="theme-color" content="#FAF6EF">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:site_name" content="NODEA">
@@ -18,274 +14,388 @@
 <meta property="og:description" content="NODEA conçoit, code et sécurise sites, applications, automatisations et assistants IA à Marseille et Aix-en-Provence. Vous restez propriétaire du code.">
 <meta property="og:url" content="https://www.nodea.fr/">
 <meta property="og:image" content="https://www.nodea.fr/assets/img/partage.png">
-<link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="assets/img/icone-180.png">
-<link rel="preload" href="assets/fonts/lora-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/dm-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/site.css">
-<script src="assets/js/reseau-3d.js"></script>
-<script src="assets/js/site.js"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"ProfessionalService","@id":"https://www.nodea.fr/#organisation","name":"NODEA","url":"https://www.nodea.fr/","logo":"https://www.nodea.fr/assets/img/logo.svg","telephone":"+33751635223","email":"contact@nodea.fr","description":"Studio de développement et de cybersécurité basé à Marseille : sites, applications, automatisation, IA, sécurité et maintenance.","address":{"@type":"PostalAddress","addressLocality":"Marseille","addressCountry":"FR"},"areaServed":[{"@type":"City","name":"Marseille"},{"@type":"City","name":"Aix-en-Provence"},{"@type":"Country","name":"France"}]}]}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; form-action 'self' mailto:; base-uri 'self'; object-src 'none'">
+<meta name="theme-color" content="#0B1F2E">
+<link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/lora-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/v2.css">
+<script src="assets/js/v2.js"></script>
+<script src="assets/js/scene-3d.js" defer></script>
 </head>
 <body>
+<canvas class="scene" id="scene" aria-hidden="true"></canvas>
+<canvas class="trace" id="trace" aria-hidden="true"></canvas>
+<div class="curseur" aria-hidden="true"><span class="point"></span><span class="anneau"></span></div>
 <a class="saut" href="#principal">Aller au contenu</a>
-<header class="entete" id="entete">
-  <div class="contenu">
-    <a class="marque" href="./" aria-label="NODEA, accueil"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+
+<header class="tete">
+  <a class="marque" href="./" aria-label="NODEA, accueil"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
   <rect x="4" y="4" width="92" height="92" rx="24" fill="#14324A"/>
   <path d="M31 31 V69 M31 31 L69 69 M69 69 V31" stroke="#9CC6E6" stroke-width="7.5" stroke-linecap="round" fill="none"/>
   <circle cx="31" cy="31" r="8" fill="#FFFFFF"/><circle cx="69" cy="69" r="8" fill="#FFFFFF"/>
   <circle cx="31" cy="69" r="8" fill="#3A9A6E"/><circle cx="69" cy="31" r="8" fill="#3A9A6E"/>
 </svg><span>NODEA</span></a>
-    <nav class="menu" aria-label="Navigation principale">
-      <div class="menu-groupe">
-        <button type="button" aria-expanded="false" aria-controls="mega">Services <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9.5l6 6 6-6"/></svg></button>
-        <div class="mega" id="mega"><a href="services/sites-web/"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.8" y="4" width="18.4" height="16" rx="2.6"/><path d="M2.8 8.6h18.4"/><circle cx="5.9" cy="6.3" r=".5" fill="currentColor"/><circle cx="7.9" cy="6.3" r=".5" fill="currentColor"/><path d="M6.4 12.4h6.2M6.4 15.6h4"/><rect x="14.6" y="11.6" width="3.4" height="4.8" rx="1"/></svg></span><span><strong>Sites web</strong><small>Vitrines, sites métier avec devis ou réservation, espaces clients, refontes.</small></span></a><a href="services/applications/"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6.6" y="2.6" width="10.8" height="18.8" rx="2.8"/><path d="M10.6 18.4h2.8"/><rect x="9.2" y="6.2" width="2.4" height="2.4" rx=".7"/><rect x="12.4" y="6.2" width="2.4" height="2.4" rx=".7"/><rect x="9.2" y="9.8" width="2.4" height="2.4" rx=".7"/><rect x="12.4" y="9.8" width="2.4" height="2.4" rx=".7"/></svg></span><span><strong>Applications</strong><small>Applications installables, iOS et Android, logiciels métier, back-offices de pilotage.</small></span></a><a href="services/e-commerce/"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.8 8.2h14.4l-1.1 11.1a1.8 1.8 0 0 1-1.8 1.6H7.7a1.8 1.8 0 0 1-1.8-1.6z"/><path d="M8.8 10.6V7a3.2 3.2 0 0 1 6.4 0v3.6"/><path d="M9.6 15.2l1.7 1.7 3.2-3.4"/></svg></span><span><strong>E-commerce</strong><small>Boutiques en ligne, commande pour la restauration, intégration de paiement.</small></span></a><a href="services/bornes/"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5.6" y="2.6" width="12.8" height="13.2" rx="2"/><rect x="8" y="5" width="8" height="6.2" rx="1"/><path d="M10.2 13.6h3.6M12 15.8v4.6M7.8 21.2h8.4"/></svg></span><span><strong>Bornes</strong><small>Bornes tactiles avec paiement intégré, logiciel conçu par NODEA. Projets pilotes.</small></span></a><a href="services/automatisation/"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="6" cy="6" r="2.6"/><circle cx="18" cy="18" r="2.6"/><path d="M8.6 6h6.6a2.8 2.8 0 0 1 2.8 2.8v6.6"/><path d="M15.4 18H8.8A2.8 2.8 0 0 1 6 15.2V8.6"/><path d="M16.2 13.6l1.8 1.8 1.8-1.8M7.8 10.4L6 8.6l-1.8 1.8"/></svg></span><span><strong>Automatisation</strong><small>Connexion entre vos outils, traitement de documents, relances et tableaux de bord.</small></span></a><a href="services/ia-sur-mesure/"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6.4" y="6.4" width="11.2" height="11.2" rx="2.4"/><path d="M9.6 2.8v3.6M14.4 2.8v3.6M9.6 17.6v3.6M14.4 17.6v3.6M2.8 9.6h3.6M2.8 14.4h3.6M17.6 9.6h3.6M17.6 14.4h3.6"/><circle cx="10" cy="10" r="1.1"/><circle cx="14" cy="14" r="1.1"/><path d="M10.8 10.8l2.4 2.4"/></svg></span><span><strong>IA sur mesure</strong><small>Assistants et agents branchés sur vos documents, avec vos données chez vous.</small></span></a><a href="services/cybersecurite/"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2.8l7.2 2.9v5.5c0 4.6-3 8.5-7.2 10-4.2-1.5-7.2-5.4-7.2-10V5.7z"/><path d="M8.8 12.1l2.2 2.2 4.2-4.4"/></svg></span><span><strong>Cybersécurité</strong><small>Audit de sites et d’applications, durcissement, contrôle avant mise en ligne.</small></span></a><a href="services/maintenance/"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.4" y="3.6" width="17.2" height="6.8" rx="1.8"/><rect x="3.4" y="13.6" width="17.2" height="6.8" rx="1.8"/><circle cx="7" cy="7" r=".6" fill="currentColor"/><circle cx="7" cy="17" r=".6" fill="currentColor"/><path d="M10.4 7h6.6M10.4 17h3"/><path d="M15.4 17.2l1.2 1.2 2.2-2.4"/></svg></span><span><strong>Maintenance</strong><small>Hébergement, mises à jour, sauvegardes, surveillance, évolutions.</small></span></a><a href="services/design-motion-3d/"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2.8l8 4.5v9.4L12 21.2l-8-4.5V7.3z"/><path d="M12 12l8-4.6M12 12v9.2M12 12L4 7.4"/></svg></span><span><strong>Design et 3D</strong><small>Identité visuelle, maquettes, animations au défilement, scènes 3D intégrées.</small></span></a><a href="services/visibilite/"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10.6" cy="10.6" r="7"/><path d="M15.7 15.7l5.1 5.1"/><path d="M7.8 12.8v-1.6M10.6 12.8V8.6M13.4 12.8V10"/></svg></span><span><strong>Visibilité</strong><small>Référencement technique et local, GEO, campagnes Google Ads pilotées.</small></span></a><a href="services/conseil/"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.2"/><path d="M15.6 8.4l-2.1 5.1-5.1 2.1 2.1-5.1z"/><circle cx="12" cy="12" r=".6" fill="currentColor"/></svg></span><span><strong>Conseil</strong><small>Cadrage de projet, choix d’outils, audit de l’existant, marchés publics.</small></span></a><a class="tout" href="services/">Voir les 11 domaines <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="fleche"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg></a></div>
-      </div>
-      <a href="methode/">Méthode</a>
-      <a href="a-propos/">À propos</a>
-      <a href="realisations/">Réalisations</a>
-      <a href="contact/">Contact</a>
-    </nav>
-    <div class="entete-actions">
-      <a class="btn btn--clair" href="contact/#formulaire">Écrire</a>
-      <a class="btn" href="tel:+33751635223"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6.6 3.4h2.6l1.6 4.2-2 1.3a10.6 10.6 0 0 0 6.3 6.3l1.3-2 4.2 1.6v2.6a2 2 0 0 1-2.2 2A16.6 16.6 0 0 1 4.6 5.6a2 2 0 0 1 2-2.2z"/></svg><span>Appeler</span></a>
-      <button class="burger" type="button" aria-expanded="false" aria-controls="tiroir" aria-label="Ouvrir le menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" focusable="false"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
-    </div>
-  </div>
+  <nav aria-label="Navigation principale">
+    <a href="#realisations">Réalisations</a><a href="#services">Services</a><a href="#methode">Méthode</a><a href="#formules">Formules</a>
+  </nav>
+  <a class="btn-pilule" href="#contact">Parlons-en <span class="rond"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="fleche"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg></span></a>
 </header>
-<div class="tiroir" id="tiroir" hidden>
-  <p class="titre-tiroir">Services</p>
-  <a href="services/sites-web/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.8" y="4" width="18.4" height="16" rx="2.6"/><path d="M2.8 8.6h18.4"/><circle cx="5.9" cy="6.3" r=".5" fill="currentColor"/><circle cx="7.9" cy="6.3" r=".5" fill="currentColor"/><path d="M6.4 12.4h6.2M6.4 15.6h4"/><rect x="14.6" y="11.6" width="3.4" height="4.8" rx="1"/></svg>Sites web</a><a href="services/applications/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6.6" y="2.6" width="10.8" height="18.8" rx="2.8"/><path d="M10.6 18.4h2.8"/><rect x="9.2" y="6.2" width="2.4" height="2.4" rx=".7"/><rect x="12.4" y="6.2" width="2.4" height="2.4" rx=".7"/><rect x="9.2" y="9.8" width="2.4" height="2.4" rx=".7"/><rect x="12.4" y="9.8" width="2.4" height="2.4" rx=".7"/></svg>Applications</a><a href="services/e-commerce/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.8 8.2h14.4l-1.1 11.1a1.8 1.8 0 0 1-1.8 1.6H7.7a1.8 1.8 0 0 1-1.8-1.6z"/><path d="M8.8 10.6V7a3.2 3.2 0 0 1 6.4 0v3.6"/><path d="M9.6 15.2l1.7 1.7 3.2-3.4"/></svg>E-commerce</a><a href="services/bornes/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5.6" y="2.6" width="12.8" height="13.2" rx="2"/><rect x="8" y="5" width="8" height="6.2" rx="1"/><path d="M10.2 13.6h3.6M12 15.8v4.6M7.8 21.2h8.4"/></svg>Bornes</a><a href="services/automatisation/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="6" cy="6" r="2.6"/><circle cx="18" cy="18" r="2.6"/><path d="M8.6 6h6.6a2.8 2.8 0 0 1 2.8 2.8v6.6"/><path d="M15.4 18H8.8A2.8 2.8 0 0 1 6 15.2V8.6"/><path d="M16.2 13.6l1.8 1.8 1.8-1.8M7.8 10.4L6 8.6l-1.8 1.8"/></svg>Automatisation</a><a href="services/ia-sur-mesure/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6.4" y="6.4" width="11.2" height="11.2" rx="2.4"/><path d="M9.6 2.8v3.6M14.4 2.8v3.6M9.6 17.6v3.6M14.4 17.6v3.6M2.8 9.6h3.6M2.8 14.4h3.6M17.6 9.6h3.6M17.6 14.4h3.6"/><circle cx="10" cy="10" r="1.1"/><circle cx="14" cy="14" r="1.1"/><path d="M10.8 10.8l2.4 2.4"/></svg>IA sur mesure</a><a href="services/cybersecurite/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2.8l7.2 2.9v5.5c0 4.6-3 8.5-7.2 10-4.2-1.5-7.2-5.4-7.2-10V5.7z"/><path d="M8.8 12.1l2.2 2.2 4.2-4.4"/></svg>Cybersécurité</a><a href="services/maintenance/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.4" y="3.6" width="17.2" height="6.8" rx="1.8"/><rect x="3.4" y="13.6" width="17.2" height="6.8" rx="1.8"/><circle cx="7" cy="7" r=".6" fill="currentColor"/><circle cx="7" cy="17" r=".6" fill="currentColor"/><path d="M10.4 7h6.6M10.4 17h3"/><path d="M15.4 17.2l1.2 1.2 2.2-2.4"/></svg>Maintenance</a><a href="services/design-motion-3d/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2.8l8 4.5v9.4L12 21.2l-8-4.5V7.3z"/><path d="M12 12l8-4.6M12 12v9.2M12 12L4 7.4"/></svg>Design et 3D</a><a href="services/visibilite/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10.6" cy="10.6" r="7"/><path d="M15.7 15.7l5.1 5.1"/><path d="M7.8 12.8v-1.6M10.6 12.8V8.6M13.4 12.8V10"/></svg>Visibilité</a><a href="services/conseil/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.2"/><path d="M15.6 8.4l-2.1 5.1-5.1 2.1 2.1-5.1z"/><circle cx="12" cy="12" r=".6" fill="currentColor"/></svg>Conseil</a>
-  <p class="titre-tiroir">NODEA</p>
-  <a href="methode/">Méthode</a><a href="a-propos/">À propos</a><a href="realisations/">Réalisations</a><a href="contact/">Contact</a>
-  <div class="boutons"><a class="btn" href="tel:+33751635223"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6.6 3.4h2.6l1.6 4.2-2 1.3a10.6 10.6 0 0 0 6.3 6.3l1.3-2 4.2 1.6v2.6a2 2 0 0 1-2.2 2A16.6 16.6 0 0 1 4.6 5.6a2 2 0 0 1 2-2.2z"/></svg>Appeler le 07 51 63 52 23</a><a class="btn btn--clair" href="contact/#formulaire"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5.2" width="18" height="13.6" rx="2.4"/><path d="M3.8 6.6l8.2 6.2 8.2-6.2"/></svg>Écrire</a></div>
-</div>
+
 <main id="principal">
-<section class="heros">
-  <div class="formes " aria-hidden="true"><span class="forme forme--bleu" data-parallaxe="-0.08"></span><span class="forme forme--vert" data-parallaxe="0.06"></span><span class="forme forme--sable" data-parallaxe="-0.04"></span></div>
-  <div class="contenu heros-grille">
-    <div>
-      <p class="surtitre revele">Studio de développement et cybersécurité · Marseille</p>
-      <h1 class="revele-titre"><span class="ligne">On conçoit,</span> <span class="ligne">on code, on sécurise.</span></h1>
-      <p class="soustitre revele" data-retard=".35"><em>Tout est fait maison.</em></p>
-      <p class="chapo revele" data-retard=".45">NODEA crée des sites, des applications, des automatisations et des assistants IA pour les entreprises de Marseille et d’Aix-en-Provence. Le code vous appartient, et chaque mise en ligne passe un contrôle de sécurité.</p>
-      <div class="revele" data-retard=".55"><div class="boutons">
-  <a class="btn" href="tel:+33751635223"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6.6 3.4h2.6l1.6 4.2-2 1.3a10.6 10.6 0 0 0 6.3 6.3l1.3-2 4.2 1.6v2.6a2 2 0 0 1-2.2 2A16.6 16.6 0 0 1 4.6 5.6a2 2 0 0 1 2-2.2z"/></svg>Appeler</a>
-  <a class="btn btn--clair" href="contact/?objet=projet#formulaire"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5.2" width="18" height="13.6" rx="2.4"/><path d="M3.8 6.6l8.2 6.2 8.2-6.2"/></svg>Écrire</a>
-  <a class="lien-fleche" href="contact/?objet=audit#formulaire">Demander un audit rapide <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="fleche"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg></a>
-</div></div>
-      <ul class="pastilles revele" data-retard=".65" aria-label="Domaines">
-        <li>Sites et applications</li><li>Cybersécurité</li><li>IA</li><li>Automatisation</li><li>Maintenance</li><li>Conseil</li>
-      </ul>
+  <section class="heros" data-scene="heros">
+    <div class="ligne-haut"><span class="mono">Développement et cybersécurité · Marseille</span><span class="mono indice"><span class="fleche-souris"></span>Bougez la souris. Laissez votre trace.</span></div>
+    <div class="heros-bas">
+      <h1><span class="entre">Pensé pour séduire.</span><em class="entre">Construit pour durer.</em></h1>
+      <div class="heros-cote entre">
+        <p>On conçoit, on code et on sécurise des sites, des applications et des assistants IA pour les entreprises de Marseille et d’Aix. Du premier clic au dernier détail, tout est fait maison.</p>
+        <div class="actions"><a class="btn-pilule btn-pilule--creme" href="#contact">Démarrer un projet <span class="rond"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="fleche"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg></span></a><a class="lien" href="#realisations">Voir nos projets <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="fleche"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg></a></div>
+      </div>
     </div>
-    <div class="signature" id="signature" aria-hidden="true">
-  <div class="plateau">
-    <svg viewBox="0 0 520 520">
-      <circle class="sig-cercle" cx="260" cy="260" r="214" fill="none" stroke="#14324A" stroke-opacity=".07" stroke-dasharray="2 7"/>
-      <g class="sig-liens"><line class="sig-lien" data-d="0.15" data-flux="anneau" x1="92" y1="118" x2="262" y2="44"/><line class="sig-lien" data-d="0.23" data-flux="anneau" x1="262" y1="44" x2="430" y2="116"/><line class="sig-lien" data-d="0.31" data-flux="anneau" x1="430" y1="116" x2="482" y2="270"/><line class="sig-lien" data-d="0.39" data-flux="anneau" x1="482" y1="270" x2="424" y2="420"/><line class="sig-lien" data-d="0.47" data-flux="anneau" x1="424" y1="420" x2="258" y2="482"/><line class="sig-lien" data-d="0.55" data-flux="anneau" x1="258" y1="482" x2="96" y2="414"/><line class="sig-lien" data-d="0.63" data-flux="anneau" x1="96" y1="414" x2="38" y2="262"/><line class="sig-lien" data-d="0.71" data-flux="anneau" x1="38" y1="262" x2="92" y2="118"/><line class="sig-lien" data-d="0.50" data-flux="rayon" x1="92" y1="118" x2="224.28" y2="224.28"/><line class="sig-lien" data-d="0.60" data-flux="rayon" x1="430" y1="116" x2="295.72" y2="224.28"/><line class="sig-lien" data-d="0.70" data-flux="rayon" x1="424" y1="420" x2="295.72" y2="295.72"/><line class="sig-lien" data-d="0.80" data-flux="rayon" x1="96" y1="414" x2="224.28" y2="295.72"/><line class="sig-lien" data-d="0.90" x1="168" y1="64" x2="92" y2="118"/><line class="sig-lien" data-d="0.95" x1="360" y1="58" x2="430" y2="116"/><line class="sig-lien" data-d="1.00" x1="500" y1="178" x2="430" y2="116"/><line class="sig-lien" data-d="1.05" x1="496" y1="366" x2="424" y2="420"/><line class="sig-lien" data-d="1.10" x1="352" y1="494" x2="258" y2="482"/><line class="sig-lien" data-d="1.15" x1="160" y1="488" x2="96" y2="414"/><line class="sig-lien" data-d="1.20" x1="20" y1="352" x2="38" y2="262"/><line class="sig-lien" data-d="1.25" x1="30" y1="168" x2="92" y2="118"/></g>
-      <g class="sig-impulsions"></g>
-      <circle class="sig-noeud sig-noeud--plein" data-d="0.30" cx="92" cy="118" r="9"/><circle class="sig-noeud" data-d="0.37" cx="262" cy="44" r="6"/><circle class="sig-noeud sig-noeud--vert" data-d="0.44" cx="430" cy="116" r="9"/><circle class="sig-noeud" data-d="0.51" cx="482" cy="270" r="6"/><circle class="sig-noeud sig-noeud--plein" data-d="0.58" cx="424" cy="420" r="9"/><circle class="sig-noeud" data-d="0.65" cx="258" cy="482" r="6"/><circle class="sig-noeud sig-noeud--vert" data-d="0.72" cx="96" cy="414" r="9"/><circle class="sig-noeud" data-d="0.79" cx="38" cy="262" r="6"/><circle class="sig-noeud" data-d="1.00" cx="168" cy="64" r="3.5"/><circle class="sig-noeud" data-d="1.05" cx="360" cy="58" r="3.5"/><circle class="sig-noeud" data-d="1.10" cx="500" cy="178" r="3.5"/><circle class="sig-noeud" data-d="1.15" cx="496" cy="366" r="3.5"/><circle class="sig-noeud" data-d="1.20" cx="352" cy="494" r="3.5"/><circle class="sig-noeud" data-d="1.25" cx="160" cy="488" r="3.5"/><circle class="sig-noeud" data-d="1.30" cx="20" cy="352" r="3.5"/><circle class="sig-noeud" data-d="1.35" cx="30" cy="168" r="3.5"/>
-      <g class="sig-carre-g"><rect class="sig-carre" x="173.5" y="173.5" width="173" height="173" rx="45"/></g>
-      <path class="sig-n" d="M224.3 224.3 V295.7 M224.3 224.3 L295.7 295.7 M295.7 295.7 V224.3"/>
-      <circle class="sig-halo" cx="295.7" cy="224.3" r="15" opacity="0"/>
-      <circle class="sig-pt sig-pt-blanc" data-d="1.55" cx="224.3" cy="224.3" r="15"/>
-      <circle class="sig-pt sig-pt-vert" data-d="1.7" cx="295.7" cy="224.3" r="15"/>
-      <circle class="sig-pt sig-pt-vert" data-d="1.85" cx="224.3" cy="295.7" r="15"/>
-      <circle class="sig-pt sig-pt-blanc" data-d="2" cx="295.7" cy="295.7" r="15"/>
-      <g class="sig-etiquette-g" data-d="1.30"><rect class="sig-etiquette-fond" x="51.5" y="79.0" width="69.0" height="26" rx="13"/><text class="sig-etiquette" x="86.0" y="96.0" text-anchor="middle">Sites</text></g><g class="sig-etiquette-g" data-d="1.42"><rect class="sig-etiquette-fond" x="352.6" y="77.0" width="94.8" height="26" rx="13"/><text class="sig-etiquette" x="400.0" y="94.0" text-anchor="middle">Sécurité</text></g><g class="sig-etiquette-g" data-d="1.54"><rect class="sig-etiquette-fond" x="434.0" y="429.0" width="43.2" height="26" rx="13"/><text class="sig-etiquette" x="455.6" y="446.0" text-anchor="middle">IA</text></g><g class="sig-etiquette-g" data-d="1.66"><rect class="sig-etiquette-fond" x="-20.6" y="425.0" width="129.2" height="26" rx="13"/><text class="sig-etiquette" x="44.0" y="442.0" text-anchor="middle">Applications</text></g>
-    </svg>
-  </div>
-</div>
-  </div>
-</section>
+    <div class="ligne-bas"><span class="mono">Conception / Code / Sécurité</span><span class="mono">Défiler pour découvrir <span class="descend">↓</span></span></div>
+  </section>
 
-<section class="section" aria-labelledby="t-difference">
-  <div class="contenu">
-    <div class="entete-section">
-      <p class="surtitre revele">Ce qui nous distingue</p>
-      <h2 id="t-difference" class="revele-titre">Un site fait pour durer, <em class="accent">pas pour une démo.</em></h2>
-      <p class="revele">Un site généré en une phrase se montre bien le premier jour. Le jour où il faut le corriger, le faire évoluer ou le sécuriser, il faut quelqu’un qui sait ce qu’il y a dedans.</p>
-    </div>
-    <div class="principes">
-      <article class="principe revele"><span class="ico-rond"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="15.6" r="4.4"/><path d="M11.2 12.4l8.6-8.6M16.6 7l2.6 2.6M14.4 9.2l2 2"/></svg></span><h3>Vous possédez votre code</h3><p>Code source, domaine et hébergement à votre nom. On peut reprendre et faire évoluer votre outil des années après, et un autre prestataire aussi.</p></article>
-      <article class="principe revele" data-retard=".08"><span class="ico-rond"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2.8l7.2 2.9v5.5c0 4.6-3 8.5-7.2 10-4.2-1.5-7.2-5.4-7.2-10V5.7z"/><path d="M8.8 12.1l2.2 2.2 4.2-4.4"/></svg></span><h3>Sécurisé avant la mise en ligne</h3><p>Chaque livraison passe un contrôle de sécurité : certificats, en-têtes, droits, dépendances. Le même studio construit et sécurise.</p></article>
-      <article class="principe revele" data-retard=".16"><span class="ico-rond"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8.2" r="3.8"/><path d="M4.6 20.4a7.4 7.4 0 0 1 14.8 0"/></svg></span><h3>Un interlocuteur, du début à la fin</h3><p>Vous parlez à ceux qui conçoivent et codent votre projet, du premier croquis au suivi après la mise en ligne.</p></article>
-    </div>
-  </div>
-</section>
+  <div class="bandeau" aria-label="Domaines"><div class="piste"><span><b>Sites web</b><i>✦</i><b>Applications</b><i>✦</i><b>E-commerce</b><i>✦</i><b>Bornes</b><i>✦</i><b>Automatisation</b><i>✦</i><b>IA sur mesure</b><i>✦</i><b>Cybersécurité</b><i>✦</i><b>Maintenance</b><i>✦</i><b>Design et 3D</b><i>✦</i><b>Visibilité</b><i>✦</i><b>Conseil</b><i>✦</i></span><span aria-hidden="true"><b>Sites web</b><i>✦</i><b>Applications</b><i>✦</i><b>E-commerce</b><i>✦</i><b>Bornes</b><i>✦</i><b>Automatisation</b><i>✦</i><b>IA sur mesure</b><i>✦</i><b>Cybersécurité</b><i>✦</i><b>Maintenance</b><i>✦</i><b>Design et 3D</b><i>✦</i><b>Visibilité</b><i>✦</i><b>Conseil</b><i>✦</i></span></div></div>
 
-<section class="section section--sable" aria-labelledby="t-services">
-  <div class="contenu">
-    <div class="entete-section">
-      <p class="surtitre revele">Ce que nous faisons</p>
-      <h2 id="t-services" class="revele-titre">Onze domaines, <em class="accent">un seul studio.</em></h2>
-      <p class="revele">Du site d’appel au logiciel métier, de l’audit de sécurité à l’assistant IA privé. On choisit la technologie qui sert votre projet, pas l’inverse.</p>
-    </div>
-    <div class="domaines">
-      <a class="carte-domaine revele" data-retard="0.00" href="services/sites-web/">
-  <span class="haut"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.8" y="4" width="18.4" height="16" rx="2.6"/><path d="M2.8 8.6h18.4"/><circle cx="5.9" cy="6.3" r=".5" fill="currentColor"/><circle cx="7.9" cy="6.3" r=".5" fill="currentColor"/><path d="M6.4 12.4h6.2M6.4 15.6h4"/><rect x="14.6" y="11.6" width="3.4" height="4.8" rx="1"/></svg></span><span class="num">01</span></span>
-  <h3>Sites web et plateformes</h3>
-  <p>Vitrines, sites métier avec devis ou réservation, espaces clients, refontes.</p>
-  <span class="suite">Découvrir <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="fleche"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg></span>
-</a>
-<a class="carte-domaine revele" data-retard="0.08" href="services/applications/">
-  <span class="haut"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6.6" y="2.6" width="10.8" height="18.8" rx="2.8"/><path d="M10.6 18.4h2.8"/><rect x="9.2" y="6.2" width="2.4" height="2.4" rx=".7"/><rect x="12.4" y="6.2" width="2.4" height="2.4" rx=".7"/><rect x="9.2" y="9.8" width="2.4" height="2.4" rx=".7"/><rect x="12.4" y="9.8" width="2.4" height="2.4" rx=".7"/></svg></span><span class="num">02</span></span>
-  <h3>Applications mobiles, web et PWA</h3>
-  <p>Applications installables, iOS et Android, logiciels métier, back-offices de pilotage.</p>
-  <span class="suite">Découvrir <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="fleche"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg></span>
-</a>
-<a class="carte-domaine revele" data-retard="0.16" href="services/e-commerce/">
-  <span class="haut"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.8 8.2h14.4l-1.1 11.1a1.8 1.8 0 0 1-1.8 1.6H7.7a1.8 1.8 0 0 1-1.8-1.6z"/><path d="M8.8 10.6V7a3.2 3.2 0 0 1 6.4 0v3.6"/><path d="M9.6 15.2l1.7 1.7 3.2-3.4"/></svg></span><span class="num">03</span></span>
-  <h3>E-commerce et paiement</h3>
-  <p>Boutiques en ligne, commande pour la restauration, intégration de paiement.</p>
-  <span class="suite">Découvrir <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="fleche"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg></span>
-</a>
-<a class="carte-domaine revele" data-retard="0.00" href="services/bornes/">
-  <span class="haut"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5.6" y="2.6" width="12.8" height="13.2" rx="2"/><rect x="8" y="5" width="8" height="6.2" rx="1"/><path d="M10.2 13.6h3.6M12 15.8v4.6M7.8 21.2h8.4"/></svg></span><span class="num">04</span></span>
-  <h3>Bornes de commande et caisses</h3>
-  <p>Bornes tactiles avec paiement intégré, logiciel conçu par NODEA. Projets pilotes.</p>
-  <span class="suite">Découvrir <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="fleche"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg></span>
-</a>
-<a class="carte-domaine revele" data-retard="0.08" href="services/automatisation/">
-  <span class="haut"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="6" cy="6" r="2.6"/><circle cx="18" cy="18" r="2.6"/><path d="M8.6 6h6.6a2.8 2.8 0 0 1 2.8 2.8v6.6"/><path d="M15.4 18H8.8A2.8 2.8 0 0 1 6 15.2V8.6"/><path d="M16.2 13.6l1.8 1.8 1.8-1.8M7.8 10.4L6 8.6l-1.8 1.8"/></svg></span><span class="num">05</span></span>
-  <h3>Automatisation et intégrations</h3>
-  <p>Connexion entre vos outils, traitement de documents, relances et tableaux de bord.</p>
-  <span class="suite">Découvrir <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="fleche"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg></span>
-</a>
-<a class="carte-domaine revele" data-retard="0.16" href="services/ia-sur-mesure/">
-  <span class="haut"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6.4" y="6.4" width="11.2" height="11.2" rx="2.4"/><path d="M9.6 2.8v3.6M14.4 2.8v3.6M9.6 17.6v3.6M14.4 17.6v3.6M2.8 9.6h3.6M2.8 14.4h3.6M17.6 9.6h3.6M17.6 14.4h3.6"/><circle cx="10" cy="10" r="1.1"/><circle cx="14" cy="14" r="1.1"/><path d="M10.8 10.8l2.4 2.4"/></svg></span><span class="num">06</span></span>
-  <h3>IA sur mesure</h3>
-  <p>Assistants et agents branchés sur vos documents, avec vos données chez vous.</p>
-  <span class="suite">Découvrir <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="fleche"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg></span>
-</a>
-<a class="carte-domaine revele" data-retard="0.00" href="services/cybersecurite/">
-  <span class="haut"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2.8l7.2 2.9v5.5c0 4.6-3 8.5-7.2 10-4.2-1.5-7.2-5.4-7.2-10V5.7z"/><path d="M8.8 12.1l2.2 2.2 4.2-4.4"/></svg></span><span class="num">07</span></span>
-  <h3>Cybersécurité</h3>
-  <p>Audit de sites et d’applications, durcissement, contrôle avant mise en ligne.</p>
-  <span class="suite">Découvrir <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="fleche"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg></span>
-</a>
-<a class="carte-domaine revele" data-retard="0.08" href="services/maintenance/">
-  <span class="haut"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.4" y="3.6" width="17.2" height="6.8" rx="1.8"/><rect x="3.4" y="13.6" width="17.2" height="6.8" rx="1.8"/><circle cx="7" cy="7" r=".6" fill="currentColor"/><circle cx="7" cy="17" r=".6" fill="currentColor"/><path d="M10.4 7h6.6M10.4 17h3"/><path d="M15.4 17.2l1.2 1.2 2.2-2.4"/></svg></span><span class="num">08</span></span>
-  <h3>Maintenance et hébergement</h3>
-  <p>Hébergement, mises à jour, sauvegardes, surveillance, évolutions.</p>
-  <span class="suite">Découvrir <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="fleche"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg></span>
-</a>
-<a class="carte-domaine revele" data-retard="0.16" href="services/design-motion-3d/">
-  <span class="haut"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2.8l8 4.5v9.4L12 21.2l-8-4.5V7.3z"/><path d="M12 12l8-4.6M12 12v9.2M12 12L4 7.4"/></svg></span><span class="num">09</span></span>
-  <h3>Design, motion et 3D</h3>
-  <p>Identité visuelle, maquettes, animations au défilement, scènes 3D intégrées.</p>
-  <span class="suite">Découvrir <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="fleche"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg></span>
-</a>
-<a class="carte-domaine revele" data-retard="0.00" href="services/visibilite/">
-  <span class="haut"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10.6" cy="10.6" r="7"/><path d="M15.7 15.7l5.1 5.1"/><path d="M7.8 12.8v-1.6M10.6 12.8V8.6M13.4 12.8V10"/></svg></span><span class="num">10</span></span>
-  <h3>Visibilité : SEO, GEO et publicité</h3>
-  <p>Référencement technique et local, GEO, campagnes Google Ads pilotées.</p>
-  <span class="suite">Découvrir <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="fleche"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg></span>
-</a>
-<a class="carte-domaine revele" data-retard="0.08" href="services/conseil/">
-  <span class="haut"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.2"/><path d="M15.6 8.4l-2.1 5.1-5.1 2.1 2.1-5.1z"/><circle cx="12" cy="12" r=".6" fill="currentColor"/></svg></span><span class="num">11</span></span>
-  <h3>Conseil et cadrage</h3>
-  <p>Cadrage de projet, choix d’outils, audit de l’existant, marchés publics.</p>
-  <span class="suite">Découvrir <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="fleche"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg></span>
-</a>
-      <a class="carte-domaine carte-domaine--appel revele" data-retard=".16" href="contact/">
-        <span class="haut"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.4" y="3.4" width="17.2" height="17.2" rx="4"/><path d="M8 12h8M12 8v8"/></svg></span></span>
-        <div><h3>Un projet qui ne rentre dans aucune case ?</h3><p>Si ça se code, on en parle. On vous dit franchement si c’est pour nous.</p></div>
-        <span class="suite">Nous écrire <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="fleche"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg></span>
-      </a>
-    </div>
-  </div>
-</section>
-
-<section class="section" aria-labelledby="t-methode">
-  <div class="contenu">
-    <div class="entete-section">
-      <p class="surtitre revele">Notre méthode</p>
-      <h2 id="t-methode" class="revele-titre">Cinq étapes, <em class="accent">aucune sautée.</em></h2>
-    </div>
-    <ol class="etapes" id="etapes"><span class="trait" aria-hidden="true"></span><li class="etape revele" data-retard="0.00"><span class="rond">1</span><div><h3>Écoute et cadrage</h3><p>On comprend votre besoin, vos contraintes, votre budget.</p></div></li><li class="etape revele" data-retard="0.08"><span class="rond">2</span><div><h3>Conception</h3><p>Maquettes, architecture technique, devis clair.</p></div></li><li class="etape revele" data-retard="0.16"><span class="rond">3</span><div><h3>Développement</h3><p>Code écrit à la main, revues et tests à chaque étape.</p></div></li><li class="etape revele" data-retard="0.24"><span class="rond">4</span><div><h3>Sécurité</h3><p>Vérifications de sécurité avant toute mise en ligne.</p></div></li><li class="etape revele" data-retard="0.32"><span class="rond">5</span><div><h3>Mise en ligne et suivi</h3><p>Hébergement, suivi, évolutions : on reste à vos côtés.</p></div></li></ol>
-    <p class="revele"><a class="lien-fleche" href="methode/">Le détail de chaque étape <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="fleche"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg></a></p>
-  </div>
-</section>
-
-<section class="section section--sable" aria-labelledby="t-limites">
-  <div class="contenu limites">
-    <div>
-      <p class="surtitre revele">Ce qu’on ne promet pas</p>
-      <h2 id="t-limites" class="revele-titre">Des engagements <em class="accent">qu’on peut tenir.</em></h2>
-      <p class="chapo revele">Ce qu’on n’écrit pas sur ce site compte autant que ce qu’on y écrit. Les limites sont dites avant de signer, pas découvertes après.</p>
-    </div>
-    <ul class="liste-limites">
-      <li class="revele"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.4l4.4 4.4L19 7.2"/></svg><div><strong>Aucune position Google garantie</strong><span>On livre un site rapide et lisible, puis on mesure. Personne ne peut promettre honnêtement la première place.</span></div></li>
-      <li class="revele" data-retard=".06"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.4l4.4 4.4L19 7.2"/></svg><div><strong>Aucun test de sécurité sans autorisation écrite</strong><span>Sans elle, tester un système est une infraction. Elle fixe les systèmes, la période et le signataire.</span></div></li>
-      <li class="revele" data-retard=".12"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.4l4.4 4.4L19 7.2"/></svg><div><strong>Toujours une validation humaine</strong><span>Une IA ou une automatisation se trompe parfois. Ce qui part chez vos clients est validé par une personne.</span></div></li>
-      <li class="revele" data-retard=".18"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.4l4.4 4.4L19 7.2"/></svg><div><strong>Nous ne touchons jamais votre argent</strong><span>Les paiements de votre boutique vont directement sur votre compte marchand.</span></div></li>
-    </ul>
-  </div>
-</section>
-<!-- EN ATTENTE AUTORISATION : lignes 1 à 4 (chiffres 150+, 3 pays, 4 modèles, 24 h). Bloc retiré tant que non coché.
-<section class="section"><div class="contenu chiffres">…</div></section>
--->
-<!-- EN ATTENTE AUTORISATION : lignes 5, 9, 11 et 12 (références clients, logos). Bloc retiré tant que non coché. -->
-<section class="section" aria-labelledby="titre-appel">
-  <div class="contenu">
-    <div class="appel revele">
-      <div class="formes"><span class="forme forme--a"></span><span class="forme forme--b"></span></div>
-      <div class="grille-appel">
-        <div>
-          <h2 id="titre-appel">Parlons de <em>votre projet.</em></h2>
-          <p>Site, application, borne, audit de sécurité ou assistant IA : expliquez-nous ce que vous voulez obtenir. Vous parlez à celui qui fera le travail.</p>
+  <section class="studio" id="studio" data-scene="studio">
+    <div class="studio-epingle">
+      <div class="cadre studio-grille">
+        <div class="plan" aria-label="Aperçu du titre modifiable">
+          <div class="plan-barre"><span class="mono">Fichier ouvert · Studio / Manifeste</span><span class="mono" id="plan-zoom">100 %</span></div>
+          <div class="plan-zone">
+            <p class="mono num">01 / Studio</p>
+            <h2 class="titre-edit" id="titre-edit">La plupart des sites se regardent. <em>Les nôtres se vivent.</em></h2>
+            <span class="etiquette e1" aria-hidden="true">Design</span><span class="etiquette e2" aria-hidden="true">Code</span>
+            <span class="cadre-sel" aria-hidden="true"></span>
+          </div>
+          <div class="plan-pied mono"><span id="plan-taille">1440 × 900</span><span>Modifiez le titre avec le panneau</span></div>
         </div>
-        <div>
-          <a class="tel" href="tel:+33751635223">07 51 63 52 23</a>
-          <p class="petit">Ibrahim et Elias, cofondateurs</p>
-          <div class="boutons">
-            <a class="btn btn--clair" href="contact/#formulaire"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5.2" width="18" height="13.6" rx="2.4"/><path d="M3.8 6.6l8.2 6.2 8.2-6.2"/></svg>Écrire</a>
-            <a class="btn btn--contour" href="contact/?objet=audit#formulaire"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2.8l7.2 2.9v5.5c0 4.6-3 8.5-7.2 10-4.2-1.5-7.2-5.4-7.2-10V5.7z"/><circle cx="11.4" cy="11.2" r="2.8"/><path d="M13.4 13.2l2.2 2.2"/></svg>Audit rapide</a>
+        <aside class="inspecteur" aria-label="Panneau d’inspection">
+          <div class="insp-tete"><b>Inspecteur</b><span>Titre du manifeste</span></div>
+          <div class="insp-bloc"><p class="insp-titre">Texte</p>
+            <div class="insp-ligne"><span>Police</span><div class="segments" role="group" aria-label="Police"><button type="button" data-police="serif" aria-pressed="true">Lora</button><button type="button" data-police="sans" aria-pressed="false">DM Sans</button></div></div>
+            <div class="insp-ligne"><span>Graisse</span><div class="segments" role="group" aria-label="Graisse"><button type="button" data-graisse="400" aria-pressed="false">Normale</button><button type="button" data-graisse="600" aria-pressed="true">Forte</button></div></div>
+            <label class="insp-ligne"><span>Taille</span><input type="range" id="i-taille" min="60" max="130" value="100"><output id="o-taille">100 %</output></label>
+            <label class="insp-ligne"><span>Espacement</span><input type="range" id="i-espace" min="-6" max="10" value="-2"><output id="o-espace">-2 %</output></label>
+            <label class="insp-ligne"><span>Interligne</span><input type="range" id="i-ligne" min="90" max="140" value="104"><output id="o-ligne">1,04</output></label>
+          </div>
+          <div class="insp-bloc"><p class="insp-titre">Couleur</p>
+            <div class="nuancier" role="group" aria-label="Couleur de l’accent"><button type="button" data-couleur="#8FD3AF" aria-pressed="true" aria-label="Vert"><i data-fond="#8FD3AF"></i></button><button type="button" data-couleur="#9CC6E6" aria-pressed="false" aria-label="Bleu"><i data-fond="#9CC6E6"></i></button><button type="button" data-couleur="#F1E6D3" aria-pressed="false" aria-label="Sable"><i data-fond="#F1E6D3"></i></button><button type="button" data-couleur="#FAF6EF" aria-pressed="false" aria-label="Crème"><i data-fond="#FAF6EF"></i></button><span class="mono" id="o-couleur">#8FD3AF</span></div>
+          </div>
+          <div class="insp-bloc"><p class="insp-titre">Effets</p>
+            <div class="insp-ligne"><span>Trace du curseur</span><button type="button" class="interrupteur" id="i-trace" role="switch" aria-checked="true"><span></span></button></div>
+          </div>
+          <div class="insp-bloc"><p class="insp-titre">Notes</p><p class="notes" id="notes"><span>Un</span> <span>visiteur</span> <span>décide</span> <span>en</span> <span>quelques</span> <span>secondes</span> <span>si</span> <span>un</span> <span>site</span> <span>mérite</span> <span>son</span> <span>temps.</span> <span>On</span> <span>fait</span> <span>compter</span> <span>ces</span> <span>secondes</span> <span>:</span> <span>une</span> <span>page</span> <span>qui</span> <span>répond</span> <span>au</span> <span>curseur,</span> <span>une</span> <span>typographie</span> <span>qui</span> <span>a</span> <span>du</span> <span>poids,</span> <span>et</span> <span>un</span> <span>site</span> <span>qui</span> <span>reste</span> <span>rapide</span> <span>sur</span> <span>un</span> <span>mauvais</span> <span>réseau.</span> <span>Ensuite,</span> <span>on</span> <span>le</span> <span>rend</span> <span>utile.</span></p></div>
+        </aside>
+      </div>
+    </div>
+    <div class="cadre principes">
+      <article><span class="mono">Propriété</span><h3>Votre code, vos fichiers, vos comptes.</h3><p>Rien ne vous est reloué. Un autre prestataire peut reprendre demain.</p></article>
+      <article><span class="mono">Planning</span><h3>Un calendrier écrit avant de commencer.</h3><p>Un lien de test à ouvrir pendant tout le développement, pas une surprise à la fin.</p></article>
+      <article><span class="mono">Équipe</span><h3>Ceux qui dessinent sont ceux qui codent.</h3><p>Vous parlez à Ibrahim et Elias, du premier croquis au suivi.</p></article>
+    </div>
+  </section>
+
+  <section class="services" id="services">
+    <div class="cadre"><div class="services-tete"><p class="mono">02 / Services</p><p class="mono">04 disciplines · 11 domaines</p></div><h2 class="titre-section">Ce qu’on fait</h2></div>
+    <ol class="index-services" aria-hidden="true"><li><span>01</span>Conception</li><li><span>02</span>Développement</li><li><span>03</span>Mobile</li><li><span>04</span>Sécurité</li></ol>
+    <article class="discipline" data-scene="s-0">
+      <div class="cadre">
+        <p class="mono fig"><span>01 / 04</span><span>Fig. 01 / Écran</span></p>
+        <h3 class="nom"><span class="n">01</span>Conception</h3>
+        <p class="texte">Interfaces dessinées à partir de votre identité. Du premier croquis au système de design complet, avec les animations écrites noir sur blanc, pas devinées.</p>
+        <ul class="tags"><li>Parcours</li><li>Interface</li><li>Système de design</li><li>Animation</li></ul>
+        <div class="actions"><a class="btn-pilule" href="#contact">Démarrer un projet <span class="rond"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="fleche"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg></span></a><a class="lien" href="services/design-motion-3d/">En savoir plus <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="fleche"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg></a></div>
+      </div>
+    </article>
+<article class="discipline" data-scene="s-1">
+      <div class="cadre">
+        <p class="mono fig"><span>02 / 04</span><span>Fig. 02 / Touche</span></p>
+        <h3 class="nom"><span class="n">02</span>Développement</h3>
+        <p class="texte">Sites et logiciels codés à la main, sur des standards modernes. Rapides, accessibles, et faciles à modifier par votre équipe.</p>
+        <ul class="tags"><li>Sites web</li><li>E-commerce</li><li>Logiciel métier</li><li>3D</li></ul>
+        <div class="actions"><a class="btn-pilule" href="#contact">Démarrer un projet <span class="rond"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="fleche"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg></span></a><a class="lien" href="services/sites-web/">En savoir plus <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="fleche"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg></a></div>
+      </div>
+    </article>
+<article class="discipline" data-scene="s-2">
+      <div class="cadre">
+        <p class="mono fig"><span>03 / 04</span><span>Fig. 03 / Téléphone</span></p>
+        <h3 class="nom"><span class="n">03</span>Mobile</h3>
+        <p class="texte">Pensé pour le téléphone d’abord, puis élargi. Applications installables, iOS et Android, testées sur de vrais appareils.</p>
+        <ul class="tags"><li>Responsive</li><li>PWA</li><li>iOS et Android</li><li>Accessibilité</li></ul>
+        <div class="actions"><a class="btn-pilule" href="#contact">Démarrer un projet <span class="rond"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="fleche"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg></span></a><a class="lien" href="services/applications/">En savoir plus <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="fleche"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg></a></div>
+      </div>
+    </article>
+<article class="discipline" data-scene="s-3">
+      <div class="cadre">
+        <p class="mono fig"><span>04 / 04</span><span>Fig. 04 / Bouclier</span></p>
+        <h3 class="nom"><span class="n">04</span>Sécurité</h3>
+        <p class="texte">Audit, durcissement et contrôle complet avant chaque mise en ligne. Le même studio construit et sécurise. Jamais de test sans autorisation écrite.</p>
+        <ul class="tags"><li>Audit</li><li>Durcissement</li><li>Hébergement</li><li>Surveillance</li></ul>
+        <div class="actions"><a class="btn-pilule" href="#contact">Démarrer un projet <span class="rond"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="fleche"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg></span></a><a class="lien" href="services/cybersecurite/">En savoir plus <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="fleche"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg></a></div>
+      </div>
+    </article>
+    <div class="cadre une-equipe"><p class="mono">Une seule équipe, du premier appel à la mise en ligne</p><a class="btn-pilule" href="services/">Les 11 domaines <span class="rond"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="fleche"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg></span></a></div>
+  </section>
+
+  <section class="projets" id="realisations" data-scene="projets">
+    <div class="projets-epingle">
+      <div class="cadre">
+        <div class="services-tete"><p class="mono">03 / Réalisations</p><p class="mono">06 concepts · conçus au studio</p></div>
+        <div class="projets-grille">
+          <div class="projets-gauche">
+            <h2 class="titre-section">Projets <em>choisis</em></h2>
+            <p class="chapo">Des projets fictifs, dessinés et codés au studio pour montrer notre façon de faire. Nos réalisations clients arrivent avec leur accord.</p>
+            <ol class="liste-projets"><li data-i="0"><span class="mono">01</span><b>Table d’Endoume</b><span class="t">site et réservation</span></li><li data-i="1"><span class="mono">02</span><b>Sorties Calanques</b><span class="t">réservation en ligne</span></li><li data-i="2"><span class="mono">03</span><b>Atelier Terre Rouge</b><span class="t">boutique en ligne</span></li><li data-i="3"><span class="mono">04</span><b>Cabinet Lacydon</b><span class="t">espace client</span></li><li data-i="4"><span class="mono">05</span><b>Navette Prado</b><span class="t">application chauffeur</span></li><li data-i="5"><span class="mono">06</span><b>Notaires du Port</b><span class="t">assistant documentaire</span></li></ol>
+            <p class="mono compteur-projets"><b id="projet-num">01</b> / 06 · Défiler pour parcourir</p>
+          </div>
+          <div class="dossiers">
+            <article class="dossier actif" data-i="0">
+              <div class="apercu" data-a="#7A2E1F" data-b="#F3E7D3" aria-hidden="true">
+                <div class="nav-f"><i></i><i></i><i></i><span></span></div>
+                <div class="apercu-corps"><b>Table d’Endoume</b><span class="l"></span><span class="l court"></span><span class="bouton"></span></div>
+                <div class="apercu-forme"></div>
+              </div>
+              <div class="dossier-info">
+                <p class="mono">N° 01 · Concept</p>
+                <h3>Table d’Endoume</h3><p class="type">Restaurant · site et réservation</p>
+                <dl>
+                  <div class="large"><dt>Le point de départ</dt><dd>Une table de quartier qui prenait ses réservations par messages privés, à toute heure.</dd></div>
+                  <div class="large"><dt>Le moment fort</dt><dd>On choisit sa soirée en glissant le curseur sur la carte, et la salle se remplit à l’écran.</dd></div>
+                  <div><dt>Rôle</dt><dd>Identité · Site · Réservation</dd></div>
+                  <div><dt>Pages</dt><dd>6</dd></div>
+                  <div><dt>Technique</dt><dd>HTML · Node · Agenda</dd></div>
+                  <div><dt>Typographie</dt><dd>Lora · DM Sans</dd></div>
+                  <div><dt>Palette</dt><dd class="palette"><span><i data-fond="#7A2E1F"></i>#7A2E1F</span><span><i data-fond="#F3E7D3"></i>#F3E7D3</span></dd></div>
+                </dl>
+              </div>
+            </article>
+<article class="dossier" data-i="1">
+              <div class="apercu" data-a="#0F4C5C" data-b="#E8F1EF" aria-hidden="true">
+                <div class="nav-f"><i></i><i></i><i></i><span></span></div>
+                <div class="apercu-corps"><b>Sorties Calanques</b><span class="l"></span><span class="l court"></span><span class="bouton"></span></div>
+                <div class="apercu-forme"></div>
+              </div>
+              <div class="dossier-info">
+                <p class="mono">N° 02 · Concept</p>
+                <h3>Sorties Calanques</h3><p class="type">Loisirs · réservation en ligne</p>
+                <dl>
+                  <div class="large"><dt>Le point de départ</dt><dd>Des sorties en mer complètes en été, vides en hiver, et un planning tenu sur un cahier.</dd></div>
+                  <div class="large"><dt>Le moment fort</dt><dd>La météo du jour colore la page et ouvre ou ferme les créneaux en direct.</dd></div>
+                  <div><dt>Rôle</dt><dd>Application web · Paiement</dd></div>
+                  <div><dt>Pages</dt><dd>9</dd></div>
+                  <div><dt>Technique</dt><dd>PWA · Stripe · API météo</dd></div>
+                  <div><dt>Typographie</dt><dd>DM Sans · Lora</dd></div>
+                  <div><dt>Palette</dt><dd class="palette"><span><i data-fond="#0F4C5C"></i>#0F4C5C</span><span><i data-fond="#E8F1EF"></i>#E8F1EF</span></dd></div>
+                </dl>
+              </div>
+            </article>
+<article class="dossier" data-i="2">
+              <div class="apercu" data-a="#9C3D24" data-b="#EFE6DA" aria-hidden="true">
+                <div class="nav-f"><i></i><i></i><i></i><span></span></div>
+                <div class="apercu-corps"><b>Atelier Terre Rouge</b><span class="l"></span><span class="l court"></span><span class="bouton"></span></div>
+                <div class="apercu-forme"></div>
+              </div>
+              <div class="dossier-info">
+                <p class="mono">N° 03 · Concept</p>
+                <h3>Atelier Terre Rouge</h3><p class="type">Artisanat · boutique en ligne</p>
+                <dl>
+                  <div class="large"><dt>Le point de départ</dt><dd>Une céramiste aux pièces uniques, et une boutique où toutes se ressemblaient.</dd></div>
+                  <div class="large"><dt>Le moment fort</dt><dd>On fait tourner le bol avec la souris et l’émail accroche la lumière.</dd></div>
+                  <div><dt>Rôle</dt><dd>Boutique · Photo · 3D</dd></div>
+                  <div><dt>Pages</dt><dd>14</dd></div>
+                  <div><dt>Technique</dt><dd>E-commerce · WebGL</dd></div>
+                  <div><dt>Typographie</dt><dd>Lora · DM Sans</dd></div>
+                  <div><dt>Palette</dt><dd class="palette"><span><i data-fond="#9C3D24"></i>#9C3D24</span><span><i data-fond="#EFE6DA"></i>#EFE6DA</span></dd></div>
+                </dl>
+              </div>
+            </article>
+<article class="dossier" data-i="3">
+              <div class="apercu" data-a="#14324A" data-b="#DDE8F0" aria-hidden="true">
+                <div class="nav-f"><i></i><i></i><i></i><span></span></div>
+                <div class="apercu-corps"><b>Cabinet Lacydon</b><span class="l"></span><span class="l court"></span><span class="bouton"></span></div>
+                <div class="apercu-forme"></div>
+              </div>
+              <div class="dossier-info">
+                <p class="mono">N° 04 · Concept</p>
+                <h3>Cabinet Lacydon</h3><p class="type">Comptabilité · espace client</p>
+                <dl>
+                  <div class="large"><dt>Le point de départ</dt><dd>Des pièces justificatives envoyées par e-mail, perdues, renvoyées, reperdues.</dd></div>
+                  <div class="large"><dt>Le moment fort</dt><dd>Le client dépose une facture, et la case du mois se coche sous ses yeux.</dd></div>
+                  <div><dt>Rôle</dt><dd>Logiciel métier · Audit</dd></div>
+                  <div><dt>Pages</dt><dd>11</dd></div>
+                  <div><dt>Technique</dt><dd>Node · Base chiffrée</dd></div>
+                  <div><dt>Typographie</dt><dd>DM Sans</dd></div>
+                  <div><dt>Palette</dt><dd class="palette"><span><i data-fond="#14324A"></i>#14324A</span><span><i data-fond="#DDE8F0"></i>#DDE8F0</span></dd></div>
+                </dl>
+              </div>
+            </article>
+<article class="dossier" data-i="4">
+              <div class="apercu" data-a="#2E5E3E" data-b="#EAF3EC" aria-hidden="true">
+                <div class="nav-f"><i></i><i></i><i></i><span></span></div>
+                <div class="apercu-corps"><b>Navette Prado</b><span class="l"></span><span class="l court"></span><span class="bouton"></span></div>
+                <div class="apercu-forme"></div>
+              </div>
+              <div class="dossier-info">
+                <p class="mono">N° 05 · Concept</p>
+                <h3>Navette Prado</h3><p class="type">Transport · application chauffeur</p>
+                <dl>
+                  <div class="large"><dt>Le point de départ</dt><dd>Des courses notées sur papier, des chauffeurs joints un par un au téléphone.</dd></div>
+                  <div class="large"><dt>Le moment fort</dt><dd>La course se dessine sur la carte pendant qu’on fait défiler la page.</dd></div>
+                  <div><dt>Rôle</dt><dd>Application · Automatisation</dd></div>
+                  <div><dt>Pages</dt><dd>7</dd></div>
+                  <div><dt>Technique</dt><dd>PWA · Cartes · Notifications</dd></div>
+                  <div><dt>Typographie</dt><dd>DM Sans · Lora</dd></div>
+                  <div><dt>Palette</dt><dd class="palette"><span><i data-fond="#2E5E3E"></i>#2E5E3E</span><span><i data-fond="#EAF3EC"></i>#EAF3EC</span></dd></div>
+                </dl>
+              </div>
+            </article>
+<article class="dossier" data-i="5">
+              <div class="apercu" data-a="#3B3355" data-b="#ECE8F3" aria-hidden="true">
+                <div class="nav-f"><i></i><i></i><i></i><span></span></div>
+                <div class="apercu-corps"><b>Notaires du Port</b><span class="l"></span><span class="l court"></span><span class="bouton"></span></div>
+                <div class="apercu-forme"></div>
+              </div>
+              <div class="dossier-info">
+                <p class="mono">N° 06 · Concept</p>
+                <h3>Notaires du Port</h3><p class="type">Juridique · assistant documentaire</p>
+                <dl>
+                  <div class="large"><dt>Le point de départ</dt><dd>Des centaines d’actes, et toujours la même question posée dix fois par jour.</dd></div>
+                  <div class="large"><dt>Le moment fort</dt><dd>On pose une question, et la réponse arrive avec le passage exact de l’acte.</dd></div>
+                  <div><dt>Rôle</dt><dd>IA sur mesure · Sécurité</dd></div>
+                  <div><dt>Pages</dt><dd>4</dd></div>
+                  <div><dt>Technique</dt><dd>Modèle hébergé · Recherche</dd></div>
+                  <div><dt>Typographie</dt><dd>Lora</dd></div>
+                  <div><dt>Palette</dt><dd class="palette"><span><i data-fond="#3B3355"></i>#3B3355</span><span><i data-fond="#ECE8F3"></i>#ECE8F3</span></dd></div>
+                </dl>
+              </div>
+            </article>
+            <article class="dossier dossier-vous" data-i="6">
+              <div class="vous"><p class="mono">N° 07 · Prochain · Le vôtre</p><h3>Votre projet <em>ici.</em></h3><a class="btn-pilule" href="#contact">Démarrer un projet <span class="rond"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="fleche"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg></span></a></div>
+            </article>
           </div>
         </div>
       </div>
     </div>
-  </div>
-</section>
+    <!-- EN ATTENTE AUTORISATION : remplacer les concepts par de vrais projets une fois les lignes d'AUTORISATIONS.md cochées. -->
+  </section>
+
+  <section class="methode" id="methode" data-scene="methode">
+    <div class="methode-epingle">
+      <div class="cadre">
+        <div class="services-tete"><p class="mono">04 / Méthode</p><p class="mono">4 étapes · aucune sautée</p></div>
+        <div class="methode-haut">
+          <h2 class="titre-section">Comment <em>ça se passe</em></h2>
+          <div class="etapes-cartes">
+            <article class="etape-carte actif" data-i="0">
+              <p class="mono"><span>01</span><span>Étape 1</span></p>
+              <h3>Appel</h3><p>Un échange sur vos objectifs, votre public et votre budget. Vous repartez avec un plan, quoi que vous décidiez.</p>
+              <ul><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.4l4.4 4.4L19 7.2"/></svg>Un plan écrit</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.4l4.4 4.4L19 7.2"/></svg>Un devis ferme</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.4l4.4 4.4L19 7.2"/></svg>Une date de début</li></ul>
+            </article><article class="etape-carte" data-i="1">
+              <p class="mono"><span>02</span><span>Étape 2</span></p>
+              <h3>Conception</h3><p>On dessine à découvert : maquettes partagées, vrais textes, un point chaque semaine.</p>
+              <ul><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.4l4.4 4.4L19 7.2"/></svg>Une direction visuelle</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.4l4.4 4.4L19 7.2"/></svg>Chaque page dessinée</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.4l4.4 4.4L19 7.2"/></svg>Les animations décrites</li></ul>
+            </article><article class="etape-carte" data-i="2">
+              <p class="mono"><span>03</span><span>Étape 3</span></p>
+              <h3>Développement</h3><p>Un lien de test que vous pouvez ouvrir chaque jour. Contenu et animations arrivent ensemble.</p>
+              <ul><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.4l4.4 4.4L19 7.2"/></svg>Un lien de test</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.4l4.4 4.4L19 7.2"/></svg>Vos contenus en place</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.4l4.4 4.4L19 7.2"/></svg>Chaque interaction codée</li></ul>
+            </article><article class="etape-carte" data-i="3">
+              <p class="mono"><span>04</span><span>Étape 4</span></p>
+              <h3>Mise en ligne</h3><p>Contrôle de sécurité, mise en ligne, puis un suivi de près pour corriger ce que l’usage révèle.</p>
+              <ul><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.4l4.4 4.4L19 7.2"/></svg>Le site sur votre domaine</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.4l4.4 4.4L19 7.2"/></svg>Le rapport de sécurité</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.4l4.4 4.4L19 7.2"/></svg>Le code et les accès</li></ul>
+            </article>
+          </div>
+        </div>
+        <div class="planning" aria-label="Le déroulé, étape par étape">
+          <div class="pl-tete"><span></span><span class="mono">01 · Appel</span><span class="mono">02 · Conception</span><span class="mono">03 · Développement</span><span class="mono">04 · Mise en ligne</span></div>
+          <div class="pl-ligne"><span class="mono">Cadrage</span><div class="pl-piste"><span class="pl-tache" data-a="0" data-b="0.35"><i></i><b>Appel de départ</b></span><span class="pl-tache" data-a="0.35" data-b="1"><i></i><b>Plan et devis</b></span></div></div><div class="pl-ligne"><span class="mono">Design</span><div class="pl-piste"><span class="pl-tache" data-a="1" data-b="1.45"><i></i><b>Direction visuelle</b></span><span class="pl-tache" data-a="1.4" data-b="2"><i></i><b>Pages</b></span><span class="pl-tache" data-a="1.8" data-b="2.3"><i></i><b>Animations</b></span></div></div><div class="pl-ligne"><span class="mono">Code</span><div class="pl-piste"><span class="pl-tache" data-a="2" data-b="2.7"><i></i><b>Interface</b></span><span class="pl-tache" data-a="2.5" data-b="3"><i></i><b>Interactions</b></span><span class="pl-tache" data-a="2.1" data-b="3.6"><i></i><b>Lien de test</b></span></div></div><div class="pl-ligne"><span class="mono">Contenu</span><div class="pl-piste"><span class="pl-tache" data-a="1.6" data-b="2.4"><i></i><b>Textes</b></span><span class="pl-tache" data-a="2.2" data-b="2.8"><i></i><b>Images</b></span></div></div><div class="pl-ligne"><span class="mono">Sécurité</span><div class="pl-piste"><span class="pl-tache" data-a="3" data-b="3.5"><i></i><b>Contrôle complet</b></span><span class="pl-tache" data-a="3.5" data-b="4"><i></i><b>Suivi</b></span></div></div>
+          <span class="pl-curseur" id="pl-curseur" aria-hidden="true"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="formules" id="formules" data-scene="formules">
+    <div class="cadre">
+      <div class="services-tete"><p class="mono">05 / Formules</p><p class="mono">3 façons de travailler · sur devis</p></div>
+      <div class="formules-tete"><h2 class="titre-section">Choisissez <em>votre rythme</em></h2><p>Un projet ponctuel, un studio au mois, ou un développement sur mesure. Une seule équipe dans tous les cas.</p></div>
+      <div class="cartes-formules">
+        <article class="formule">
+          <p class="mono">Formule 01 · Projet</p>
+          <div class="mini mini-etapes" aria-hidden="true"><div class="mini-tete"><span>Du plan à la mise en ligne</span><span class="mini-jour">Étape <b>1</b> / 4</span></div><div class="mini-barres"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="mini-noms"><span>Plan</span><span>Design</span><span>Code</span><span>En ligne</span></div></div>
+          <h3>Site</h3>
+          <p class="prix">Sur devis <span>après un appel</span></p>
+          <p class="resume">Un site vitrine ou une page de lancement, conçu, codé et mis en ligne.</p>
+          <ul><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.4l4.4 4.4L19 7.2"/></svg>Appel de cadrage et plan du site</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.4l4.4 4.4L19 7.2"/></svg>Design à vos couleurs</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.4l4.4 4.4L19 7.2"/></svg>Codé, testé, sécurisé, mis en ligne</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.4l4.4 4.4L19 7.2"/></svg>Deux séries de retouches</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.4l4.4 4.4L19 7.2"/></svg>Code et accès remis</li></ul>
+          <a class="btn-pilule" href="#contact">Demander un devis <span class="rond"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="fleche"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg></span></a>
+        </article><article class="formule accent">
+          <p class="mono">Formule 02 · Mensuel</p>
+          <div class="mini mini-file" aria-hidden="true"><div class="mini-tete"><span>Une demande à la fois</span><span>File</span></div><div class="mini-cols"><div><b>En cours</b><span class="tache">Nouvelle page</span></div><div><b>Fait</b><span class="tache">Mise à jour</span><span class="tache">Photo d’accueil</span></div></div></div>
+          <h3>Suivi</h3>
+          <p class="prix">Sur devis <span>après un appel</span></p>
+          <p class="resume">Votre studio au mois : une demande à la fois, traitée dans l’ordre, sans engagement long.</p>
+          <ul><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.4l4.4 4.4L19 7.2"/></svg>Demandes illimitées, une à la fois</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.4l4.4 4.4L19 7.2"/></svg>Mises à jour et sauvegardes</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.4l4.4 4.4L19 7.2"/></svg>Surveillance de sécurité</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.4l4.4 4.4L19 7.2"/></svg>Petites évolutions et contenus</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.4l4.4 4.4L19 7.2"/></svg>Un interlocuteur direct</li></ul>
+          <a class="btn-pilule" href="#contact">Parler du suivi <span class="rond"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="fleche"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg></span></a>
+        </article><article class="formule">
+          <p class="mono">Formule 03 · Sur mesure</p>
+          <div class="mini mini-modules" aria-hidden="true"><div class="mini-tete"><span>Assemblé pour vous</span><span>Modules</span></div><div class="mini-grille"><span>Comptes</span><span>Paiement</span><span>Agenda</span><span>IA</span><span>Tableau</span><span>Sécurité</span></div></div>
+          <h3>Projet métier</h3>
+          <p class="prix">Sur devis <span>après un appel</span></p>
+          <p class="resume">Application, logiciel métier, boutique ou assistant IA. Chiffré après un appel.</p>
+          <ul><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.4l4.4 4.4L19 7.2"/></svg>Tout ce qu’inclut la formule Site</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.4l4.4 4.4L19 7.2"/></svg>Comptes, données, paiements</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.4l4.4 4.4L19 7.2"/></svg>Automatisations et IA</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.4l4.4 4.4L19 7.2"/></svg>Audit de sécurité dédié</li></ul>
+          <a class="btn-pilule" href="#contact">Décrire mon projet <span class="rond"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="fleche"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg></span></a>
+        </article>
+      </div>
+      <div class="appel"><p><b>Pas sûr de la formule ?</b> Un appel de quinze minutes suffit pour y voir clair.</p><a class="btn-pilule btn-pilule--creme" href="tel:+33751635223">Appeler le studio <span class="rond"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6.6 3.4h2.6l1.6 4.2-2 1.3a10.6 10.6 0 0 0 6.3 6.3l1.3-2 4.2 1.6v2.6a2 2 0 0 1-2.2 2A16.6 16.6 0 0 1 4.6 5.6a2 2 0 0 1 2-2.2z"/></svg></span></a></div>
+    </div>
+  </section>
+
+  <section class="faq" id="faq" data-scene="faq">
+    <div class="cadre faq-grille">
+      <div><p class="mono">06 / Questions</p><h2 class="titre-section">Questions <em>fréquentes</em></h2></div>
+      <div class="faq-liste"><details><summary><span>Combien coûte un site ?</span><i aria-hidden="true"></i></summary><p>Chaque projet est chiffré après un appel, avec un devis ferme et écrit. Pas de surprise en cours de route : ce qui n’est pas dans le devis n’est pas facturé sans votre accord.</p></details><details><summary><span>Le code m’appartient-il ?</span><i aria-hidden="true"></i></summary><p>Oui. Le code, les fichiers, le nom de domaine et les comptes sont à votre nom. Un autre prestataire peut reprendre le projet demain.</p></details><details><summary><span>Pouvez-vous reprendre un site existant ?</span><i aria-hidden="true"></i></summary><p>Oui. On commence par un état des lieux : performance, sécurité, référencement. Ensuite on vous dit franchement s’il vaut mieux corriger ou refaire.</p></details><details><summary><span>Travaillez-vous hors de Marseille ?</span><i aria-hidden="true"></i></summary><p>Le studio est à Marseille et travaille surtout avec Marseille et Aix-en-Provence. Les rendez-vous peuvent aussi se faire en visio.</p></details><details><summary><span>Que contient le contrôle de sécurité ?</span><i aria-hidden="true"></i></summary><p>Certificats, en-têtes de sécurité, droits d’accès, dépendances, formulaires et sauvegardes. Vous recevez un rapport lisible avant la mise en ligne.</p></details></div>
+    </div>
+  </section>
+
+  <section class="contact" id="contact" data-scene="contact">
+    <div class="cadre">
+      <div class="services-tete"><p class="mono">07 / Contact</p><p class="mono">Réponse sous un jour ouvré</p></div>
+      <div class="contact-grille">
+        <div class="contact-gauche"><h2>Dites-nous ce que vous construisez. <em>On répond nous-mêmes.</em></h2>
+          <div class="direct"><a href="tel:+33751635223"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6.6 3.4h2.6l1.6 4.2-2 1.3a10.6 10.6 0 0 0 6.3 6.3l1.3-2 4.2 1.6v2.6a2 2 0 0 1-2.2 2A16.6 16.6 0 0 1 4.6 5.6a2 2 0 0 1 2-2.2z"/></svg>07 51 63 52 23</a><a href="mailto:contact@nodea.fr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5.2" width="18" height="13.6" rx="2.4"/><path d="M3.8 6.6l8.2 6.2 8.2-6.2"/></svg>contact@nodea.fr</a></div></div>
+        <form class="carte-form" id="formulaire" action="mailto:contact@nodea.fr" method="post" enctype="text/plain" data-email="contact@nodea.fr">
+          <div class="form-cols">
+            <div class="form-col">
+              <div class="champ"><label for="f-nom">Nom</label><input id="f-nom" name="nom" autocomplete="name" required></div>
+              <div class="champ"><label for="f-contact">Téléphone ou e-mail</label><input id="f-contact" name="contact" required></div>
+              <fieldset class="choix"><legend>Votre projet</legend><label><input type="radio" name="objet" value="Site" checked><span>Site</span></label><label><input type="radio" name="objet" value="Application"><span>Application</span></label><label><input type="radio" name="objet" value="Sécurité"><span>Sécurité</span></label><label><input type="radio" name="objet" value="IA"><span>IA</span></label><label><input type="radio" name="objet" value="Autre"><span>Autre</span></label></fieldset>
+              <fieldset class="choix"><legend>Quand ?</legend><label><input type="radio" name="quand" value="Dès que possible" checked><span>Dès que possible</span></label><label><input type="radio" name="quand" value="Dans 1 à 3 mois"><span>Dans 1 à 3 mois</span></label><label><input type="radio" name="quand" value="Je me renseigne"><span>Je me renseigne</span></label></fieldset>
+            </div>
+            <div class="form-col">
+              <div class="champ champ-grand"><label for="f-message">Ce que vous voulez obtenir</label><textarea id="f-message" name="message" required></textarea></div>
+            </div>
+          </div>
+          <div class="form-pied"><p class="rgpd">Vos informations servent uniquement à vous répondre. <a href="confidentialite/">Confidentialité</a></p><button class="btn-pilule" type="submit">Préparer l’e-mail <span class="rond"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="fleche"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg></span></button></div>
+        </form>
+      </div>
+    </div>
+  </section>
 </main>
-<footer class="pied">
-  <div class="contenu">
+
+<footer class="pied-v2" data-scene="pied">
+  <div class="cadre">
+    <div class="services-tete"><p class="mono">NODEA · Studio</p><p class="mono">Développement et cybersécurité</p></div>
     <div class="pied-grille">
-      <div>
-        <a class="marque" href="./" aria-label="NODEA, accueil"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
-  <rect x="4" y="4" width="92" height="92" rx="24" fill="#14324A"/>
-  <path d="M31 31 V69 M31 31 L69 69 M69 69 V31" stroke="#9CC6E6" stroke-width="7.5" stroke-linecap="round" fill="none"/>
-  <circle cx="31" cy="31" r="8" fill="#FFFFFF"/><circle cx="69" cy="69" r="8" fill="#FFFFFF"/>
-  <circle cx="31" cy="69" r="8" fill="#3A9A6E"/><circle cx="69" cy="31" r="8" fill="#3A9A6E"/>
-</svg><span>NODEA</span></a>
-        <p class="devise">On conçoit, on code, on sécurise. <em>Tout est fait maison.</em></p>
-        <p>Studio de développement et de cybersécurité basé à Marseille.</p>
-      </div>
-      <div>
-        <h2>Créer</h2>
-        <ul><li><a href="services/sites-web/">Sites web</a></li><li><a href="services/applications/">Applications</a></li><li><a href="services/e-commerce/">E-commerce</a></li><li><a href="services/bornes/">Bornes</a></li><li><a href="services/automatisation/">Automatisation</a></li></ul>
-      </div>
-      <div>
-        <h2>Sécuriser et faire grandir</h2>
-        <ul><li><a href="services/ia-sur-mesure/">IA sur mesure</a></li><li><a href="services/cybersecurite/">Cybersécurité</a></li><li><a href="services/maintenance/">Maintenance</a></li><li><a href="services/design-motion-3d/">Design et 3D</a></li><li><a href="services/visibilite/">Visibilité</a></li><li><a href="services/conseil/">Conseil</a></li></ul>
-      </div>
-      <div>
-        <h2>Nous joindre</h2>
-        <ul>
-          <li><a href="tel:+33751635223">07 51 63 52 23</a></li>
-          <li><a href="mailto:contact@nodea.fr">contact@nodea.fr</a></li>
-          <li>Marseille et Aix-en-Provence</li>
-          <li><a href="contact/">Demander un audit rapide</a></li>
-        </ul>
-      </div>
+      <div><p class="pied-question">Un projet en tête ?</p><a class="pied-mail" href="mailto:contact@nodea.fr">contact@nodea.fr <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="fleche"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg></a></div>
+      <nav class="pied-cols" aria-label="Pied de page">
+        <div><p class="mono">Studio</p><a href="#realisations">Réalisations</a><a href="#services">Services</a><a href="#methode">Méthode</a><a href="#formules">Formules</a><a href="a-propos/">À propos</a></div>
+        <div><p class="mono">Domaines</p><a href="services/sites-web/">Sites web</a><a href="services/applications/">Applications</a><a href="services/e-commerce/">E-commerce</a><a href="services/bornes/">Bornes</a><a href="services/automatisation/">Automatisation</a></div>
+        <div><p class="mono">Contact</p><a href="tel:+33751635223">07 51 63 52 23</a><a href="mailto:contact@nodea.fr">E-mail</a><span>Marseille</span></div>
+      </nav>
     </div>
-    <div class="pied-bas">
-      <span>© 2026 NODEA, marque de NEXORA WEB. Site conçu et codé par NODEA.</span>
-      <span><a href="mentions-legales/">Mentions légales</a> · <a href="confidentialite/">Confidentialité</a></span>
-    </div>
+    <div class="pied-bas"><span>© 2026 NODEA · NEXORA WEB</span><span><a href="mentions-legales/">Mentions légales</a> · <a href="confidentialite/">Confidentialité</a></span><a href="#principal">Haut de page ↑</a></div>
   </div>
 </footer>
+<div class="vitesse mono" aria-hidden="true">Défilement <b id="vitesse">0000</b> px/s</div>
 </body>
 </html>
