@@ -101,12 +101,41 @@
     ['qualiopi', 'Qualiopi'], ['facturation', 'Facturation'], ['paie', 'Paie'], ['assistant', 'Assistant'], ['journal', 'Journal']
   ];
 
+  /* Un outil seul (outils/<nom>/) ou le tout-en-un (gestion/) */
+  var R = racine.getAttribute('data-racine') || '../';
+  var OUTILS = {
+    programmation: { nom: 'Planning', detail: 'Programmation des formations', couleur: '#0E7C86', vues: ['planning'] },
+    dossiers: { nom: 'Dossiers', detail: 'Inscriptions et dossiers stagiaires', couleur: '#3D4DB7', vues: ['inscriptions', 'stagiaires'] },
+    qualiopi: { nom: 'Qualiopi', detail: 'Preuves et classeur d\'audit', couleur: '#2E7D32', vues: ['qualiopi'] },
+    facturation: { nom: 'Factures', detail: 'Devis, factures et relances', couleur: '#B23A48', vues: ['facturation'] },
+    paie: { nom: 'Paie', detail: 'Variables de paie vers Sage', couleur: '#9A5B00', vues: ['paie'] },
+    assistant: { nom: 'Assistant', detail: 'Questions sur vos dossiers', couleur: '#14213D', vues: ['assistant'] }
+  };
+  var OUTIL = OUTILS[racine.getAttribute('data-outil')] || null;
+  var OUTIL_DE = {}; Object.keys(OUTILS).forEach(function (k) { OUTILS[k].vues.forEach(function (v) { OUTIL_DE[v] = k; }); });
+  function permis(v) { return !OUTIL || OUTIL.vues.indexOf(v) > -1; }
+  function versAutreOutil(v, extra) { location.href = R + 'outils/' + (OUTIL_DE[v] || '') + '/' + (extra || '') + '#' + v; }
+
+  function rendreOutil() {
+    var c = compteurs();
+    var badges = { inscriptions: c.dem, facturation: c.retard, paie: c.anomalies, stagiaires: c.msgs };
+    var noms = {}; MENU.forEach(function (m) { noms[m[0]] = m[1]; });
+    racine.className = 'gestion-app outil-seul';
+    racine.style.setProperty('--outil', OUTIL.couleur);
+    var barre = '<header class="o-barre"><div class="o-nom"><span class="o-pastille" aria-hidden="true"></span><div><b>INESA ' + OUTIL.nom + '</b><span>' + OUTIL.detail + '</span></div></div>' +
+      (OUTIL.vues.length > 1 ? '<nav class="o-onglets" aria-label="Sections">' + OUTIL.vues.map(function (v) { var b = badges[v] ? ' <span class="compteur">' + badges[v] + '</span>' : ''; return '<a href="#' + v + '"' + (vueCourante === v ? ' aria-current="page"' : '') + '>' + noms[v] + b + '</a>'; }).join('') + '</nav>' : '') +
+      '<div class="o-liens"><span class="o-etat"><span class="connexion-ok"></span>Serveur INESA</span><a href="' + R + 'outils/">Tous les outils</a></div></header>';
+    racine.innerHTML = barre + '<div class="g-main" id="g-main">' + VUES[vueCourante]() + '</div>';
+    if (vueCourante === 'assistant') { var ch = document.getElementById('chat'); if (ch) ch.scrollTop = ch.scrollHeight; }
+  }
+
   function rendre() {
+    if (OUTIL) return rendreOutil();
     var c = compteurs();
     var badges = { inscriptions: c.dem, facturation: c.retard, paie: c.anomalies, stagiaires: c.msgs };
     var cote = '<aside class="g-cote"><div class="g-marque"><span class="logo-pastilles" aria-hidden="true">' + Object.keys(I.DOMAINES).map(function (k) { return '<i style="background:' + I.DOMAINES[k].couleur + '"></i>'; }).join('') + '</span><div><b>INESA</b><br><span>Gestion</span></div></div>' +
       '<nav aria-label="Outils"><ul>' + MENU.map(function (m) { var b = badges[m[0]] ? '<span class="compteur">' + badges[m[0]] + '</span>' : ''; return '<li><a href="#' + m[0] + '"' + (vueCourante === m[0] ? ' aria-current="page"' : '') + '>' + m[1] + b + '</a></li>'; }).join('') + '</ul></nav>' +
-      '<div class="bas"><p style="margin:0 0 .6rem;line-height:1.5"><span class="connexion-ok"></span>Serveur INESA en ligne<br><span class="connexion-ok"></span>PC du bureau relié (extension)<br><span class="connexion-ok"></span>Sage relié par API</p><p style="margin:0 0 .4rem">Connectée : Sihem</p><p style="margin:0 0 .4rem"><a href="../index.html">Voir le site</a> · <a href="../espace/">Espace stagiaire</a></p><button type="button" data-reinit-g>Remettre la démo à zéro</button></div></aside>';
+      '<div class="bas"><p style="margin:0 0 .6rem;line-height:1.5"><span class="connexion-ok"></span>Serveur INESA en ligne<br><span class="connexion-ok"></span>PC du bureau relié (extension)<br><span class="connexion-ok"></span>Sage relié par API</p><p style="margin:0 0 .4rem">Connectée : Sihem</p><p style="margin:0 0 .4rem"><a href="' + R + 'index.html">Voir le site</a> · <a href="' + R + 'outils/">Outils séparés</a></p><button type="button" data-reinit-g>Remettre la démo à zéro</button></div></aside>';
     var h = VUES[vueCourante]();
     racine.innerHTML = cote + '<div class="g-main" id="g-main">' + h + '</div>';
     if (vueCourante === 'assistant') { var ch = document.getElementById('chat'); if (ch) ch.scrollTop = ch.scrollHeight; }
@@ -246,7 +275,7 @@
           '<div><p style="font-size:.95rem;margin:0 0 .4rem"><strong>Attentes :</strong> ' + e(d.besoins || 'non renseignées') + '</p>' + (d.handicap ? '<p class="controle info">Aménagement demandé : ' + e(d.handicap) + '</p>' : '') + ctrl.map(function (c) { return '<p class="controle ko">' + e(c) + '</p>'; }).join('') + '</div></div>' +
           '<div class="actions" style="margin-top:.6rem;align-items:end"><div class="champ" style="margin:0"><label for="ses-' + d.id + '">Inscrire sur la session</label><select id="ses-' + d.id + '">' + autres.map(function (x) { var n = I.inscrits(db, x.id).length; return '<option value="' + x.id + '"' + (x.id === d.sessionId ? ' selected' : '') + '>' + I.periode(x) + ' (' + n + '/' + x.places + ')</option>'; }).join('') + '<option value="">Parcours individuel, date à fixer</option></select></div>' +
           '<button class="btn petit" data-valider-dem="' + d.id + '">Entretien fait, inscrire</button><button class="btn petit second" data-refuser-dem="' + d.id + '">Classer sans suite</button></div></div>';
-      }).join('') : '<div class="carte"><p class="vide">Aucune demande en attente. Les prochaines arriveront du site.</p><a class="btn petit second" href="../inscription.html" target="_blank">Tester le formulaire du site</a></div>') +
+      }).join('') : '<div class="carte"><p class="vide">Aucune demande en attente. Les prochaines arriveront du site.</p><a class="btn petit second" href="' + R + 'inscription.html" target="_blank">Tester le formulaire du site</a></div>') +
       (faites.length ? '<div class="carte"><h2 style="font-size:1.1rem">Traitées</h2><table class="tableau"><tbody>' + faites.map(function (d) { return '<tr><td>' + e(d.prenom + ' ' + d.nom) + '</td><td>' + e(nomCourt(I.formation(d.formationId))) + '</td><td>' + (d.statut === 'inscrit' ? '<span class="etiquette ok">Inscrit</span>' : '<span class="etiquette neutre">Sans suite</span>') + '</td></tr>'; }).join('') + '</tbody></table></div>' : '');
   };
 
@@ -433,9 +462,11 @@
   racine.addEventListener('click', function (ev) {
     var t = ev.target, b;
     if (t.closest('[data-reinit-g]')) { db = I.reinitialiser(); brouillon = selection = ficheOuverte = mailFacture = null; rendre(); toast('Démo remise à zéro'); return; }
+    if ((b = t.closest('[data-fiche]')) && !permis('stagiaires')) { ev.preventDefault(); versAutreOutil('stagiaires', '?fiche=' + b.getAttribute('data-fiche')); return; }
     if ((b = t.closest('[data-fiche]'))) { ev.preventDefault(); ficheOuverte = b.getAttribute('data-fiche'); vueCourante = 'stagiaires'; history.replaceState(null, '', '#stagiaires'); rendre(); window.scrollTo(0, 0); return; }
     if ((b = t.closest('[data-ouvrir-session]'))) {
       ev.preventDefault(); var sid = b.getAttribute('data-ouvrir-session');
+      if (!permis('planning')) { versAutreOutil('planning'); return; }
       if (sid === 'brouillon') return;
       selection = sid; brouillon = null; var ss = session(sid); if (ss) moisAffiche = ss.debut.slice(0, 7);
       vueCourante = 'planning'; history.replaceState(null, '', '#planning'); rendre(); var pn = document.getElementById('panneau'); if (pn && window.innerWidth < 1200) pn.scrollIntoView(); return;
@@ -565,7 +596,9 @@
 
   function lireHash() {
     var h = location.hash.slice(1);
-    vueCourante = MENU.some(function (m) { return m[0] === h; }) ? h : 'aujourdhui';
+    vueCourante = MENU.some(function (m) { return m[0] === h; }) ? h : (OUTIL ? OUTIL.vues[0] : 'aujourdhui');
+    if (!permis(vueCourante)) { if (OUTIL_DE[vueCourante]) { versAutreOutil(vueCourante); return; } vueCourante = OUTIL.vues[0]; }
+    var qf = new URLSearchParams(location.search).get('fiche'); if (qf && vueCourante === 'stagiaires' && !ficheOuverte) { ficheOuverte = qf; history.replaceState(null, '', location.pathname + '#stagiaires'); return rendre(); }
     if (vueCourante !== 'stagiaires') ficheOuverte = null;
     db = I.charger();
     rendre(); window.scrollTo(0, 0);
