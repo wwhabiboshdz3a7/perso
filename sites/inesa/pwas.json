@@ -1,0 +1,82 @@
+[
+  {
+    "id": "espace",
+    "nom": "INESA Mon espace",
+    "court": "Mon espace",
+    "couleur": "#0A6FA6",
+    "lettre": "E",
+    "dossier": "/espace"
+  },
+  {
+    "id": "gestion",
+    "nom": "INESA Gestion",
+    "court": "INESA",
+    "couleur": "#14213D",
+    "lettre": "I",
+    "dossier": "/gestion"
+  },
+  {
+    "id": "programmation",
+    "nom": "INESA Planning",
+    "court": "Planning",
+    "couleur": "#0E7C86",
+    "lettre": "P",
+    "dossier": "/outils/programmation"
+  },
+  {
+    "id": "dossiers",
+    "nom": "INESA Dossiers",
+    "court": "Dossiers",
+    "couleur": "#3D4DB7",
+    "lettre": "D",
+    "dossier": "/outils/dossiers"
+  },
+  {
+    "id": "qualiopi",
+    "nom": "INESA Qualiopi",
+    "court": "Qualiopi",
+    "couleur": "#2E7D32",
+    "lettre": "Q",
+    "dossier": "/outils/qualiopi"
+  },
+  {
+    "id": "facturation",
+    "nom": "INESA Factures",
+    "court": "Factures",
+    "couleur": "#B23A48",
+    "lettre": "F",
+    "dossier": "/outils/facturation"
+  },
+  {
+    "id": "paie",
+    "nom": "INESA Paie",
+    "court": "Paie",
+    "couleur": "#9A5B00",
+    "lettre": "€",
+    "dossier": "/outils/paie"
+  },
+  {
+    "id": "assistant",
+    "nom": "INESA Assistant",
+    "court": "Assistant",
+    "couleur": "#5B3E96",
+    "lettre": "A",
+    "dossier": "/outils/assistant"
+  },
+  {
+    "id": "poste",
+    "nom": "INESA Poste du bureau",
+    "court": "Poste",
+    "couleur": "#2B3A5A",
+    "lettre": "PC",
+    "dossier": "/poste"
+  },
+  {
+    "id": "appli",
+    "nom": "INESA Demandes",
+    "court": "Demandes",
+    "couleur": "#14213D",
+    "lettre": "→",
+    "dossier": "/appli"
+  }
+]

@@ -11,14 +11,14 @@
 <link rel="stylesheet" href="../assets/css/site.css">
 <link rel="stylesheet" href="../assets/css/app.css">
 <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
-
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2B3A5A"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Poste"><link rel="apple-touch-icon" href="icone-180.png">
 </head>
 <body class="app-gestion">
 <a class="evitement" href="#contenu">Aller au contenu</a>
 <div class="demo" role="note"><div class="cadre"><span>Maquette de démonstration. Dates, durées et stagiaires sont des exemples.</span><span><a href="../outils/">Voir les outils de gestion</a> · <button type="button" data-reinit>Remettre la démo à zéro</button></span></div></div>
 
 <main id="contenu">
-<div class="poste" id="poste"></div>
+<div class="poste" id="poste"></div><script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}</script>
 </main>
 
 <script src="../assets/js/donnees.js"></script>

@@ -241,3 +241,15 @@
 .action .etat { font-size: .85rem; font-weight: 700; white-space: nowrap; }
 .gros-bouton { width: 100%; font-size: 1.2rem; padding: 1.2rem; border-radius: 16px; margin: .4rem 0 1.4rem; }
 .mobile h2 { font-size: 1.05rem; font-family: var(--texte); letter-spacing: 0; color: var(--gris); margin: 1.4rem 0 .6rem; }
+@media (max-width: 700px) {
+  .demo .cadre > span:first-child { display: none; }
+  .demo .cadre { justify-content: flex-end; font-size: .8rem; }
+  .o-barre { padding: .7rem 1rem; gap: .6rem; }
+  .o-nom b { font-size: 1.2rem; }
+  .o-nom span, .o-liens .o-etat { display: none; }
+  .o-pastille { width: 1.8rem; height: 1.8rem; }
+  .o-pastille::after { inset: .45rem; }
+  .g-main h1 { font-size: 1.5rem; }
+  .g-tete { margin-bottom: 1rem; }
+}
+@media (display-mode: standalone) { body { padding-top: env(safe-area-inset-top); } }
