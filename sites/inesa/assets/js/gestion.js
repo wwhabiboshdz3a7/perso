@@ -98,7 +98,7 @@
   /* ---------- Rendu général ---------- */
   var MENU = [
     ['aujourdhui', 'Aujourd\'hui'], ['planning', 'Programmation'], ['inscriptions', 'Inscriptions'], ['stagiaires', 'Stagiaires et dossiers'],
-    ['qualiopi', 'Qualiopi'], ['facturation', 'Facturation'], ['paie', 'Paie'], ['assistant', 'Assistant'], ['journal', 'Journal']
+    ['qualiopi', 'Qualiopi'], ['facturation', 'Facturation'], ['paie', 'Paie'], ['assistant', 'Assistant'], ['whatsapp', 'Assistant WhatsApp'], ['journal', 'Journal']
   ];
 
   /* Un outil seul (outils/<nom>/) ou le tout-en-un (gestion/) */
@@ -135,10 +135,11 @@
     var badges = { inscriptions: c.dem, facturation: c.retard, paie: c.anomalies, stagiaires: c.msgs };
     var cote = '<aside class="g-cote"><div class="g-marque"><span class="logo-pastilles" aria-hidden="true">' + Object.keys(I.DOMAINES).map(function (k) { return '<i style="background:' + I.DOMAINES[k].couleur + '"></i>'; }).join('') + '</span><div><b>INESA</b><br><span>Gestion</span></div></div>' +
       '<nav aria-label="Outils"><ul>' + MENU.map(function (m) { var b = badges[m[0]] ? '<span class="compteur">' + badges[m[0]] + '</span>' : ''; return '<li><a href="#' + m[0] + '"' + (vueCourante === m[0] ? ' aria-current="page"' : '') + '>' + m[1] + b + '</a></li>'; }).join('') + '</ul></nav>' +
-      '<div class="bas"><p style="margin:0 0 .6rem;line-height:1.5"><span class="connexion-ok"></span>Serveur INESA en ligne<br><span class="connexion-ok"></span>PC du bureau relié (extension)<br><span class="connexion-ok"></span>Sage relié par API</p><p style="margin:0 0 .4rem">Connectée : Sihem</p><p style="margin:0 0 .4rem"><a href="' + R + 'index.html">Voir le site</a> · <a href="' + R + 'outils/">Outils séparés</a></p><button type="button" data-reinit-g>Remettre la démo à zéro</button></div></aside>';
+      '<div class="bas"><p style="margin:0 0 .6rem;line-height:1.5"><span class="connexion-ok"></span>Serveur INESA en ligne<br><span class="connexion-ok"></span>PC du bureau relié (extension)<br><span class="connexion-ok"></span>Sage relié par API</p><p style="margin:0 0 .4rem">Connectée : Sihem</p><p style="margin:0 0 .4rem"><a href="' + R + 'index.html">Voir le site</a> · <a href="' + R + 'poste/" target="_blank">Poste du bureau</a></p><button type="button" data-reinit-g>Remettre la démo à zéro</button></div></aside>';
     var h = VUES[vueCourante]();
     racine.innerHTML = cote + '<div class="g-main" id="g-main">' + h + '</div>';
     if (vueCourante === 'assistant') { var ch = document.getElementById('chat'); if (ch) ch.scrollTop = ch.scrollHeight; }
+    if (vueCourante === 'whatsapp') { var wf = document.getElementById('wa-fil'); if (wf) wf.scrollTop = wf.scrollHeight; majWaEtat(); }
   }
 
   function tete(titre, sous, droite) { return '<div class="g-tete"><div><h1>' + titre + '</h1>' + (sous ? '<p>' + sous + '</p>' : '') + '</div>' + (droite || '') + '</div>'; }
@@ -436,6 +437,86 @@
       '<p class="discret" style="margin:.8rem 0 0">Démo : les réponses sont calculées à partir de la base. Version réelle : notre modèle perso, sur le serveur en ligne d\'INESA, relié à son PC par l\'extension.</p></div>';
   };
 
+
+  /* ---------- Assistant WhatsApp ---------- */
+  var wa = [{ de: 'bot', txt: 'Bonjour Sihem. Écrivez-moi ici comme à un collègue. Je peux préparer une convocation, une feuille d\'émargement, une facture ou une attestation : le PC du bureau la fabrique et je vous l\'envoie ici. Je réponds aussi aux questions sur les dossiers.', t: heure() }];
+  var waRelais = null, waPosteVu = false, waAttente = {}, waEtat = '';
+  function heure() { return new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); }
+  function codePoste() { return localStorage.getItem('inesa-gestion-poste') || localStorage.getItem('inesa-poste-code') || ''; }
+  function waConnecter() {
+    var c = codePoste(); if (!c || !window.INESA_RELAIS) return;
+    if (waRelais) waRelais.fermer();
+    waPosteVu = false;
+    waRelais = INESA_RELAIS.ouvrir(c, 'whatsapp-' + Math.random().toString(36).slice(2, 7), function (m) {
+      if (m.type === 'present') { waPosteVu = true; majWaEtat(); }
+      if (m.type === 'fait' || m.type === 'erreur') {
+        waPosteVu = true; var a = waAttente[m.ref]; if (!a) return; clearTimeout(a.minuteur); delete waAttente[m.ref];
+        if (m.type === 'fait') waAjouter({ de: 'bot', doc: { fichier: m.fichier, pages: m.pages, ou: 'PC du bureau', req: a.req } });
+        else waAjouter({ de: 'bot', txt: m.txt });
+        noter('WhatsApp : ' + (m.fichier || 'demande') + ' créé sur le PC et envoyé à Sihem', 'Assistant');
+        sauver();
+      }
+    }, function (e) { waEtat = e; majWaEtat(); });
+    setTimeout(function () { waRelais.envoyer({ type: 'bonjour' }); }, 600);
+  }
+  function majWaEtat() {
+    var el = document.getElementById('wa-etat'); if (!el) return;
+    el.className = 'etat-relais ' + (waPosteVu ? 'ok' : waEtat === 'ko' ? 'ko' : '');
+    el.querySelector('span').textContent = waPosteVu ? 'PC du bureau relié' : codePoste() ? 'PC du bureau pas encore vu' : 'Aucun PC relié';
+  }
+  function waAjouter(m) { m.t = heure(); wa.push(m); if (vueCourante === 'whatsapp') { var f = document.getElementById('wa-fil'); if (f) { f.insertAdjacentHTML('beforeend', bulle(m)); f.scrollTop = f.scrollHeight; } } }
+  function bulle(m) {
+    if (m.doc) return '<div class="wa-b bot"><button class="wa-doc" data-wa-ouvrir="' + e(JSON.stringify(m.doc.req)) + '"><span class="wa-pdf">PDF</span><span><strong>' + e(m.doc.fichier) + '</strong><br><small>' + m.doc.pages + ' page' + (m.doc.pages > 1 ? 's' : '') + ', créé sur le ' + e(m.doc.ou) + '</small></span></button><small class="wa-h">' + m.t + '</small></div>';
+    return '<div class="wa-b ' + (m.de === 'moi' ? 'moi' : 'bot') + '">' + (m.html || e(m.txt)) + '<small class="wa-h">' + m.t + (m.de === 'moi' ? ' ✓✓' : '') + '</small></div>';
+  }
+  function sansAccent(t) { return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+  function comprendre(q) {
+    var t = sansAccent(q);
+    var st = db.stagiaires.filter(function (s) { return t.indexOf(sansAccent(s.nom)) > -1 || t.indexOf(sansAccent(s.prenom)) > -1; })[0];
+    if (/convocation/.test(t)) return st ? { doc: 'convocation', stagiaireId: st.id, libelle: 'Convocation de ' + st.prenom + ' ' + st.nom } : { manque: 'De quel stagiaire ? Par exemple : « convocation Ferrer ».' };
+    if (/attestation/.test(t)) return st ? { doc: 'attestation', stagiaireId: st.id, libelle: 'Attestation de ' + st.prenom + ' ' + st.nom } : { manque: 'De quel stagiaire ? Par exemple : « attestation Haddad ».' };
+    if (/emargement|presence/.test(t)) {
+      var ses = db.sessions.filter(function (s) { if (s.statut === 'annulee' || s.debut < I.AUJOURDHUI) return false; var f = sansAccent(I.formation(s.formationId).titre); return t.split(/\W+/).some(function (m) { return m.length > 4 && f.indexOf(m) > -1; }); }).sort(function (a, b) { return a.debut < b.debut ? -1 : 1; })[0];
+      return ses ? { doc: 'emargement', sessionId: ses.id, libelle: 'Émargement ' + I.formation(ses.formationId).titre.replace(/ : .*/, '') } : { manque: 'Pour quelle formation ? Par exemple : « émargement agent de propreté ».' };
+    }
+    if (/facture/.test(t) && !/retard|impaye|relanc/.test(t)) {
+      var fa = db.factures.filter(function (f) { return t.indexOf(sansAccent(f.id)) > -1 || t.indexOf(f.id.slice(-2)) > -1 && /\d/.test(t) || sansAccent(f.client).split(' ').some(function (m) { return m.length > 4 && t.indexOf(m) > -1; }); })[0];
+      return fa ? { doc: 'facture', factureId: fa.id, libelle: 'Facture ' + fa.id } : { manque: 'Quelle facture ? Par exemple : « facture Lauriers » ou « facture 0042 ».' };
+    }
+    return null;
+  }
+  function waEnvoyer(q) {
+    waAjouter({ de: 'moi', txt: q });
+    var x = comprendre(q);
+    setTimeout(function () {
+      if (!x) { var r = repondre(q).replace(/<button[\s\S]*?<\/button>/g, ''); waAjouter({ de: 'bot', html: r }); return; }
+      if (x.manque) { waAjouter({ de: 'bot', txt: x.manque }); return; }
+      var req = { type: 'demande', doc: x.doc, stagiaireId: x.stagiaireId, sessionId: x.sessionId, factureId: x.factureId, libelle: x.libelle + ' (WhatsApp)', t: Date.now() };
+      waAjouter({ de: 'bot', txt: 'C\'est parti : je demande au PC du bureau de préparer « ' + x.libelle + ' ».' });
+      if (waRelais && codePoste()) {
+        waRelais.envoyer(req);
+        waAttente[req.id] = { req: req, minuteur: setTimeout(function () { delete waAttente[req.id]; secours(req); }, 9000) };
+      } else secours(req);
+    }, 500);
+  }
+  function secours(req) {
+    var r = INESA_PDF.generer(req, db);
+    waAjouter({ de: 'bot', txt: 'Le PC du bureau ne répond pas (page Poste fermée ?). Je l\'ai préparé directement sur le serveur.' });
+    waAjouter({ de: 'bot', doc: { fichier: r.fichier, pages: r.pages, ou: 'serveur INESA', req: req } });
+    noter('WhatsApp : ' + r.fichier + ' créé sur le serveur et envoyé à Sihem', 'Assistant'); sauver();
+  }
+  VUES.whatsapp = function () {
+    if (!waRelais) setTimeout(waConnecter, 0);
+    return tete('Assistant sur WhatsApp', 'Sihem écrit à l\'assistant depuis WhatsApp. Il comprend la demande, fait fabriquer le document par le PC du bureau et le renvoie dans la conversation.') +
+      '<div class="wa-grille"><div class="wa-tel" role="region" aria-label="Conversation WhatsApp avec l\'assistant INESA"><div class="wa-tete"><span class="wa-avatar">I</span><div><b>Assistant INESA</b><small>WhatsApp Business, démo</small></div></div>' +
+      '<div class="wa-fil" id="wa-fil" aria-live="polite">' + wa.map(bulle).join('') + '</div>' +
+      '<div class="wa-suggest">' + ['Convocation Ferrer', 'Émargement agent de propreté', 'Facture Lauriers', 'Attestation Haddad', 'Factures en retard ?', 'Où en est le dossier de Benali ?'].map(function (x) { return '<button type="button" data-wa="' + e(x) + '">' + e(x) + '</button>'; }).join('') + '</div>' +
+      '<form id="f-wa" class="wa-saisie"><label for="wa-q" class="sr">Message</label><input id="wa-q" autocomplete="off" placeholder="Message"><button aria-label="Envoyer">➤</button></form></div>' +
+      '<div class="pile"><div class="carte"><h2 style="font-size:1.1rem">Le chemin d\'un message</h2><ol class="parcours" style="color:#0E7C86"><li><h3 style="color:var(--encre)">Sihem écrit sur WhatsApp</h3><p>Au numéro de l\'assistant INESA, depuis son téléphone.</p></li><li><h3 style="color:var(--encre)">Le serveur INESA comprend</h3><p>Notre modèle perso, sur son serveur loué, lit la demande et retrouve le dossier.</p></li><li><h3 style="color:var(--encre)">Le PC du bureau fabrique le PDF</h3><p>L\'extension remplit le modèle Word et enregistre le PDF dans le dossier du stagiaire.</p></li><li><h3 style="color:var(--encre)">Le PDF revient sur WhatsApp</h3><p>Sihem peut le transférer directement au stagiaire ou à l\'entreprise.</p></li></ol></div>' +
+      '<div class="carte"><h2 style="font-size:1.1rem">PC du bureau</h2><p class="etat-relais" id="wa-etat"><i></i><span>…</span></p><p style="font-size:.95rem">Ouvrez la page <a href="' + R + 'poste/" target="_blank">Poste du bureau</a> sur le PC. Sur un autre appareil, tapez ici son code :</p><form id="f-wa-code" class="formulaire-ligne"><label for="wa-code" class="sr">Code du poste</label><input id="wa-code" value="' + e(codePoste()) + '" placeholder="ABCD-1234"><button class="btn petit">Relier</button></form>' +
+      '<p class="discret" style="margin:.8rem 0 0">Démo : la conversation est simulée ici. Version réelle : API WhatsApp Business de Meta, sur un numéro dédié à INESA.</p></div></div></div>';
+  };
+
   /* ---------- Journal ---------- */
   VUES.journal = function () {
     return tete('Journal', 'Chaque action est horodatée. C\'est aussi une preuve pour l\'audit Qualiopi.') +
@@ -557,6 +638,8 @@
       noter('Fichier d\'import Sage préparé (brouillon) pour ' + db.paie.employeur); sauver(); toast('Fichier préparé. À importer par vous dans Sage.'); return;
     }
     if ((b = t.closest('[data-question]'))) { poser(b.getAttribute('data-question')); return; }
+    if ((b = t.closest('[data-wa]'))) { waEnvoyer(b.getAttribute('data-wa')); return; }
+    if ((b = t.closest('[data-wa-ouvrir]'))) { var rq = JSON.parse(b.getAttribute('data-wa-ouvrir')); var rr = INESA_PDF.generer(rq, db); window.open(URL.createObjectURL(rr.doc.output('blob')), '_blank'); return; }
   });
 
   function poser(q) { chat.push({ q: q }); chat.push({ r: repondre(q) }); rendre(); var i = document.getElementById('chat-q'); if (i) i.focus(); }
@@ -583,6 +666,8 @@
       noter('Session programmée : « ' + I.formation(b.formationId).titre + ' », ' + I.periode(b) + ', ' + I.formateur(b.formateurId).nom + ', ' + b.salle + '. Publiée sur le site.');
       brouillon = null; selection = n; sauver(); rendre(); toast('Session programmée et publiée sur le site'); return;
     }
+    if (f.id === 'f-wa') { var wq = document.getElementById('wa-q'); var v = wq.value.trim(); if (v) { wq.value = ''; waEnvoyer(v); } wq.focus(); return; }
+    if (f.id === 'f-wa-code') { var cv = document.getElementById('wa-code').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (cv.length === 8) { localStorage.setItem('inesa-gestion-poste', cv.slice(0, 4) + '-' + cv.slice(4)); waConnecter(); toast('PC relié'); } else toast('Le code a 8 caractères'); return; }
     if (f.id === 'f-chat') { var q = document.getElementById('chat-q').value.trim(); if (q) poser(q); return; }
     if (f.hasAttribute('data-repondre')) {
       var st = stagiaire(f.getAttribute('data-repondre')), inp = f.querySelector('input'), txt = inp.value.trim(); if (!txt) return;

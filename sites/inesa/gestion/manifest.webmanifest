@@ -1,14 +1,14 @@
 {
   "id": "./",
   "name": "INESA Gestion",
-  "short_name": "INESA",
+  "short_name": "INESA Gestion",
   "description": "Outil interne INESA : planning, inscriptions, dossiers, Qualiopi, facturation, paie.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#F3F5F8",
-  "theme_color": "#14213D",
+  "theme_color": "#0E7C86",
   "lang": "fr",
   "icons": [
     {

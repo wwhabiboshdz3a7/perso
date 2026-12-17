@@ -253,3 +253,26 @@
   .g-tete { margin-bottom: 1rem; }
 }
 @media (display-mode: standalone) { body { padding-top: env(safe-area-inset-top); } }
+
+/* ===== Assistant WhatsApp (démo) ===== */
+.wa-grille { display: grid; grid-template-columns: minmax(0, 26rem) 1fr; gap: 1.4rem; align-items: start; }
+@media (max-width: 1000px) { .wa-grille { grid-template-columns: 1fr; } }
+.wa-tel { background: #EFEAE2; border-radius: 22px; overflow: hidden; border: 1px solid var(--trait); display: flex; flex-direction: column; height: 70vh; min-height: 32rem; }
+.wa-tete { background: #0B5C4E; color: #fff; display: flex; gap: .7rem; align-items: center; padding: .8rem 1rem; }
+.wa-tete b { display: block; }
+.wa-tete small { opacity: .8; font-size: .8rem; }
+.wa-avatar { width: 2.4rem; height: 2.4rem; border-radius: 50%; background: #fff; color: #0B5C4E; display: grid; place-items: center; font-family: var(--titre); font-weight: 800; }
+.wa-fil { flex: 1; overflow-y: auto; padding: 1rem .8rem; display: flex; flex-direction: column; gap: .45rem; }
+.wa-b { max-width: 85%; padding: .5rem .7rem .3rem; border-radius: 10px; background: #fff; font-size: .95rem; line-height: 1.4; box-shadow: 0 1px 1px rgba(0,0,0,.08); }
+.wa-b.moi { align-self: flex-end; background: #D9FDD3; }
+.wa-b.bot { align-self: flex-start; }
+.wa-b ul { margin: .3rem 0; padding-left: 1.1rem; }
+.wa-h { display: block; text-align: right; font-size: .72rem; color: #667781; margin-top: .15rem; }
+.wa-doc { display: flex; gap: .7rem; align-items: center; background: #F5F6F6; border: 0; border-radius: 8px; padding: .6rem; font: inherit; text-align: left; cursor: pointer; color: var(--encre); width: 100%; }
+.wa-pdf { background: #C8372D; color: #fff; font-weight: 800; font-size: .75rem; border-radius: 4px; padding: .5rem .35rem; }
+.wa-doc small { color: #667781; }
+.wa-suggest { display: flex; gap: .35rem; overflow-x: auto; padding: .4rem .6rem; }
+.wa-suggest button { flex: none; font: inherit; font-size: .82rem; border: 1px solid #cdd6d3; background: #fff; border-radius: 999px; padding: .3rem .7rem; cursor: pointer; color: #0B5C4E; }
+.wa-saisie { display: flex; gap: .5rem; padding: .5rem .6rem .7rem; }
+.wa-saisie input { flex: 1; border: 0; border-radius: 999px; padding: .7rem 1rem; font: inherit; }
+.wa-saisie button { width: 2.8rem; height: 2.8rem; border-radius: 50%; border: 0; background: #0B5C4E; color: #fff; font-size: 1.1rem; cursor: pointer; }
