@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "INESA Gestion",
-  "short_name": "INESA Gestion",
+  "name": "NODEA Formation",
+  "short_name": "NODEA Formation",
   "description": "Outil interne INESA : planning, inscriptions, dossiers, Qualiopi, facturation, paie.",
   "start_url": "./",
   "scope": "./",

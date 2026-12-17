@@ -133,7 +133,7 @@
     if (OUTIL) return rendreOutil();
     var c = compteurs();
     var badges = { inscriptions: c.dem, facturation: c.retard, paie: c.anomalies, stagiaires: c.msgs };
-    var cote = '<aside class="g-cote"><div class="g-marque"><span class="logo-pastilles" aria-hidden="true">' + Object.keys(I.DOMAINES).map(function (k) { return '<i style="background:' + I.DOMAINES[k].couleur + '"></i>'; }).join('') + '</span><div><b>INESA</b><br><span>Gestion</span></div></div>' +
+    var cote = '<aside class="g-cote"><div class="g-marque"><span class="logo-pastilles" aria-hidden="true">' + Object.keys(I.DOMAINES).map(function (k) { return '<i style="background:' + I.DOMAINES[k].couleur + '"></i>'; }).join('') + '</span><div><b>NODEA Formation</b><br><span>Espace INESA</span></div></div>' +
       '<nav aria-label="Outils"><ul>' + MENU.map(function (m) { var b = badges[m[0]] ? '<span class="compteur">' + badges[m[0]] + '</span>' : ''; return '<li><a href="#' + m[0] + '"' + (vueCourante === m[0] ? ' aria-current="page"' : '') + '>' + m[1] + b + '</a></li>'; }).join('') + '</ul></nav>' +
       '<div class="bas"><p style="margin:0 0 .6rem;line-height:1.5"><span class="connexion-ok"></span>Serveur INESA en ligne<br><span class="connexion-ok"></span>PC du bureau relié (extension)<br><span class="connexion-ok"></span>Sage relié par API</p><p style="margin:0 0 .4rem">Connectée : Sihem</p><p style="margin:0 0 .4rem"><a href="' + R + 'index.html">Voir le site</a> · <a href="' + R + 'poste/" target="_blank">Poste du bureau</a></p><button type="button" data-reinit-g>Remettre la démo à zéro</button></div></aside>';
     var h = VUES[vueCourante]();

@@ -106,7 +106,7 @@
 .gestion-app { display: grid; grid-template-columns: 15.5rem minmax(0, 1fr); min-height: calc(100vh - 34px); }
 .g-cote { background: var(--encre); color: #DCE3EE; padding: 1.2rem .9rem; position: sticky; top: 0; height: 100vh; overflow-y: auto; display: flex; flex-direction: column; }
 .g-marque { display: flex; align-items: center; gap: .6rem; color: #fff; padding: 0 .4rem 1.2rem; }
-.g-marque b { font-family: var(--titre); font-size: 1.4rem; letter-spacing: -.03em; }
+.g-marque b { font-family: var(--titre); font-size: 1.2rem; letter-spacing: -.03em; }
 .g-marque span { font-size: .8rem; opacity: .75; }
 .g-cote nav ul { list-style: none; padding: 0; margin: 0; }
 .g-cote nav a { display: flex; justify-content: space-between; align-items: center; color: #DCE3EE; text-decoration: none; padding: .55rem .7rem; border-radius: 8px; font-weight: 600; font-size: .97rem; }
