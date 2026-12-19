@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Studio YB · tableau de bord</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0F1B2D">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/icone-192.png">
+<link rel="apple-touch-icon" href="icones/icone-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Studio YB">
+<link rel="stylesheet" href="../commun/polices.css">
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<div id="barre"></div>
+<div class="app">
+  <aside class="menu">
+    <div class="menu-marque"><span class="mono" id="mono">YB</span><div><b>Studio</b><small id="menu-agence">YB Sport Management</small></div></div>
+    <nav id="nav">
+      <a href="#accueil" data-v="accueil"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Accueil</span></a>
+      <a href="#creer" data-v="creer" class="nav-creer"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Créer</span></a>
+      <a href="#publications" data-v="publications"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Publications</span></a>
+      <a href="#site" data-v="site"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg><span>Mon site</span></a>
+      <a href="#identite" data-v="identite"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18M3.5 9h17M3.5 15h17"/></svg><span>Identité</span></a>
+    </nav>
+    <button class="installer" id="installer" hidden>Installer l'application</button>
+  </aside>
+
+  <main class="vues">
+    <!-- ACCUEIL -->
+    <section class="vue" id="v-accueil">
+      <header class="vue-tete"><div><span class="kicker" id="date-jour"></span><h1 id="bonjour">Bonjour</h1></div><a class="btn btn-accent" href="#creer">Nouvelle publication</a></header>
+      <div class="stats" id="stats"></div>
+      <div class="deux">
+        <div class="panneau"><h2>Votre semaine</h2><p class="aide">Vos créneaux de publication. Une case vide = un rappel.</p><ol class="semaine" id="semaine"></ol></div>
+        <div class="panneau"><h2>Votre site</h2><p class="aide">Ce que vous modifiez ici apparaît tout de suite sur le site.</p>
+          <div class="apercu-site"><iframe id="apercu-accueil" title="Aperçu du site" loading="lazy"></iframe></div>
+          <div class="liens"><a class="btn btn-ligne petit" href="../" target="_blank">Ouvrir le site</a><a class="btn btn-ligne petit" href="#site">Modifier</a></div></div>
+      </div>
+    </section>
+
+    <!-- CRÉER -->
+    <section class="vue" id="v-creer">
+      <header class="vue-tete"><div><span class="kicker" id="etape-k">Étape 1 sur 3</span><h1 id="etape-t">Votre photo</h1></div></header>
+      <div id="c-photo" class="etape">
+        <label class="depot" id="depot"><input type="file" accept="image/*" id="fichier" hidden><svg viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg><b>Prendre ou importer une photo</b><span>Match, signature, portrait… depuis votre téléphone</span></label>
+        <button class="btn btn-ligne" id="exemple">Essayer avec une photo d'exemple</button>
+      </div>
+      <div id="c-modeles" class="etape" hidden>
+        <p class="aide">Votre photo est déjà placée dans chaque modèle, aux couleurs de votre site. Choisissez-en un.</p>
+        <div class="modeles" id="modeles"></div>
+        <button class="btn btn-ligne petit" id="autre-photo">Changer de photo</button>
+      </div>
+      <div id="c-edition" class="etape edition" hidden>
+        <div class="edition-apercu">
+          <div class="formats" id="formats"><button data-f="post" aria-pressed="true">Publication 4:5</button><button data-f="story">Story 9:16</button><button data-f="reel">Reel animé</button></div>
+          <div class="toile"><canvas id="toile"></canvas></div>
+          <div class="actions" id="actions">
+            <button class="btn btn-accent" id="telecharger">Télécharger l'image</button>
+            <button class="btn btn-ligne" id="partager">Partager vers Instagram</button>
+          </div>
+          <p class="aide" id="reel-info" hidden>Le Reel dure 6 secondes. « Enregistrer la vidéo » le prépare en direct dans votre navigateur.</p>
+        </div>
+        <div class="edition-reglages">
+          <div class="panneau"><h2 id="nom-modele"></h2><div id="champs"></div>
+            <label class="case" id="case-accord" hidden><input type="checkbox" id="accord"> J'ai l'accord écrit du joueur (et des parents s'il est mineur)</label>
+            <button class="lien" id="changer-modele">← Choisir un autre modèle</button></div>
+          <div class="panneau"><h2>Légende</h2><p class="aide">Proposée automatiquement. Relisez, corrigez, validez.</p>
+            <textarea id="legende" rows="9"></textarea>
+            <div class="liens"><button class="btn btn-ligne petit" id="autre-legende">Proposer une autre</button><button class="btn btn-ligne petit" id="copier">Copier</button><button class="btn btn-ligne petit" id="linkedin">Version LinkedIn</button></div>
+            <div class="verif" id="verif" aria-live="polite"></div></div>
+          <div class="panneau"><h2>Publication</h2>
+            <label class="case"><input type="checkbox" id="sur-site" checked> Ajouter aux actualités du site</label>
+            <label class="champ">Quand ?<select id="quand"></select></label>
+            <button class="btn btn-accent large" id="valider">Valider la publication</button>
+            <p class="aide petit">Démo : la publication est enregistrée ici et sur le site. En production, la version Pro publie toute seule sur Instagram à l'heure choisie.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PUBLICATIONS -->
+    <section class="vue" id="v-publications">
+      <header class="vue-tete"><div><span class="kicker">Historique et calendrier</span><h1>Publications</h1></div><a class="btn btn-accent" href="#creer">Nouvelle publication</a></header>
+      <div class="filtres" id="filtres"><button data-s="tous" aria-pressed="true">Toutes</button><button data-s="programme">Programmées</button><button data-s="publie">Publiées</button></div>
+      <div class="pubs" id="pubs"></div>
+    </section>
+
+    <!-- MON SITE -->
+    <section class="vue" id="v-site">
+      <header class="vue-tete"><div><span class="kicker">Gestion du site</span><h1>Mon site</h1></div><a class="btn btn-ligne" id="ouvrir-site" href="../" target="_blank">Voir le site</a></header>
+      <div class="deux larges">
+        <form class="panneau formulaire" id="form-site" onsubmit="return false">
+          <h2>Version du site</h2>
+          <div class="choix-version"><label><input type="radio" name="version" value="base"> <b>De base</b><span>Sobre, rapide, efficace. Recommandée.</span></label><label><input type="radio" name="version" value="immersif"> <b>Immersive</b><span>Scène 3D, animations au défilement.</span></label></div>
+          <h2>Accueil</h2>
+          <label class="champ">Petit titre<input name="heroKicker"></label>
+          <label class="champ">Grand titre<textarea name="heroTitre" rows="2"></textarea></label>
+          <label class="champ">Texte d'accueil<textarea name="heroTexte" rows="3"></textarea></label>
+          <label class="champ">Texte de la page licence<textarea name="licenceTexte" rows="3"></textarea></label>
+          <h2>Pages affichées</h2>
+          <div class="cases" id="cases-pages"></div>
+          <h2>Questions fréquentes</h2><p class="aide">Elles servent aussi à l'assistant de questions du site.</p>
+          <div id="faq-ed"></div><button class="btn btn-ligne petit" id="faq-plus" type="button">Ajouter une question</button>
+          <h2>Parcours publiés</h2><div id="parcours-ed"></div>
+          <p class="enregistre" id="site-ok" hidden>Enregistré. Le site est à jour.</p>
+        </form>
+        <div class="panneau collant"><h2>Aperçu en direct</h2><div class="apercu-site grand"><iframe id="apercu-site" title="Aperçu du site"></iframe></div></div>
+      </div>
+    </section>
+
+    <!-- IDENTITÉ -->
+    <section class="vue" id="v-identite">
+      <header class="vue-tete"><div><span class="kicker">Direction artistique</span><h1>Identité</h1></div></header>
+      <div class="deux larges">
+        <form class="panneau formulaire" id="form-id" onsubmit="return false">
+          <h2>Couleurs</h2><p class="aide">Elles s'appliquent au site et à tous les modèles de publication.</p>
+          <div class="palettes" id="palettes"></div>
+          <div class="couleurs"><label>Fond<input type="color" name="c-fond"></label><label>Accent<input type="color" name="c-accent"></label><label>Clair<input type="color" name="c-clair"></label></div>
+          <label class="champ">Typographie des titres<select name="police" id="sel-police"></select></label>
+          <h2>Images</h2>
+          <div class="images"><label class="img-up"><input type="file" accept="image/*" name="logo" hidden><span id="logo-ap">Logo</span><small>Ajouter un logo</small></label><label class="img-up"><input type="file" accept="image/*" name="portrait" hidden><span id="portrait-ap">Portrait</span><small>Votre portrait</small></label></div>
+          <h2>Vous</h2>
+          <label class="champ">Nom complet (tel que sur la licence)<input name="nomComplet"></label>
+          <label class="champ">Prénom<input name="prenom"></label>
+          <label class="champ">Agence<input name="agence"></label>
+          <label class="champ">Titre officiel<input name="titre" readonly><small>Imposé par le règlement FFF (art. 3.5) : non modifiable.</small></label>
+          <label class="case"><input type="checkbox" name="licenceFifa"> J'ai aussi la licence d'agent FIFA</label>
+          <label class="champ">Ville<input name="ville"></label>
+          <label class="champ">Zone<input name="zone"></label>
+          <label class="champ">Adresse du site<input name="site"></label>
+          <label class="champ">Compte Instagram<input name="instagram"></label>
+          <label class="champ">E-mail<input name="email"></label>
+          <label class="champ">Téléphone<input name="telephone"></label>
+          <h2>Démonstration</h2><button class="btn btn-ligne petit" id="reset" type="button">Remettre la démo à zéro</button>
+        </form>
+        <div class="panneau collant"><h2>Aperçu d'un modèle</h2><canvas id="toile-id" class="mini-toile"></canvas></div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script type="module" src="studio.js"></script>
+</body>
+</html>

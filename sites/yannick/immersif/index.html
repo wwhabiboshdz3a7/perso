@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YB Sport Management · Agent sportif licencié FFF · version immersive</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0F1B2D">
+<link rel="stylesheet" href="../commun/polices.css">
+<link rel="stylesheet" href="immersif.css">
+<script type="importmap">{ "imports": { "three": "../vendor/three.module.js" } }</script>
+</head>
+<body>
+<div id="barre"></div>
+<canvas class="scene" id="scene" aria-hidden="true"></canvas>
+<header class="tete">
+  <a class="marque" href="#haut"><span class="mono" id="mono">YB</span><span id="nom-agence"></span></a>
+  <nav><a href="#licence">Licence</a><a href="#methode">Méthode</a><a href="#parcours">Parcours</a><a href="#actus">Actualités</a></nav>
+  <a class="btn" href="#contact">Me contacter <i>↗</i></a>
+</header>
+<main id="haut">
+  <section class="hero">
+    <span class="mono-l" id="hero-kicker"></span>
+    <h1 class="geant"><span class="l">Vérifiable</span><span class="l"><em>en une minute.</em></span></h1>
+    <div class="hero-bas"><p id="hero-texte"></p><p class="mono-l" id="titre-officiel"></p></div>
+    <span class="defiler mono-l">Défiler ↓</span>
+  </section>
+
+  <div class="bandeau-defile" aria-hidden="true"><div id="defile"></div></div>
+
+  <section class="sec" id="licence">
+    <span class="mono-l">01 / Licence et règles</span>
+    <h2 class="apparait">Un agent sérieux <em>se vérifie.</em></h2>
+    <p class="chapo apparait" id="licence-texte"></p>
+    <div class="trois" id="etapes-licence"></div>
+  </section>
+
+  <section class="sec" id="methode">
+    <span class="mono-l">02 / Comment je travaille</span>
+    <h2 class="apparait">Tout est écrit <em>avant de commencer.</em></h2>
+    <ol class="lignes" id="etapes-methode"></ol>
+    <div class="chiffres" id="regles"></div>
+  </section>
+
+  <section class="sec" id="parcours">
+    <span class="mono-l">03 / Parcours</span>
+    <h2 class="apparait">Des signatures <em>racontées.</em></h2>
+    <div class="rail" id="liste-parcours"></div>
+  </section>
+
+  <section class="sec" id="actus">
+    <span class="mono-l">04 / Actualités</span>
+    <h2 class="apparait">Au bord <em>du terrain.</em></h2>
+    <div class="actus" id="liste-actus"></div>
+  </section>
+
+  <section class="sec" id="faq">
+    <span class="mono-l">05 / Questions</span>
+    <h2 class="apparait">Avant de signer, <em>demandez.</em></h2>
+    <div class="assistant"><input id="q" placeholder="Posez votre question : qui paie l'agent ?"><button id="q-envoi" class="btn">Demander</button></div>
+    <p class="assistant-rep" id="q-rep" aria-live="polite"></p>
+    <div id="liste-faq" class="faq"></div>
+  </section>
+
+  <section class="sec contact" id="contact">
+    <span class="mono-l">06 / Contact</span>
+    <h2 class="geant2 apparait">Parlons <em>de votre saison.</em></h2>
+    <div class="contact-l"><a class="btn grand" id="c-mail" href="#">Écrire un message <i>↗</i></a><span id="c-infos" class="mono-l"></span></div>
+  </section>
+</main>
+<footer class="pied"><span id="pied-agence"></span><span class="mono-l">Site et module de publication réalisés par NODEA</span></footer>
+<script type="module" src="immersif.js"></script>
+</body>
+</html>

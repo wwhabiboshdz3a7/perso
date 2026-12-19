@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YB Sport Management · Agent sportif licencié FFF · Aix-en-Provence</title>
+<meta name="description" content="YB Sport Management : agent sportif licencié par la Fédération Française de Football à Aix-en-Provence. Joueurs, familles, clubs de la région Sud.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0F1B2D">
+<link rel="stylesheet" href="commun/polices.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<div id="barre"></div>
+<header class="tete">
+  <a class="marque" href="#haut"><span class="mono" id="mono">YB</span><span id="nom-agence">YB Sport Management</span></a>
+  <nav id="nav"></nav>
+  <a class="btn btn-accent petit" href="#contact">Me contacter</a>
+</header>
+<main id="haut">
+  <section class="hero">
+    <div class="hero-txt">
+      <span class="kicker" id="hero-kicker"></span>
+      <h1 id="hero-titre"></h1>
+      <p class="chapo" id="hero-texte"></p>
+      <div class="boutons"><a class="btn btn-accent" href="#contact">Prendre contact</a><a class="btn btn-ligne" href="#licence">Vérifier ma licence</a></div>
+      <p class="titre-officiel" id="titre-officiel"></p>
+    </div>
+    <div class="hero-visuel"><div class="portrait" id="portrait"></div><div class="badge"><b id="badge-ville"></b><span>Joueurs · Familles · Clubs</span></div></div>
+  </section>
+
+  <section class="section" id="licence" data-page="licence">
+    <div class="entete"><span class="kicker">Licence et règles</span><h2>Vérifiez-moi, comme n'importe quel agent.</h2><p id="licence-texte"></p></div>
+    <div class="grille3" id="etapes-licence"></div>
+  </section>
+
+  <section class="section sombre" id="methode" data-page="methode">
+    <div class="entete"><span class="kicker">Comment je travaille</span><h2>Tout est écrit avant de commencer.</h2></div>
+    <ol class="etapes" id="etapes-methode"></ol>
+    <div class="grille3 regles" id="regles"></div>
+  </section>
+
+  <section class="section" id="parcours" data-page="parcours">
+    <div class="entete"><span class="kicker">Parcours</span><h2>Des signatures racontées, avec l'accord des joueurs.</h2></div>
+    <div class="grille2" id="liste-parcours"></div>
+  </section>
+
+  <section class="section clair2" id="actus" data-page="actus">
+    <div class="entete"><span class="kicker">Actualités</span><h2>Au bord du terrain, cette semaine.</h2><p>Les publications Instagram s'ajoutent ici automatiquement depuis le tableau de bord.</p></div>
+    <div class="grille3" id="liste-actus"></div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="faq-grille">
+      <div><span class="kicker">Questions fréquentes</span><h2>Avant de signer, posez vos questions.</h2>
+        <div class="assistant"><label for="q">Posez votre question</label><div class="assistant-l"><input id="q" placeholder="Ex. : qui paie l'agent ?"><button class="btn btn-accent petit" id="q-envoi">Demander</button></div><p class="assistant-rep" id="q-rep" aria-live="polite"></p><small>Assistant de démonstration : il répond à partir des pages du site. Pour votre situation personnelle, utilisez le formulaire.</small></div>
+      </div>
+      <div id="liste-faq"></div>
+    </div>
+  </section>
+
+  <section class="section sombre" id="contact" data-page="contact">
+    <div class="entete"><span class="kicker">Contact</span><h2>Vous êtes…</h2></div>
+    <div class="onglets" role="tablist"><button role="tab" aria-selected="true" data-p="joueur">Joueur</button><button role="tab" data-p="parent">Parent</button><button role="tab" data-p="club">Club</button></div>
+    <form class="formulaire" id="form" onsubmit="return false">
+      <div class="champs"><label>Nom<input required name="nom"></label><label>E-mail ou téléphone<input required name="contact"></label></div>
+      <label id="lbl-msg">Votre poste, votre club actuel, ce que vous cherchez<textarea name="msg" rows="4"></textarea></label>
+      <p class="mention" id="mention-parent" hidden>Pour un joueur mineur, c'est le parent qui écrit. Ne mettez pas l'âge ni le nom de l'enfant ici : on en parle de vive voix.</p>
+      <button class="btn btn-accent">Envoyer</button><span class="envoye" id="envoye" hidden>Démo : message non envoyé.</span>
+    </form>
+  </section>
+</main>
+<footer class="pied">
+  <div><b id="pied-agence"></b><span id="pied-titre"></span></div>
+  <div id="pied-contact"></div>
+  <div class="pied-bas"><span>Site et module de publication réalisés par NODEA</span><span>Mentions légales · Confidentialité</span></div>
+</footer>
+<script type="module" src="site.js"></script>
+</body>
+</html>
