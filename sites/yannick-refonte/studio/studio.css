@@ -1,11 +1,11 @@
-:root{--fond:#0D1926;--accent:#C6A664;--clair:#F5F2EA;--police-titre:'Montserrat',Arial,sans-serif;--poids-titre:700;--police-texte:'Montserrat',Arial,sans-serif;--ligne:color-mix(in srgb,var(--fond) 12%,transparent)}
+:root{--fond:#000;--accent:#fff;--clair:#fff;--police-titre:'Archivo',Arial,sans-serif;--poids-titre:800;--police-texte:'Archivo',Arial,sans-serif;--ligne:color-mix(in srgb,var(--fond) 12%,transparent)}
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:color-mix(in srgb,var(--clair) 85%,#e9e4da);color:var(--fond);font:400 15.5px/1.55 var(--police-texte);-webkit-font-smoothing:antialiased}
 h1,h2,h3{margin:0;line-height:1.05}
 h1{font:var(--poids-titre) clamp(2rem,4vw,2.8rem)/1 var(--police-titre);letter-spacing:-.01em}
 h2{font-size:1.12rem;font-weight:700;margin-bottom:6px}
-.kicker{display:block;font-size:11.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;opacity:.6;margin-bottom:8px}
+.kicker{display:block;font-size:14px;font-weight:500;color:#5c5c5c;margin-bottom:6px}
 .aide{opacity:.65;font-size:14px;margin:0 0 14px}
 .aide.petit{font-size:12.5px;margin-top:10px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border-radius:999px;font:700 14.5px/1 var(--police-texte);text-decoration:none;border:1.5px solid transparent;cursor:pointer;background:none;color:inherit;transition:transform .15s}
@@ -88,7 +88,7 @@ textarea{resize:vertical}
 .pub-txt{min-width:0}
 .pub h3{font-size:1rem;margin:6px 0 2px}
 .pub p{font-size:13px;opacity:.6;margin:0}
-.statut{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:999px}
+.statut{font-size:12px;font-weight:600;padding:3px 8px;border-radius:999px}
 .s-publie{background:#e7f6ec;color:#1d6b3a}.s-programme{background:color-mix(in srgb,var(--accent) 25%,#fff)}
 .vide-grand{grid-column:1/-1;text-align:center;padding:50px;background:#fff;border-radius:18px}
 /* site & identité */
@@ -135,3 +135,7 @@ textarea{resize:vertical}
 .img-up span img{object-fit:contain!important;background:var(--fond);padding:6px}
 .parcours-l{grid-template-columns:90px 1fr!important}
 .parcours-l textarea,.parcours-l .lien{grid-column:1/-1}
+
+h1{font-stretch:120%;letter-spacing:-.03em}
+body{background:#f2f2f2!important}
+.btn-accent{background:#000!important;color:#fff!important}

@@ -4,9 +4,9 @@ import { echapper as e, dateFr } from './magasin.js';
 // Fichiers de la marque, résolus quel que soit le dossier de la page (racine, immersif/, studio/)
 const url = (f) => new URL(`./marque/${f}`, import.meta.url).href;
 export const MARQUE = {
-  logo: url('logo-ybsm-1200.png'),
+  logo: url('logo-blanc.png'),
   logoSombre: url('logo-ybsm-sombre-1200.png'),
-  mono: url('mono-ybsm.png'),
+  mono: url('mono-blanc.png'),
   barre: url('barre-or.svg'),
   photoTransfert: url('rod-fanni-montreal-2018.jpg'),
 };

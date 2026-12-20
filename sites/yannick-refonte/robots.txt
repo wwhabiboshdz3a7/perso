@@ -1,0 +1,3 @@
+# Aperçu : rien n'est indexé tant que le site n'est pas sur ybsm.agency
+User-agent: *
+Disallow: /

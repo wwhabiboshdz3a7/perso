@@ -229,7 +229,7 @@ function rendreSite() {
   f.querySelectorAll('[name=version]').forEach((r) => { r.checked = r.value === s.version; });
   $('cases-pages').innerHTML = PAGES.map(([k, l]) => `<label class="case"><input type="checkbox" data-page="${k}" ${s.pages[k] ? 'checked' : ''}> ${l}</label>`).join('');
   $('eng-ed').innerHTML = s.engagements.map((x, i) => ligneEd('engagements', x, i)).join('');
-  $('serv-ed').innerHTML = s.services.map((x, i) => ligneEd('services', x, i)).join('');
+  $('serv-ed').innerHTML = s.services.map((x, i) => ligneEd('services', [x.titre, x.texte], i)).join('');
   $('parcours-ed').innerHTML = s.parcours.map((p, i) => `<div class="faq-l parcours-l" data-i="${i}"><input data-p="annee" value="${e(p.annee)}" aria-label="Année"><input data-p="titre" value="${e(p.titre)}" aria-label="Titre"><textarea data-p="texte" rows="2" aria-label="Détail">${e(p.texte)}</textarea><button type="button" class="lien danger" data-p="x">Retirer</button></div>`).join('');
   f.querySelectorAll('[data-tr]').forEach((el) => { el.value = s.transfert[el.dataset.tr]; });
   $('ouvrir-site').href = versionUrl();
@@ -241,7 +241,8 @@ $('form-site').addEventListener('input', (ev) => {
   if (t.name && t.name in s && t.name !== 'version') s[t.name] = t.value;
   if (t.name === 'version') s.version = t.value;
   if (t.dataset.page) s.pages[t.dataset.page] = t.checked;
-  if (t.dataset.l) s[t.dataset.l][+t.closest('.faq-l').dataset.i][+t.dataset.c] = t.value;
+  if (t.dataset.l === 'services') s.services[+t.closest('.faq-l').dataset.i][t.dataset.c === '0' ? 'titre' : 'texte'] = t.value;
+  else if (t.dataset.l) s[t.dataset.l][+t.closest('.faq-l').dataset.i][+t.dataset.c] = t.value;
   if (t.dataset.p && t.dataset.p !== 'x') s.parcours[+t.closest('.faq-l').dataset.i][t.dataset.p] = t.value;
   if (t.dataset.tr) s.transfert[t.dataset.tr] = t.value;
   clearTimeout(minuteur); minuteur = setTimeout(() => { sauver(); $('site-ok').hidden = false; $('ouvrir-site').href = versionUrl(); }, 400);

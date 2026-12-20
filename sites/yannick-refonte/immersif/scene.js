@@ -1,11 +1,11 @@
-// Scène 3D : la barre dorée du logo YB/SM, en relief et en métal.
+// Scène 3D : la barre du logo YB/SM, en relief, en métal poli (version noir et blanc).
 // Au chargement elle est posée exactement entre « YB » et « SM » (le logo se recompose),
 // puis elle se détache et accompagne le défilement de la page. Poussière d'or en fond.
 import * as THREE from 'three';
 import { RoomEnvironment } from '../vendor/RoomEnvironment.js';
 import { BARRE } from '../commun/marque/barre.js';
 
-export function lancer(canvas, { accent }, lireCible, reduit) {
+export function lancer(canvas, lireCible, reduit) {
   const rendu = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   rendu.setPixelRatio(Math.min(devicePixelRatio, 2));
   rendu.toneMapping = THREE.ACESFilmicToneMapping;
@@ -35,20 +35,20 @@ export function lancer(canvas, { accent }, lireCible, reduit) {
   const geo = new THREE.ExtrudeGeometry(forme, { depth: 0.05, bevelEnabled: true, bevelThickness: 0.016, bevelSize: 0.007, bevelSegments: 6, curveSegments: 10 });
   geo.translate(0, 0, -0.025);
   geo.computeVertexNormals();
-  const or = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(accent), metalness: 1, roughness: 0.34, clearcoat: 0.5, clearcoatRoughness: 0.25, envMapIntensity: 0.85 });
+  const or = new THREE.MeshPhysicalMaterial({ color: new THREE.Color('#d9d9d9'), metalness: 1, roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 1.1 });
   const barre = new THREE.Mesh(geo, or);
   const pivot = new THREE.Group(); pivot.add(barre); scene.add(pivot);
 
-  const lum = new THREE.DirectionalLight('#fff6e0', 1.6); lum.position.set(3, 4, 6); scene.add(lum);
-  const contre = new THREE.PointLight(accent, 6, 20); contre.position.set(-3, -2, -2); scene.add(contre);
+  const lum = new THREE.DirectionalLight('#ffffff', 1.4); lum.position.set(3, 4, 6); scene.add(lum);
+  const contre = new THREE.PointLight('#ffffff', 5, 20); contre.position.set(-3, -2, -2); scene.add(contre);
 
   // Poussière d'or
   const N = reduit ? 0 : 520, pos = new Float32Array(N * 3), vit = new Float32Array(N);
   for (let i = 0; i < N; i++) { pos[i * 3] = (Math.random() - 0.5) * 22; pos[i * 3 + 1] = (Math.random() - 0.5) * 14; pos[i * 3 + 2] = -Math.random() * 12 + 2; vit[i] = 0.1 + Math.random() * 0.4; }
   const gPous = new THREE.BufferGeometry(); gPous.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   const point = document.createElement('canvas'); point.width = point.height = 64;
-  const pc = point.getContext('2d'); const rg = pc.createRadialGradient(32, 32, 0, 32, 32, 32); rg.addColorStop(0, 'rgba(255,240,200,1)'); rg.addColorStop(0.35, 'rgba(230,200,130,.55)'); rg.addColorStop(1, 'rgba(230,200,130,0)'); pc.fillStyle = rg; pc.fillRect(0, 0, 64, 64);
-  const pous = new THREE.Points(gPous, new THREE.PointsMaterial({ size: 0.07, map: new THREE.CanvasTexture(point), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.75 }));
+  const pc = point.getContext('2d'); const rg = pc.createRadialGradient(32, 32, 0, 32, 32, 32); rg.addColorStop(0, 'rgba(255,255,255,1)'); rg.addColorStop(0.35, 'rgba(255,255,255,.45)'); rg.addColorStop(1, 'rgba(255,255,255,0)'); pc.fillStyle = rg; pc.fillRect(0, 0, 64, 64);
+  const pous = new THREE.Points(gPous, new THREE.PointsMaterial({ size: 0.07, map: new THREE.CanvasTexture(point), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.5 }));
   scene.add(pous);
 
   let W = 1, H = 1;
@@ -92,5 +92,5 @@ export function lancer(canvas, { accent }, lireCible, reduit) {
     requestAnimationFrame(image);
   }
   requestAnimationFrame(image);
-  return { couleur(hex) { or.color.set(hex); contre.color.set(hex); } };
+  return {};
 }

@@ -12,13 +12,14 @@ const doux = (v) => 1 - Math.pow(1 - lim(v), 3);
 const phase = (t, a, b) => doux((t - a) / (b - a));
 
 export async function chargerPolices() {
-  const f = ["700 80px 'Montserrat'", "800 80px 'Montserrat'", "600 40px 'Montserrat'", "400 40px 'Montserrat'", "800 80px 'Barlow Condensed'", "700 80px 'Barlow Condensed'", "600 80px 'Lora'", "italic 400 40px 'Lora'", "700 40px 'DM Sans'", "500 40px 'DM Sans'", "400 40px 'DM Sans'"];
+  const f = ["800 80px 'Archivo'", "600 40px 'Archivo'", "400 40px 'Archivo'", "700 80px 'Montserrat'", "800 80px 'Montserrat'", "600 40px 'Montserrat'", "400 40px 'Montserrat'", "800 80px 'Barlow Condensed'", "700 80px 'Barlow Condensed'", "600 80px 'Lora'", "italic 400 40px 'Lora'", "700 40px 'DM Sans'", "500 40px 'DM Sans'", "400 40px 'DM Sans'"];
   try { await Promise.all(f.map((x) => document.fonts.load(x))); } catch {}
 }
 
 function polices(da) {
-  const p = POLICES[da.police] || POLICES.ybsm;
+  const p = POLICES[da.police] || POLICES.archivo;
   return {
+    large: !!p.large,
     titre: (px) => `${p.poidsTitre} ${px}px ${p.titre}`,
     texte: (px, poids = 400) => `${poids} ${px}px ${p.texte}`,
     majuscules: da.police === 'sport',
@@ -110,7 +111,7 @@ function etiquette(ctx, texte, x, y, da, t, a0 = 0.08) {
 
 function titreGros(ctx, texte, x, y, largeur, px, da, t, a0, couleur, max = 4) {
   const p = polices(da); const a = phase(t, a0, a0 + 0.25);
-  ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = couleur; ctx.font = p.titre(px);
+  ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = couleur; ctx.font = p.titre(px); if (p.large) ctx.fontStretch = 'expanded';
   const txt = p.majuscules ? String(texte).toUpperCase() : texte;
   const ls = lignes(ctx, txt, largeur).slice(0, max);
   ls.forEach((l, i) => ctx.fillText(l, x, y + i * px * 0.98 + (1 - a) * 50));

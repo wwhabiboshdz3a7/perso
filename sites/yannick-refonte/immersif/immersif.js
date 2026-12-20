@@ -1,97 +1,46 @@
-import { charger, appliquerDA, surChangement, echapper as e } from '../commun/magasin.js';
-import { barreDemo, postsDuSite, carteActu, titreOr, mailto, SUJETS, mentionsLegales, photoTransfert } from '../commun/contenu.js';
+import { CLE } from '../commun/donnees.js';
+import { charger, surChangement } from '../commun/magasin.js';
+import { barreDemo } from '../commun/contenu.js';
+import { mainImmersif } from '../commun/gabarits-immersif.js';
 
 const $ = (id) => document.getElementById(id);
-let d = charger();
+const r = document.body.dataset.racine || '../';
 const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const LIENS = [['engagements', 'Engagements'], ['services', 'Services'], ['parcours', 'Parcours'], ['reseau', 'Réseau'], ['contact', 'Contact']];
+$('barre').innerHTML = barreDemo('immersif', r);
 
-function rendre() {
-  appliquerDA(d);
-  const i = d.identite, s = d.site;
-  const actus = postsDuSite(d).slice(0, 6);
-  const visible = (k) => s.pages[k] && (k !== 'actus' || actus.length > 0);
-  $('barre').innerHTML = barreDemo('immersif', '../');
-  $('nav').innerHTML = LIENS.filter(([k]) => visible(k)).map(([k, t]) => `<a href="#${k}">${t}</a>`).join('');
-  document.querySelectorAll('[data-page]').forEach((el) => { el.hidden = !visible(el.dataset.page); });
+// Le contenu est déjà dans le HTML ; on ne le réécrit que si Yannick l'a modifié dans le studio.
+function reafficher(d) { $('contenu').innerHTML = mainImmersif(d, r); brancher(); tailleParcours(); surDefil(); }
 
-  $('hero-kicker').textContent = s.heroKicker;
-  $('hero-titre').innerHTML = titreOr(s.heroTitre);
-  $('hero-texte').textContent = s.heroTexte;
-  $('hero-licence').textContent = `n° ${i.licence}`;
-
-  $('eng-titre').textContent = s.engagementsTitre;
-  $('liste-engagements').innerHTML = s.engagements.map(([t, x], n) => `<li><span class="num">0${n + 1}</span><h3>${e(t)}</h3><p>${e(x)}</p></li>`).join('');
-  $('serv-titre').textContent = s.servicesTitre;
-  $('liste-services').innerHTML = s.services.map(([t, x], n) => `<article class="service"><span class="num">0${n + 1}</span><h3>${e(t)}</h3><p>${e(x)}</p></article>`).join('');
-
-  $('parc-titre').textContent = s.parcoursTitre;
-  $('piste').innerHTML = s.parcours.map((p) => `<li><span class="annee">${e(p.annee)}</span><h3>${e(p.titre)}</h3><p>${e(p.texte)}</p></li>`).join('');
-
-  const tr = s.transfert;
-  $('tr-photo').src = photoTransfert(s); $('tr-photo').alt = tr.titre;
-  $('tr-legende').textContent = tr.legende;
-  $('tr-kicker').textContent = tr.kicker;
-  $('tr-titre').textContent = tr.titre;
-  $('tr-texte').textContent = tr.texte;
-  $('tr-clubs').innerHTML = tr.etapes.map(([c, x], n, a) => `<li class="${n === a.length - 1 ? 'fin' : ''}"><b>${e(c)}</b>${x ? `<span>${e(x)}</span>` : ''}</li>`).join('');
-
-  $('res-titre').textContent = s.reseauTitre;
-  $('res-texte').textContent = s.reseauTexte;
-  const suite = s.marches.map((m) => `<span>${e(m)}</span><i>/</i>`).join('');
-  $('defile').innerHTML = suite + suite;
-  $('marches').innerHTML = s.marches.map((m) => `<li>${e(m)}</li>`).join('');
-  $('res-note').textContent = s.reseauNote;
-  $('langues').innerHTML = s.langues.map(([l, niv]) => `<li><b>${e(l)}</b><span>${e(niv)}</span></li>`).join('');
-
-  $('liste-actus').innerHTML = actus.map(carteActu).join('');
-
-  $('ct-titre').textContent = s.contactTitre;
-  $('ct-texte').textContent = s.contactTexte;
-  $('profils').innerHTML = Object.values(SUJETS).map(([l, sujet]) => `<a class="profil" href="${e(mailto(i, sujet))}">${e(l)}<span aria-hidden="true">↗</span></a>`).join('');
-  $('ct-mail').href = `mailto:${i.email}`; $('ct-mail').textContent = i.email;
-  $('ct-reseaux').innerHTML = [
-    i.linkedin && `<a href="${e(i.linkedin)}" target="_blank" rel="noopener">LinkedIn</a>`,
-    i.instagram && `<a href="https://www.instagram.com/${e(i.instagram.replace('@', ''))}" target="_blank" rel="noopener">Instagram</a>`,
-    i.telephone && `<a href="tel:${e(i.telephone.replace(/\s/g, ''))}">${e(i.telephone)}</a>`,
-  ].filter(Boolean).join('');
-
-  $('pied-ligne').textContent = `${i.nomComplet} · ${i.titre.charAt(0).toLowerCase() + i.titre.slice(1)} · licence n° ${i.licence}`;
-  $('mentions').innerHTML = mentionsLegales(i);
-  $('pied-copy').textContent = `© ${new Date().getFullYear()} ${i.agence}`;
-  observer();
-}
-
-// Mots qui s'allument au centre de l'écran, photo qui se dévoile, cartes qui montent
-let io;
+// Mots qui s'allument au centre de l'écran, photo qui se dévoile
+let io, io2;
 function observer() {
-  io?.disconnect();
+  io?.disconnect(); io2?.disconnect();
   io = new IntersectionObserver((es) => es.forEach((x) => x.target.classList.toggle('actif', x.isIntersecting)), { rootMargin: '-38% 0px -38% 0px' });
-  document.querySelectorAll('.engagements li').forEach((el) => io.observe(el));
-  const io2 = new IntersectionObserver((es) => es.forEach((x) => { if (x.isIntersecting) { x.target.classList.add('vu'); io2.unobserve(x.target); } }), { threshold: 0.2 });
-  document.querySelectorAll('.transfert, .service, .bloc h2, .contact h2, .marches li, .actu').forEach((el) => io2.observe(el));
+  document.querySelectorAll('.engagements dl>div').forEach((el) => io.observe(el));
+  io2 = new IntersectionObserver((es) => es.forEach((x) => { if (x.isIntersecting) { x.target.classList.add('vu'); io2.unobserve(x.target); } }), { threshold: 0.2 });
+  document.querySelectorAll('.transfert').forEach((el) => io2.observe(el));
 }
-
-rendre();
-surChangement((n) => { d = n; rendre(); scene?.couleur(d.identite.couleurs.accent); });
 
 // ---------- Défilement ----------
 const lim = (v) => Math.max(0, Math.min(1, v));
-const intro = $('intro'), logo = $('logo3d'), place = $('emplacement'), accroche = $('accroche');
-const parcours = $('parcours'), piste = $('piste');
+let intro, logo, place, accroche, parcours, piste;
+function brancher() { intro = $('intro'); logo = $('logo3d'); place = $('emplacement'); accroche = $('accroche'); parcours = $('parcours') || { hidden: true, style: {} }; piste = $('piste'); observer(); }
+brancher();
 const tete = $('tete');
 let pIntro = 0;
+if (localStorage.getItem(CLE)) setTimeout(() => reafficher(charger()));
+surChangement((d) => reafficher(d));
 
 // Position de la barre 3D selon la section au centre de l'écran (x, y : -1 à 1 ; h : part de la hauteur d'écran)
 const POSES = {
   intro: { x: 0.52, y: 0, h: 0.7, ry: -0.55, rz: 0.12 },
   engagements: { x: 0.66, y: 0, h: 0.78, ry: 0.5, rz: -0.08 },
-  services: { x: -0.6, y: 0.42, h: 0.42, ry: 1.1, rz: 0.25 },
+  services: { x: 0.8, y: 0.42, h: 0.26, ry: 0.5, rz: 0.35 },
   parcours: { x: 0.82, y: 0.3, h: 0.36, ry: 0.8, rz: 0.15 },
   transfert: { x: 0.86, y: -0.55, h: 0.34, ry: -0.4, rz: 0.2 },
   reseau: { x: 0.72, y: 0.3, h: 0.5, ry: 0.6, rz: -0.1 },
   actus: { x: 0.82, y: 0.45, h: 0.3, ry: 1.6, rz: 0 },
-  contact: { x: -0.93, y: 0.05, h: 0.5, ry: 0.45, rz: -0.12 },
+  contact: { x: 0.72, y: 0.05, h: 0.62, ry: 0.45, rz: -0.12 },
 };
 let pose = POSES.intro;
 
@@ -116,7 +65,7 @@ function surDefil() {
 
   // section au centre
   let nom = 'intro';
-  for (const s of document.querySelectorAll('main > section:not([hidden])')) {
+  for (const s of document.querySelectorAll('main > section')) {
     const b = s.getBoundingClientRect();
     if (b.top < H * 0.55 && b.bottom > H * 0.45) { nom = s.id; break; }
   }
@@ -148,7 +97,7 @@ function lireCible() {
 }
 try {
   const { lancer } = await import('./scene.js');
-  scene = lancer($('scene'), d.identite.couleurs, lireCible, reduit);
+  scene = lancer($('scene'), lireCible, reduit);
   document.body.classList.add('avec-3d');
 } catch (err) {
   console.warn('3D indisponible, version sans relief', err);
