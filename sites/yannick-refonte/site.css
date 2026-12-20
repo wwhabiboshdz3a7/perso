@@ -2,7 +2,7 @@
    Une seule famille, Archivo, dont on fait varier la largeur : normale pour le texte courant,
    très large pour les titres. Le titre d'accueil s'élargit au chargement : un réseau qui s'ouvre. */
 :root{
-  --noir:#000;--blanc:#fff;--gris:#5c5c5c;--gris-n:#a6a6a6;--doux:#ededed;
+  --noir:#000;--blanc:#fff;--gris:#5c5c5c;--gris-n:#a6a6a6;--doux:#ededed;--texte-inverse:#e2e2e2;
   --m:clamp(20px,5vw,80px);--max:1320px;
   --f:'Archivo','Helvetica Neue',Arial,sans-serif;
 }
@@ -49,7 +49,7 @@ ul,ol{padding:0;list-style:none}
 .transfert figcaption{font-size:14px;color:var(--gris-n);margin-top:12px}
 .tr-texte{max-width:640px}
 .tr-texte h2{margin-bottom:28px}
-.tr-texte>p{font-size:20px;line-height:1.6;color:#e2e2e2}
+.tr-texte>p{font-size:20px;line-height:1.6;color:var(--texte-inverse)}
 .tr-texte>.clubs{margin-top:36px;font-size:17px;font-stretch:108%;font-weight:600;line-height:2;color:var(--blanc)}
 .clubs i,.pays i{font-style:normal;color:var(--gris-n);font-weight:300;margin:0 .1em}
 .clubs small{font-size:14px;font-weight:400;color:var(--gris-n)}
@@ -80,7 +80,7 @@ ul,ol{padding:0;list-style:none}
 .reseau{background:var(--noir);color:var(--blanc);padding:clamp(72px,10vw,150px) var(--m)}
 .reseau .dedans,.contact .dedans{max-width:var(--max);margin:0 auto}
 .reseau h2{margin-bottom:24px}
-.reseau .reseau-texte{font-size:20px;color:#e2e2e2;max-width:34em;margin-bottom:clamp(36px,5vw,64px)}
+.reseau .reseau-texte{font-size:20px;color:var(--texte-inverse);max-width:34em;margin-bottom:clamp(36px,5vw,64px)}
 .pays{font-size:clamp(34px,5.4vw,86px);line-height:1.08;font-weight:800;font-stretch:125%;letter-spacing:-.035em}
 .pays span{white-space:nowrap}
 .reseau .note{color:var(--gris-n);font-size:15px;margin-top:24px}
@@ -103,7 +103,7 @@ ul,ol{padding:0;list-style:none}
 
 .contact{background:var(--noir);color:var(--blanc);padding:clamp(80px,11vw,170px) var(--m)}
 .contact h2,.contact h1{font-size:clamp(42px,7.2vw,120px);line-height:.92;font-stretch:125%;letter-spacing:-.04em;margin-bottom:28px}
-.contact .contact-texte{font-size:20px;color:#e2e2e2;margin-bottom:clamp(40px,5vw,64px)}
+.contact .contact-texte{font-size:20px;color:var(--texte-inverse);margin-bottom:clamp(40px,5vw,64px)}
 .contact .mail{display:table;font-size:clamp(22px,3.6vw,56px);font-weight:700;font-stretch:112%;letter-spacing:-.02em;text-decoration-thickness:2px;word-break:break-word}
 .contact .sujets{display:flex;flex-wrap:wrap;gap:12px;margin-top:40px}
 .sujets a{display:inline-block;padding:14px 20px;border:1.5px solid var(--blanc);text-decoration:none;font-weight:600;font-size:15px}

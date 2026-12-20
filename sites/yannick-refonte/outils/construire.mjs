@@ -72,6 +72,20 @@ ecrire('', tete({
   chemin: '', r: '', jsonld: donneesStructurees(d, 'accueil'),
 }) + page('', 'accueil', corpsAccueil(d, ''), 'accueil'));
 
+
+// Propositions de DA : l'accueil avec une feuille de style en plus et le logo adapté au fond.
+const PROPOSITIONS = [
+  { slug: 'charte', logo: ['mono-noir.png', 'mono-ybsm-marine.png'], grand: ['logo-noir.png', 'logo-ybsm-sombre-1200.png'] },
+  { slug: 'terrain', logo: ['mono-noir.png', 'mono-blanc.png'], grand: ['logo-noir.png', 'logo-blanc.png'] },
+];
+for (const pr of PROPOSITIONS) {
+  const r = '../../';
+  let html = tete({ titre: `Proposition de DA : ${pr.slug}`, description: 'Proposition de direction artistique.', chemin: '', r, jsonld: '{}' }) + page(r, 'accueil', corpsAccueil(d, r), 'accueil');
+  html = html.replace('</head>', `<link rel="stylesheet" href="../${pr.slug}.css">\n</head>`).replace('<meta name="robots" content="index, follow, max-image-preview:large">', '<meta name="robots" content="noindex, nofollow">');
+  html = html.split(pr.logo[0]).join(pr.logo[1]).split(pr.grand[0]).join(pr.grand[1]);
+  ecrire(`propositions/${pr.slug}`, html);
+}
+
 // Services
 d.site.services.forEach((s, k) => {
   const r = '../../';

@@ -1,0 +1,6 @@
+/* Proposition 3 : terrain de nuit. Vert pelouse profond, lignes à la craie, titres condensés comme un flocage de maillot. */
+:root{--noir:#EEF2EC;--blanc:#0C2016;--gris:#A9BCAF;--gris-n:#6F8A7A;--doux:#16301F;--texte-inverse:#2A4434;
+  --f:'Archivo','Helvetica Neue',Arial,sans-serif}
+h1,h2{font-family:'Barlow Condensed','Archivo',sans-serif!important;font-stretch:100%!important;text-transform:uppercase;letter-spacing:0;font-weight:800;line-height:.92}
+h1{font-size:clamp(64px,10vw,150px)}
+.btn:hover{background:#fff}
