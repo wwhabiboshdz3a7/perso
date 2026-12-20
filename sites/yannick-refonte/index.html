@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YB Sport Management · Yannick Bouguima, agent de football licencié FIFA · Aix-en-Provence</title>
+<meta name="description" content="Yannick Bouguima, agent de football licencié FIFA à Aix-en-Provence. Représentation de joueurs, accompagnement de carrière, relations avec les clubs.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0D1926">
+<link rel="icon" href="commun/marque/favicon.png">
+<link rel="preload" href="commun/fonts/montserrat-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="commun/polices.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<div id="barre"></div>
+<header class="tete" id="tete">
+  <a class="marque" href="#haut" aria-label="YB Sport Management, accueil"><img id="mono" src="commun/marque/mono-ybsm.png" alt="YB/SM"></a>
+  <nav id="nav" class="nav"></nav>
+  <a class="btn btn-ligne petit" id="tete-contact" href="#contact">Me contacter</a>
+  <button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
+</header>
+
+<main id="haut">
+  <section class="hero">
+    <img class="hero-barre" src="commun/marque/barre-or.svg" alt="" aria-hidden="true">
+    <div class="hero-txt">
+      <span class="kicker" id="hero-kicker"></span>
+      <h1 id="hero-titre"></h1>
+      <p class="chapo" id="hero-texte"></p>
+      <div class="boutons">
+        <a class="btn btn-or" href="#contact">Me contacter</a>
+        <a class="btn btn-ligne" href="#parcours">Voir le parcours</a>
+      </div>
+    </div>
+    <aside class="hero-carte">
+      <img id="hero-logo" src="commun/marque/logo-ybsm-1200.png" alt="YB Sport Management">
+      <div class="licence"><span>Licence d'agent FIFA</span><b id="hero-licence"></b></div>
+      <dl class="chiffres" id="chiffres"></dl>
+    </aside>
+  </section>
+
+  <section class="section" id="engagements" data-page="engagements">
+    <div class="entete"><span class="kicker">Mes engagements</span><h2 id="eng-titre"></h2></div>
+    <ol class="engagements" id="liste-engagements"></ol>
+  </section>
+
+  <section class="section clair" id="services" data-page="services">
+    <div class="entete"><span class="kicker">Services</span><h2 id="serv-titre"></h2></div>
+    <div class="services" id="liste-services"></div>
+  </section>
+
+  <section class="section" id="parcours" data-page="parcours">
+    <div class="entete"><span class="kicker">Parcours</span><h2 id="parc-titre"></h2></div>
+    <ol class="frise" id="frise"></ol>
+  </section>
+
+  <section class="section transfert" id="transfert" data-page="transfert">
+    <figure class="photo">
+      <img id="tr-photo" alt="">
+      <img class="photo-barre" src="commun/marque/barre-or.svg" alt="" aria-hidden="true">
+      <figcaption id="tr-legende"></figcaption>
+    </figure>
+    <div class="tr-txt">
+      <span class="kicker" id="tr-kicker"></span>
+      <h2 id="tr-titre"></h2>
+      <p id="tr-texte"></p>
+      <ol class="clubs" id="tr-clubs"></ol>
+    </div>
+  </section>
+
+  <section class="section" id="reseau" data-page="reseau">
+    <div class="entete"><span class="kicker">Réseau</span><h2 id="res-titre"></h2><p id="res-texte"></p></div>
+    <ul class="marches" id="marches"></ul>
+    <p class="note" id="res-note"></p>
+    <div class="langues"><h3>Langues</h3><ul id="langues"></ul></div>
+  </section>
+
+  <section class="section clair" id="actus" data-page="actus">
+    <div class="entete"><span class="kicker">Actualités</span><h2>Au bord du terrain</h2></div>
+    <div class="actus" id="liste-actus"></div>
+  </section>
+
+  <section class="section contact" id="contact" data-page="contact">
+    <span class="kicker">Contact</span>
+    <h2 id="ct-titre"></h2>
+    <p class="chapo" id="ct-texte"></p>
+    <div class="profils" id="profils"></div>
+    <a class="mail" id="ct-mail"></a>
+    <div class="reseaux" id="ct-reseaux"></div>
+  </section>
+</main>
+
+<footer class="pied">
+  <img src="commun/marque/logo-ybsm-1200.png" alt="YB Sport Management" class="pied-logo">
+  <p id="pied-ligne"></p>
+  <details><summary>Mentions légales</summary><p id="mentions"></p></details>
+  <p class="pied-bas"><span id="pied-copy"></span><span>Site réalisé par NODEA</span></p>
+</footer>
+<script type="module" src="site.js"></script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YB Sport Management · Yannick Bouguima, agent de football licencié FIFA · version immersive</title>
+<meta name="description" content="Yannick Bouguima, agent de football licencié FIFA à Aix-en-Provence. Un agent proche, un réseau ouvert.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0D1926">
+<link rel="icon" href="../commun/marque/favicon.png">
+<link rel="preload" href="../commun/fonts/montserrat-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../commun/polices.css">
+<link rel="stylesheet" href="immersif.css">
+<script type="importmap">{ "imports": { "three": "../vendor/three.module.js" } }</script>
+</head>
+<body>
+<div id="barre"></div>
+<canvas class="scene" id="scene" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="tete" id="tete">
+  <a class="marque" href="#haut" aria-label="Accueil"><img src="../commun/marque/mono-ybsm.png" alt="YB/SM"></a>
+  <nav class="nav" id="nav"></nav>
+  <a class="btn-rond" href="#contact">Me contacter <i aria-hidden="true">↗</i></a>
+</header>
+
+<main id="haut">
+  <!-- 1. Le logo se compose en 3D, puis s'ouvre sur l'accroche -->
+  <section class="intro" id="intro">
+    <div class="colle">
+      <div class="logo3d" id="logo3d" aria-label="YB/SM Sport Management" role="img">
+        <img class="yb" src="../commun/marque/lettres-yb.png" alt="">
+        <span class="emplacement" id="emplacement"></span>
+        <img class="sm" src="../commun/marque/lettres-sm.png" alt="">
+        <span class="sport">Sport management</span>
+      </div>
+      <div class="accroche" id="accroche">
+        <span class="kicker" id="hero-kicker"></span>
+        <h1 id="hero-titre"></h1>
+        <p id="hero-texte"></p>
+        <div class="licence-l"><span>Licence FIFA</span><b id="hero-licence"></b></div>
+      </div>
+      <span class="defiler" id="defiler">Défiler</span>
+    </div>
+  </section>
+
+  <!-- 2. Engagements : chaque mot s'allume au passage -->
+  <section class="bloc engagements" id="engagements" data-page="engagements">
+    <span class="kicker">Mes engagements</span>
+    <h2 id="eng-titre"></h2>
+    <ol id="liste-engagements"></ol>
+  </section>
+
+  <!-- 3. Services -->
+  <section class="bloc services" id="services" data-page="services">
+    <span class="kicker">Services</span>
+    <h2 id="serv-titre"></h2>
+    <div class="grille-services" id="liste-services"></div>
+  </section>
+
+  <!-- 4. Parcours : défilement horizontal -->
+  <section class="parcours" id="parcours" data-page="parcours">
+    <div class="colle">
+      <div class="parcours-tete"><span class="kicker">Parcours</span><h2 id="parc-titre"></h2></div>
+      <ol class="piste" id="piste"></ol>
+      <div class="progression"><i id="progression"></i></div>
+    </div>
+  </section>
+
+  <!-- 5. Transfert réalisé -->
+  <section class="bloc transfert" id="transfert" data-page="transfert">
+    <figure class="photo" id="photo"><img id="tr-photo" alt=""><figcaption id="tr-legende"></figcaption></figure>
+    <div class="tr-txt">
+      <span class="kicker" id="tr-kicker"></span>
+      <h2 id="tr-titre"></h2>
+      <p id="tr-texte"></p>
+      <ol class="clubs" id="tr-clubs"></ol>
+    </div>
+  </section>
+
+  <!-- 6. Réseau -->
+  <section class="reseau" id="reseau" data-page="reseau">
+    <div class="bloc"><span class="kicker">Réseau</span><h2 id="res-titre"></h2><p id="res-texte"></p></div>
+    <div class="defile" aria-hidden="true"><div id="defile"></div></div>
+    <div class="bloc reseau-bas">
+      <ul class="marches" id="marches"></ul>
+      <p class="note" id="res-note"></p>
+      <ul class="langues" id="langues"></ul>
+    </div>
+  </section>
+
+  <!-- 7. Actualités (publications du studio) -->
+  <section class="bloc actus" id="actus" data-page="actus">
+    <span class="kicker">Actualités</span><h2>Au bord du terrain</h2>
+    <div class="grille-actus" id="liste-actus"></div>
+  </section>
+
+  <!-- 8. Contact -->
+  <section class="contact" id="contact" data-page="contact">
+    <span class="kicker">Contact</span>
+    <h2 id="ct-titre"></h2>
+    <p id="ct-texte"></p>
+    <div class="profils" id="profils"></div>
+    <a class="mail" id="ct-mail"></a>
+    <div class="reseaux" id="ct-reseaux"></div>
+  </section>
+</main>
+
+<footer class="pied">
+  <img src="../commun/marque/logo-ybsm-1200.png" alt="YB Sport Management">
+  <p id="pied-ligne"></p>
+  <details><summary>Mentions légales</summary><p id="mentions"></p></details>
+  <p class="pied-bas"><span id="pied-copy"></span><span>Site réalisé par NODEA</span></p>
+</footer>
+<script type="module" src="immersif.js"></script>
+</body>
+</html>
