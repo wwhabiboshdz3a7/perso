@@ -130,6 +130,9 @@ function booking(p: Property, cat: Catalog) {
   adults.addEventListener('change', refresh); children.addEventListener('change', refresh);
 
   function buildForm() {
+    // Le formulaire est reconstruit à chaque nouveau devis (dates, adultes, enfants) :
+    // on garde ce que le voyageur a déjà saisi.
+    const prev = form.elements.length ? new FormData(form) : null;
     const pay = last?.payment === 'stripe' && last.quote;
     const err = h('p', { class: 'err', role: 'alert' });
     const submit = h('button', { class: 'btn', type: 'submit' }, pay ? L('Payer et réserver', 'Pay and book') : L('Envoyer la demande', 'Send the request')) as HTMLButtonElement;
@@ -148,6 +151,13 @@ function booking(p: Property, cat: Catalog) {
       pay ? h('p', { class: 'note' }, L('Paiement sécurisé par Stripe. Les dates sont retenues 35 minutes pendant le paiement.', 'Secure payment by Stripe. Dates are held for 35 minutes during payment.'))
         : h('p', { class: 'note' }, L('Rien n’est prélevé : le propriétaire confirme votre demande par e-mail.', 'Nothing is charged: the owner confirms your request by e-mail.')),
     );
+    if (prev) for (const [k, v] of prev) {
+      const el = form.elements.namedItem(k);
+      if (el instanceof HTMLInputElement && el.type === 'checkbox') el.checked = v === 'on';
+      else if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) el.value = String(v);
+    }
+    // Une erreur affichée disparaît dès que le voyageur corrige un champ.
+    form.oninput = () => { err.textContent = ''; };
     form.onsubmit = async (e) => {
       e.preventDefault();
       if (!range || submit.disabled) return;
