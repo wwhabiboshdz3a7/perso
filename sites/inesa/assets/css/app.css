@@ -257,7 +257,8 @@
 
 /* ===== Assistant WhatsApp (démo) ===== */
 .wa-grille { display: grid; grid-template-columns: minmax(0, 26rem) 1fr; gap: 1.4rem; align-items: start; }
-@media (max-width: 1000px) { .wa-grille { grid-template-columns: 1fr; } }
+@media (max-width: 1000px) { .wa-grille { grid-template-columns: minmax(0, 1fr); } }
+.wa-grille > * { min-width: 0; }
 .wa-tel { background: #EFEAE2; border-radius: 22px; overflow: hidden; border: 1px solid var(--trait); display: flex; flex-direction: column; height: 70vh; min-height: 32rem; }
 .wa-tete { background: #0B5C4E; color: #fff; display: flex; gap: .7rem; align-items: center; padding: .8rem 1rem; }
 .wa-tete b { display: block; }
