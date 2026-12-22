@@ -1,0 +1,107 @@
+/* DA 03 « Soleil » : bleu de mer profond, grand soleil jaune, vagues.
+   Chargée après site.css et app.css sur toutes les pages (site, inscription, espace, gestion).
+   Pour revenir à la DA d'origine : da.id = '01' dans src/config.mjs. */
+@font-face { font-family: 'Unbounded'; src: url('../../fonts/variantes/unbounded-latin-wght-normal.woff2') format('woff2'); font-weight: 200 900; font-display: swap; }
+
+:root {
+  --encre: #0B3D6E;
+  --encre-2: #1D5287;
+  --soleil: #FFC93C;
+  --soleil-pale: #FFF4D1;
+  --gris: #4F6178;
+  --trait: #D7E1EC;
+  --papier: #F1F5FA;
+  --focus: #0B3D6E;
+  --titre: 'Unbounded', 'Arial Black', system-ui, sans-serif;
+}
+
+h1, h2, h3, h4 { letter-spacing: -.025em; font-weight: 700; line-height: 1.1; }
+h1 { font-weight: 800; font-size: clamp(2.1rem, 5.4vw, 4.4rem); }
+h2 { font-size: clamp(1.5rem, 2.9vw, 2.3rem); }
+h3 { font-size: 1.12rem; letter-spacing: -.01em; }
+
+/* Boutons : jaune soleil sur bleu, contour pour le second */
+.btn { background: var(--soleil); border-color: var(--soleil); color: var(--encre); }
+.btn:hover { background: #FFD96E; border-color: #FFD96E; color: var(--encre); }
+.btn.second { background: transparent; border-color: var(--encre); color: var(--encre); }
+.btn.second:hover { background: var(--soleil-pale); }
+.btn.lien { color: var(--encre); background: none; }
+.btn.clair { background: #fff; border-color: #fff; color: var(--encre); }
+
+/* Bandeau démo et en-tête : tout le haut est bleu */
+.demo { background: #072B50; }
+.entete { background: var(--encre); border-bottom: 0; color: #fff; }
+.entete .logo, .entete .nav a { color: #fff; }
+.logo-marque { font-size: 1.45rem; letter-spacing: -.02em; }
+.logo-pastilles { display: none; }
+.logo-detail { color: #C9D7E8; }
+.nav a:hover, .nav a[aria-current="page"] { border-bottom-color: var(--soleil); }
+.nav .espace { background: var(--soleil); border-color: var(--soleil); color: var(--encre) !important; font-weight: 700; }
+.nav .espace:hover { background: #FFD96E; color: var(--encre); }
+.menu-btn { border-color: #fff; color: #fff; }
+@media (max-width: 1040px) {
+  .nav { background: var(--encre); border-bottom: 0; }
+  .nav li a { border-bottom-color: rgba(255,255,255,.15); }
+}
+.entete :focus-visible, .une :focus-visible, .page-tete :focus-visible, .bloc.encre :focus-visible, .pied :focus-visible, .g-cote :focus-visible { outline-color: var(--soleil); }
+
+/* Accueil : affiche bleue, grand soleil, vague */
+.une { background: var(--encre); color: #fff; position: relative; overflow: hidden; padding: clamp(3rem, 7vw, 5.5rem) 0 clamp(3.5rem, 7vw, 6rem); }
+.une .cadre { position: relative; z-index: 1; }
+.une h1 { max-width: 13ch; }
+.une .chapo { color: #DCE6F2; max-width: 44ch; }
+.une .btn.second { border-color: #fff; color: #fff; }
+.une .btn.second:hover { background: rgba(255,255,255,.1); }
+.une .soleil { display: block; position: absolute; right: -9vw; top: 2.5rem; width: min(46vw, 580px); aspect-ratio: 1; border-radius: 50%; background: var(--soleil); }
+.vague { display: block; height: 56px; background: radial-gradient(40px 30px at 40px 0, var(--encre) 98%, transparent) 0 0 / 80px 56px repeat-x; }
+.plan { margin-top: 1rem; border-top: 0; }
+@media (max-width: 760px) {
+  .une { padding-top: calc(30vw + 1.2rem); }
+  .une .soleil { width: 64vw; right: -20vw; top: -34vw; }
+  .une h1 { max-width: 11ch; }
+}
+
+/* En-tête des pages intérieures : bande bleue, petit soleil, vague */
+.page-tete { background: var(--encre); color: #fff; border-bottom: 0; position: relative; overflow: hidden; padding-bottom: 4.5rem; margin-bottom: 0; }
+.page-tete::before { content: ""; position: absolute; right: -60px; top: -90px; width: 260px; height: 260px; border-radius: 50%; background: var(--soleil); }
+.page-tete::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 40px; background: radial-gradient(30px 22px at 30px 40px, #fff 98%, transparent) 0 0 / 60px 40px repeat-x; }
+.page-tete .cadre { position: relative; z-index: 1; }
+.page-tete .chapo, .page-tete p { color: #DCE6F2; }
+.page-tete a { color: #fff; }
+.page-tete .fil, .page-tete .fil a { color: #C9D7E8; }
+@media (max-width: 760px) { .page-tete { padding-top: 3.4rem; } .page-tete::before { width: 130px; height: 130px; right: -30px; top: -88px; } }
+
+/* Sections */
+.bloc.encre { background: var(--encre); }
+.bloc.gris { background: var(--soleil-pale); }
+.profils { border-top: 0; gap: 1rem; }
+.profil, .profil + .profil { background: #fff; border: 0; border-radius: 24px; padding: 1.6rem; }
+.bloc:not(.gris) .profil { background: var(--soleil-pale); }
+.profil .finance { color: var(--encre-2); }
+.parcours li::before { background: var(--soleil); border-color: var(--soleil); color: var(--encre); }
+.bloc.encre .parcours li::before { background: var(--soleil); color: var(--encre); }
+.session { border-bottom: 2px solid var(--trait); }
+.session .quand { color: var(--encre); font-size: 1.05rem; }
+.fiche-tete { border-left-width: 10px; border-radius: 4px; }
+.option { border-radius: 16px; }
+.option:has(input:checked) { border-color: var(--encre); background: var(--soleil-pale); }
+
+/* Pied */
+.pied { background: var(--encre); position: relative; padding-top: 5rem; }
+.pied::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 40px; background: radial-gradient(30px 22px at 30px 0, #fff 98%, transparent) 0 0 / 60px 40px repeat-x; }
+
+/* Espace stagiaire et outil de gestion */
+.app-espace, .app-gestion { background: var(--papier); }
+.carte { border-radius: 20px; border-color: var(--trait); }
+.toast { box-shadow: 0 6px 24px rgba(11,61,110,.3); }
+.modale { background: rgba(11,61,110,.55); }
+.g-cote { background: var(--encre); }
+.g-marque b { font-size: 1.05rem; letter-spacing: -.02em; }
+.g-cote nav a[aria-current="page"] { background: var(--soleil); color: var(--encre); }
+.g-cote .compteur { background: #fff; color: var(--encre); }
+.g-cote nav a[aria-current="page"] .compteur { background: var(--encre); color: #fff; }
+.app-gestion h1 { font-size: clamp(1.6rem, 3vw, 2.3rem); }
+.app-gestion h2 { font-size: clamp(1.2rem, 2vw, 1.5rem); }
+.app-gestion h3, .app-espace h3 { font-size: 1rem; }
+.app-espace h1 { font-size: clamp(1.7rem, 3.4vw, 2.6rem); }
+.app-espace h2 { font-size: clamp(1.2rem, 2.2vw, 1.6rem); }

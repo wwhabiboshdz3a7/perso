@@ -1,6 +1,6 @@
 /* Service worker de l'appli INESA : l'interface s'ouvre même sans réseau. */
 const CACHE = 'inesa-inesa-v2';
-const FICHIERS = ["./","./index.html","./manifest.webmanifest","./icone-192.png","assets/css/site.css","assets/css/app.css","assets/js/donnees.js","assets/js/commun.js","assets/js/site.js"];
+const FICHIERS = ["./","./index.html","./manifest.webmanifest","./icone-192.png","assets/css/site.css","assets/css/app.css","assets/js/donnees.js","assets/js/commun.js","assets/css/da/03.css","assets/fonts/variantes/unbounded-latin-wght-normal.woff2","assets/js/site.js"];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FICHIERS)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {

@@ -3,16 +3,20 @@
     "id": "inesa",
     "nom": "INESA",
     "court": "INESA",
-    "couleur": "#14213D",
+    "couleur": "#0B3D6E",
     "lettre": "I",
-    "dossier": ""
+    "accent": "#FFC93C",
+    "dossier": "",
+    "police": "assets/fonts/variantes/unbounded-latin-wght-normal.woff2"
   },
   {
     "id": "gestion",
     "nom": "NODEA Formation",
     "court": "NODEA Formation",
-    "couleur": "#0E7C86",
+    "couleur": "#0B3D6E",
     "lettre": "N",
-    "dossier": "/gestion"
+    "accent": "#FFC93C",
+    "dossier": "/gestion",
+    "police": "assets/fonts/variantes/unbounded-latin-wght-normal.woff2"
   }
 ]

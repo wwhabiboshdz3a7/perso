@@ -96,6 +96,8 @@ p { margin: 0 0 1em; max-width: var(--mesure); }
 /* Accueil : en-tête et plan */
 .une { padding: clamp(2.5rem, 6vw, 4.5rem) 0 0; }
 .une h1 { max-width: 19ch; }
+.une .soleil, .vague { display: none; }
+.btn.clair { background: #fff; color: var(--encre); border-color: #fff; }
 .plan { margin-top: 2.5rem; border-top: 1px solid var(--trait); padding: 1.5rem 0 2rem; }
 .plan-tete { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; flex-wrap: wrap; }
 .plan-tete h2 { font-size: 1.25rem; margin: 0; }

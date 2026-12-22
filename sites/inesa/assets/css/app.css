@@ -7,7 +7,8 @@
 .pile > * + * { margin-top: 1rem; }
 .grille-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 .grille-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
-@media (max-width: 900px) { .grille-2, .grille-3 { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .grille-2, .grille-3 { grid-template-columns: minmax(0, 1fr); } }
+.grille-2 > *, .grille-3 > * { min-width: 0; }
 .etiquette { display: inline-block; font-size: .8rem; font-weight: 700; padding: .15rem .55rem; border-radius: 999px; background: #E6EAF0; color: var(--encre); white-space: nowrap; }
 .etiquette.ok { background: #DDF1E4; color: #145C33; }
 .etiquette.attente { background: #FFF1C7; color: #6B4E00; }
