@@ -14,13 +14,14 @@ const app = $('#app');
 const IDLE_MIN = 20;
 
 const VIEWS: Record<string, { label: string; load: () => Promise<{ default: View }>; roles?: string[] }> = {
-  calendrier: { label: 'Calendrier', load: () => import('./views/calendar.ts') },
-  reservations: { label: 'Réservations', load: () => import('./views/bookings.ts') },
+  // Le personnel (concierge, ménage) ne voit que « Ménage et maintenance » et ses propres réglages.
+  calendrier: { label: 'Calendrier', load: () => import('./views/calendar.ts'), roles: ['admin', 'owner'] },
+  reservations: { label: 'Réservations', load: () => import('./views/bookings.ts'), roles: ['admin', 'owner'] },
   paiements: { label: 'Paiements', load: () => import('./views/payments.ts'), roles: ['admin', 'owner'] },
   logements: { label: 'Logements', load: () => import('./views/properties.ts'), roles: ['admin', 'owner'] },
   menage: { label: 'Ménage et maintenance', load: () => import('./views/ops.ts') },
-  messages: { label: 'Messages et alertes', load: () => import('./views/inbox.ts') },
-  comptes: { label: 'Comptes', load: () => import('./views/accounts.ts'), roles: ['admin'] },
+  messages: { label: 'Messages et alertes', load: () => import('./views/inbox.ts'), roles: ['admin', 'owner'] },
+  comptes: { label: 'Comptes et accès', load: () => import('./views/accounts.ts'), roles: ['admin', 'owner'] },
   journal: { label: 'Journal', load: () => import('./views/audit.ts'), roles: ['admin', 'owner'] },
   reglages: { label: 'Réglages', load: () => import('./views/settings.ts') },
 };
@@ -34,7 +35,9 @@ async function start() {
     return;
   }
   const props = await store.list('properties', { order: ['position', true] });
-  const ctx: Ctx = { store, roles: s.roles, email: s.email, props, isAdmin: s.roles.includes('admin'), canManage: s.roles.some((r) => r === 'admin' || r === 'owner') };
+  // Démo seulement : voir la console comme la concierge, pour montrer ce qu'elle voit (et ce qu'elle ne voit pas).
+  const roles = DEMO && sessionStorage.getItem('demo-as') === 'staff' ? ['staff'] : s.roles;
+  const ctx: Ctx = { store, roles, email: s.email, props, isAdmin: roles.includes('admin'), canManage: roles.some((r) => r === 'admin' || r === 'owner') };
   shell(ctx);
   idle();
 }
@@ -47,12 +50,20 @@ function shell(ctx: Ctx) {
       h('header', { class: 'top' },
         h('span', { class: 'brand' }, 'Console'),
         DEMO && h('span', { class: 'demo' }, 'Démo : aucune base reliée, rien n’est réel'),
-        h('span', { class: 'who' }, ctx.email, ' · ', ctx.roles.join(', ')),
+        DEMO && (() => {
+          const s = h('select', { 'aria-label': 'Voir la console comme', onchange: () => { sessionStorage.setItem('demo-as', s.value); location.hash = ''; start(); } },
+            h('option', { value: 'admin' }, 'Voir comme : administrateur'), h('option', { value: 'staff' }, 'Voir comme : concierge (ménage)')) as HTMLSelectElement;
+          s.value = ctx.roles.includes('staff') && !ctx.canManage ? 'staff' : 'admin';
+          return s;
+        })(),
+        h('span', { class: 'who' }, ctx.email, ' · ', ctx.roles.map((r) => ({ admin: 'administrateur', owner: 'propriétaire', staff: 'concierge / ménage' }[r] ?? r)).join(', ')),
         h('button', { class: 'b', onclick: async () => { await store.signOut(); location.hash = ''; start(); } }, 'Déconnexion')),
       nav, main));
   const route = async () => {
-    const key = location.hash.replace(/^#\/?/, '').split('/')[0] || 'calendrier';
-    const v = VIEWS[key] && (!VIEWS[key].roles || VIEWS[key].roles!.some((r) => ctx.roles.includes(r))) ? key : 'calendrier';
+    const allowed = (k: string) => !!VIEWS[k] && (!VIEWS[k].roles || VIEWS[k].roles!.some((r) => ctx.roles.includes(r)));
+    const home = allowed('calendrier') ? 'calendrier' : 'menage';
+    const key = location.hash.replace(/^#\/?/, '').split('/')[0] || home;
+    const v = allowed(key) ? key : home;
     put(nav, Object.entries(VIEWS).filter(([, x]) => !x.roles || x.roles.some((r) => ctx.roles.includes(r)))
       .map(([k, x]) => h('a', { href: `#/${k}`, 'aria-current': k === v ? 'page' : null }, x.label)));
     document.querySelectorAll('dialog').forEach((d) => d.close());   // une fenêtre ne survit pas au changement d'écran

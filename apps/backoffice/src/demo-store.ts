@@ -89,6 +89,13 @@ export class DemoStore implements Store {
   // ---------------------------------------------------------------- tables
   async list(table: string, q?: Q) {
     if (table === 'bookings') return apply(this.bookings(), q);
+    if (table === 'cleaning_tasks') {
+      // Comme la base : une tâche de ménage par départ d'un séjour confirmé.
+      const have = new Set(this.db.cleaning_tasks.map((c) => c.booking_id));
+      const fresh = this.bookings().filter((b) => b.status === 'confirmed' && b.kind !== 'block' && !have.has(b.id))
+        .map((b) => ({ id: crypto.randomUUID(), property_id: b.property_id, booking_id: b.id, due_date: b.check_out, status: 'todo', assignee: null, note: null, done_at: null }));
+      if (fresh.length) { this.db.cleaning_tasks.push(...fresh); this.save(); }
+    }
     if (table === 'audit_log') return apply(this.db.audit_log, { ...q, order: q?.order?.[0] === 'at' ? q.order : undefined });
     return apply(this.db[table] ?? [], q);
   }
@@ -171,6 +178,18 @@ export class DemoStore implements Store {
         this.db.smart_actions.push({ id: crypto.randomUUID(), property_id: body.property_id, label: body.label, method: body.method, kind: body.kind ?? 'other', enabled: true, max_per_day: 30, position: 0 });
         this.audit('smart_create', 'smart_actions', null, body.property_id, { label: body.label });
         return { ok: true } as T;
+      case 'create_user': {
+        const id = crypto.randomUUID();
+        if (this.db.profiles.some((p) => p.email === body.email)) throw new Error('Adresse déjà utilisée.');
+        this.db.profiles.push({ id, display_name: body.display_name, email: body.email, phone: null, created_at: new Date().toISOString() });
+        this.db.user_roles.push({ user_id: id, role: body.role, granted_at: new Date().toISOString() });
+        for (const p of body.property_ids ?? []) {
+          if (body.role === 'staff') this.db.property_staff.push({ property_id: p, user_id: id, duty: body.duty ?? 'cleaning' });
+          if (body.role === 'owner') this.db.properties = this.db.properties.map((x) => (x.id === p ? { ...x, owner_id: id } : x));
+        }
+        this.audit('create_user', 'user_roles', id, null, { role: body.role, properties: body.property_ids });
+        return { id, demo: true } as T;
+      }
       case 'save_settings':
         if (body.settings.refund_half_days > body.settings.refund_full_days) throw new Error('Le remboursement partiel doit commencer après le remboursement total.');
         this.db.app_settings = [{ ...this.db.app_settings[0], ...body.settings }];

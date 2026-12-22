@@ -33,7 +33,7 @@ const Input = z.discriminatedUnion('action', [
   z.strictObject({ action: z.literal('smart_test'), id: uuid }),
   z.strictObject({ action: z.literal('guest_link'), booking_id: uuid }),
   z.strictObject({ action: z.literal('create_user'), email: z.string().trim().toLowerCase().email().max(160), role: z.enum(['owner', 'staff', 'admin']),
-    display_name: z.string().trim().min(1).max(120), property_ids: z.array(prop).max(20).default([]) }),
+    display_name: z.string().trim().min(1).max(120), property_ids: z.array(prop).max(20).default([]), duty: z.enum(['all', 'cleaning', 'maintenance']).default('cleaning') }),
   z.strictObject({ action: z.literal('export_guest'), booking_id: uuid }),
   // Réglages généraux : admin uniquement ; le secret des tâches planifiées n'est ni lu ni modifiable ici.
   z.strictObject({ action: z.literal('save_settings'), settings: z.strictObject({
@@ -197,8 +197,12 @@ serve(async (req) => {
     }
 
     case 'create_user': {
-      // Seul un admin crée des comptes et attribue des rôles. Le compte reçoit un lien pour choisir son mot de passe.
-      if (!c.roles.includes('admin')) throw new HttpError(403, 'Réservé à l’administrateur.');
+      // L'admin crée tous les comptes ; le propriétaire seulement du personnel, sur ses propres logements.
+      // Le compte reçoit un lien pour choisir son mot de passe.
+      if (!c.roles.includes('admin')) {
+        if (i.role !== 'staff' || !i.property_ids.length) throw new HttpError(403, 'Vous pouvez créer un accès concierge / ménage sur vos logements.');
+        for (const p of i.property_ids) await assertManages(c, p);
+      }
       await limit(req, 'create-user', 10, 3600, c.id);
       const { data, error } = await admin.auth.admin.inviteUserByEmail(i.email, { data: { display_name: i.display_name }, redirectTo: Deno.env.get('BACKOFFICE_URL') || undefined });
       if (error) throw new HttpError(400, 'Impossible de créer ce compte (adresse déjà utilisée ?).');
@@ -207,7 +211,7 @@ serve(async (req) => {
       await admin.from('user_roles').insert({ user_id: uid, role: i.role, granted_by: c.id });
       for (const p of i.property_ids) {
         if (i.role === 'owner') await admin.from('properties').update({ owner_id: uid }).eq('id', p);
-        else if (i.role === 'staff') await admin.from('property_staff').upsert({ property_id: p, user_id: uid });
+        else if (i.role === 'staff') await admin.from('property_staff').upsert({ property_id: p, user_id: uid, duty: i.duty });
       }
       await audit(c, 'create_user', 'user_roles', uid, null, { role: i.role, properties: i.property_ids });
       return { id: uid };

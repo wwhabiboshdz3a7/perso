@@ -1,10 +1,11 @@
-// Comptes (admin uniquement) : création par invitation, rôles, logements confiés.
+// Comptes et accès : l'administrateur invite tout le monde ; le propriétaire invite le personnel (concierge,
+// ménage, maintenance) sur ses logements. Création par invitation, rôles, logements confiés.
 // Personne ne peut s'inscrire seul ; un rôle ne s'attribue jamais à soi-même (contrôlé par la base).
 import type { Row } from '../store.ts';
 import { act, confirmTyped, field, h, put, select, stamp, table, tag, txt, values } from '../ui.ts';
 import { propName, type View } from './types.ts';
 
-const ROLE: Record<string, string> = { admin: 'Administrateur', owner: 'Propriétaire', staff: 'Personnel', guest: 'Voyageur' };
+const ROLE: Record<string, string> = { admin: 'Administrateur', owner: 'Propriétaire', staff: 'Concierge / ménage', guest: 'Voyageur' };
 const DUTY: Record<string, string> = { all: 'Tout', cleaning: 'Ménage', maintenance: 'Maintenance' };
 
 const view: View = async (el, ctx) => {
@@ -12,23 +13,27 @@ const view: View = async (el, ctx) => {
   const f = h('form', { class: 'row wrap end' },
     field('E-mail', txt('email', '', { type: 'email', required: true, maxlength: 160, autocomplete: 'off' })),
     field('Nom affiché', txt('display_name', '', { required: true, maxlength: 120 })),
-    field('Rôle', select('role', 'staff', [['staff', ROLE.staff], ['owner', ROLE.owner], ['admin', ROLE.admin]])),
+    field('Accès', select('role', 'staff', ctx.isAdmin ? [['staff', ROLE.staff], ['owner', ROLE.owner], ['admin', ROLE.admin]] : [['staff', ROLE.staff]])),
+    field('Mission (personnel)', select('duty', 'cleaning', Object.entries(DUTY))),
     h('fieldset', { class: 'inline' }, h('legend', {}, 'Logements'),
-      ctx.props.map((p) => h('label', { class: 'check' }, h('input', { type: 'checkbox', name: `p:${p.id}` }), p.name_fr))),
+      ctx.props.map((p) => h('label', { class: 'check' }, h('input', { type: 'checkbox', name: `p:${p.id}`, checked: ctx.props.length === 1 }), p.name_fr))),
     h('button', { type: 'submit', class: 'b primary' }, 'Inviter'));
   f.addEventListener('submit', async (e) => {
     e.preventDefault();
     const v = values(f);
     const property_ids = Object.keys(v).filter((k) => k.startsWith('p:') && v[k]).map((k) => k.slice(2));
     if (v.role === 'admin' && !(await confirmTyped({ title: 'Créer un administrateur', body: 'Un administrateur voit et modifie tout, comptes compris.', word: 'ADMIN', action: 'Inviter', danger: true }))) return;
-    if (await act(f.querySelector('button[type=submit]'), () => ctx.store.fn('create_user', { email: v.email, display_name: v.display_name, role: v.role, property_ids }),
-      'Invitation envoyée : la personne choisit son mot de passe, puis active la double authentification à sa première connexion.')) { f.reset(); draw(); }
+    if (await act(f.querySelector('button[type=submit]'), () => ctx.store.fn('create_user', { email: v.email, display_name: v.display_name, role: v.role, duty: v.duty, property_ids }),
+      (ctx.store as { demo?: boolean }).demo ? 'Démo : accès ajouté à la liste, aucun e-mail envoyé.' : 'Invitation envoyée : la personne choisit son mot de passe, puis active la double authentification à sa première connexion.')) { f.reset(); draw(); }
   });
-  put(el, h('div', { class: 'head' }, h('h1', {}, 'Comptes')),
-    h('section', {}, h('h2', {}, 'Inviter une personne'), h('p', { class: 'muted small' }, 'Il n’existe pas d’inscription libre : seuls les comptes invités ici peuvent se connecter.'), f),
+  put(el, h('div', { class: 'head' }, h('h1', {}, 'Comptes et accès')),
+    h('section', {}, h('h2', {}, 'Créer un accès'),
+      h('p', { class: 'muted small' }, 'La personne reçoit un e-mail pour choisir son mot de passe, puis active la double authentification. Il n’existe pas d’inscription libre.'),
+      h('p', { class: 'muted small' }, 'Concierge / ménage : voit uniquement les ménages à faire (jour, logement, nombre de voyageurs) et la maintenance. Ni réservations, ni noms, ni coordonnées, ni montants, ni codes de porte.'), f),
     list, staff);
 
   async function draw() {
+    if (!ctx.isAdmin) return;          // le propriétaire crée des accès ; la liste complète reste à l'administrateur
     const [profiles, roles, ps, props] = await Promise.all([
       ctx.store.list('profiles', { limit: 500 }), ctx.store.list('user_roles', { limit: 2000 }),
       ctx.store.list('property_staff', { limit: 2000 }), ctx.store.list('properties', { select: 'id, owner_id' }),
