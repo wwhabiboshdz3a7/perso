@@ -75,10 +75,7 @@
     let css = await texte('ui/style.css');
     const polices = [...css.matchAll(/url\((fonts\/[^)]+)\)/g)].map(m => m[1]);
     for (const p of new Set(polices)) { try { css = css.split(`url(${p})`).join(`url(${await api._urlDepot('ui/' + p)})`); } catch { /* police manquante */ } }
-    css += `
-@media (max-width: 1100px) { body { grid-template-columns: 230px 1fr; } main { padding: 32px 28px 60px; } .g4 { grid-template-columns: repeat(2, 1fr); } .heros, .g2 { grid-template-columns: 1fr; } }
-@media (max-width: 760px) { body { grid-template-columns: 1fr; grid-template-rows: auto 1fr; } .barre { max-height: 38vh; } .g3 { grid-template-columns: 1fr; } }
-body { padding-top: env(safe-area-inset-top); }`;
+    // Les règles tablette et téléphone sont dans ui/style.css (mises à jour sans toucher à cette coquille).
     const style = document.createElement('style'); style.textContent = css; document.head.appendChild(style);
     try { window.NODEA_UI_VERSION = JSON.parse(await texte('ui/ui.json')).version; } catch { /* rien */ }
     // Corps de page, sans les scripts.
